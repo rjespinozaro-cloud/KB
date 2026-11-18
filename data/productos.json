@@ -1,0 +1,198 @@
+[
+  {
+    "id": "cerveza-pilsen",
+    "nombre": "Pilsen Callao",
+    "categoriaId": "cerveza",
+    "precio": 10.0,
+    "activo": true
+  },
+  {
+    "id": "cerveza-cusquena",
+    "nombre": "Cusqueña",
+    "categoriaId": "cerveza",
+    "precio": 12.0,
+    "activo": true
+  },
+  {
+    "id": "cerveza-cristal",
+    "nombre": "Cristal",
+    "categoriaId": "cerveza",
+    "precio": 10.0,
+    "activo": true
+  },
+  {
+    "id": "cerveza-corona",
+    "nombre": "Corona",
+    "categoriaId": "cerveza",
+    "precio": 15.0,
+    "activo": true
+  },
+  {
+    "id": "cerveza-heineken",
+    "nombre": "Heineken",
+    "categoriaId": "cerveza",
+    "precio": 16.0,
+    "activo": true
+  },
+  {
+    "id": "cerveza-artesanal",
+    "nombre": "Cerveza artesanal de la casa",
+    "categoriaId": "cerveza",
+    "precio": 18.0,
+    "activo": true
+  },
+  {
+    "id": "cerveza-negra",
+    "nombre": "Cerveza negra",
+    "categoriaId": "cerveza",
+    "precio": 14.0,
+    "activo": true
+  },
+  {
+    "id": "cerveza-trigo",
+    "nombre": "Cerveza de trigo",
+    "categoriaId": "cerveza",
+    "precio": 15.0,
+    "activo": true
+  },
+  {
+    "id": "bebida-agua",
+    "nombre": "Agua mineral",
+    "categoriaId": "bebida",
+    "precio": 5.0,
+    "activo": true
+  },
+  {
+    "id": "bebida-coca",
+    "nombre": "Coca-Cola",
+    "categoriaId": "bebida",
+    "precio": 7.0,
+    "activo": true
+  },
+  {
+    "id": "bebida-inca",
+    "nombre": "Inca Kola",
+    "categoriaId": "bebida",
+    "precio": 7.0,
+    "activo": true
+  },
+  {
+    "id": "bebida-fanta",
+    "nombre": "Fanta",
+    "categoriaId": "bebida",
+    "precio": 7.0,
+    "activo": true
+  },
+  {
+    "id": "bebida-sprite",
+    "nombre": "Sprite",
+    "categoriaId": "bebida",
+    "precio": 7.0,
+    "activo": true
+  },
+  {
+    "id": "bebida-redbull",
+    "nombre": "Red Bull",
+    "categoriaId": "bebida",
+    "precio": 12.0,
+    "activo": true
+  },
+  {
+    "id": "bebida-electrolight",
+    "nombre": "Electrolight",
+    "categoriaId": "bebida",
+    "precio": 8.0,
+    "activo": true
+  },
+  {
+    "id": "bebida-maracuya",
+    "nombre": "Jugo de maracuyá",
+    "categoriaId": "bebida",
+    "precio": 9.0,
+    "activo": true
+  },
+  {
+    "id": "bebida-chicha",
+    "nombre": "Jarra de chicha morada",
+    "categoriaId": "bebida",
+    "precio": 12.0,
+    "activo": true
+  },
+  {
+    "id": "bebida-vino",
+    "nombre": "Botella de vino tinto",
+    "categoriaId": "bebida",
+    "precio": 45.0,
+    "activo": true
+  },
+  {
+    "id": "trago-daiquiri-uva",
+    "nombre": "Daiquiri de uva",
+    "categoriaId": "trago",
+    "precio": 22.0,
+    "activo": true
+  },
+  {
+    "id": "trago-michelada",
+    "nombre": "Michelada",
+    "categoriaId": "trago",
+    "precio": 18.0,
+    "activo": true
+  },
+  {
+    "id": "trago-mojito",
+    "nombre": "Mojito",
+    "categoriaId": "trago",
+    "precio": 24.0,
+    "activo": true
+  },
+  {
+    "id": "trago-pisco-sour",
+    "nombre": "Pisco sour",
+    "categoriaId": "trago",
+    "precio": 25.0,
+    "activo": true
+  },
+  {
+    "id": "trago-cuba-libre",
+    "nombre": "Cuba libre",
+    "categoriaId": "trago",
+    "precio": 24.0,
+    "activo": true
+  },
+  {
+    "id": "trago-gin-tonic",
+    "nombre": "Gin tonic",
+    "categoriaId": "trago",
+    "precio": 26.0,
+    "activo": true
+  },
+  {
+    "id": "trago-tequila",
+    "nombre": "Tequila shot",
+    "categoriaId": "trago",
+    "precio": 15.0,
+    "activo": true
+  },
+  {
+    "id": "trago-whisky",
+    "nombre": "Whisky doble",
+    "categoriaId": "trago",
+    "precio": 30.0,
+    "activo": true
+  },
+  {
+    "id": "trago-pina-colada",
+    "nombre": "Piña colada",
+    "categoriaId": "trago",
+    "precio": 26.0,
+    "activo": true
+  },
+  {
+    "id": "trago-caipirinha",
+    "nombre": "Caipirinha",
+    "categoriaId": "trago",
+    "precio": 24.0,
+    "activo": true
+  }
+]

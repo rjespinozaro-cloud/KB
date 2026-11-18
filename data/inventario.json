@@ -1,0 +1,338 @@
+[
+  {
+    "id": "inv-almacen-cerveza-pilsen",
+    "productoId": "cerveza-pilsen",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-cerveza-pilsen",
+    "productoId": "cerveza-pilsen",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 48
+  },
+  {
+    "id": "inv-almacen-cerveza-cusquena",
+    "productoId": "cerveza-cusquena",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-cerveza-cusquena",
+    "productoId": "cerveza-cusquena",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 48
+  },
+  {
+    "id": "inv-almacen-cerveza-cristal",
+    "productoId": "cerveza-cristal",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-cerveza-cristal",
+    "productoId": "cerveza-cristal",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 48
+  },
+  {
+    "id": "inv-almacen-cerveza-corona",
+    "productoId": "cerveza-corona",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-cerveza-corona",
+    "productoId": "cerveza-corona",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 48
+  },
+  {
+    "id": "inv-almacen-cerveza-heineken",
+    "productoId": "cerveza-heineken",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-cerveza-heineken",
+    "productoId": "cerveza-heineken",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 48
+  },
+  {
+    "id": "inv-almacen-cerveza-artesanal",
+    "productoId": "cerveza-artesanal",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-cerveza-artesanal",
+    "productoId": "cerveza-artesanal",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 48
+  },
+  {
+    "id": "inv-almacen-cerveza-negra",
+    "productoId": "cerveza-negra",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-cerveza-negra",
+    "productoId": "cerveza-negra",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 48
+  },
+  {
+    "id": "inv-almacen-cerveza-trigo",
+    "productoId": "cerveza-trigo",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-cerveza-trigo",
+    "productoId": "cerveza-trigo",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 48
+  },
+  {
+    "id": "inv-almacen-bebida-agua",
+    "productoId": "bebida-agua",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-bebida-agua",
+    "productoId": "bebida-agua",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 24
+  },
+  {
+    "id": "inv-almacen-bebida-coca",
+    "productoId": "bebida-coca",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-bebida-coca",
+    "productoId": "bebida-coca",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 24
+  },
+  {
+    "id": "inv-almacen-bebida-inca",
+    "productoId": "bebida-inca",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-bebida-inca",
+    "productoId": "bebida-inca",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 24
+  },
+  {
+    "id": "inv-almacen-bebida-fanta",
+    "productoId": "bebida-fanta",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-bebida-fanta",
+    "productoId": "bebida-fanta",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 24
+  },
+  {
+    "id": "inv-almacen-bebida-sprite",
+    "productoId": "bebida-sprite",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-bebida-sprite",
+    "productoId": "bebida-sprite",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 24
+  },
+  {
+    "id": "inv-almacen-bebida-redbull",
+    "productoId": "bebida-redbull",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-bebida-redbull",
+    "productoId": "bebida-redbull",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 24
+  },
+  {
+    "id": "inv-almacen-bebida-electrolight",
+    "productoId": "bebida-electrolight",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-bebida-electrolight",
+    "productoId": "bebida-electrolight",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 24
+  },
+  {
+    "id": "inv-almacen-bebida-maracuya",
+    "productoId": "bebida-maracuya",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-bebida-maracuya",
+    "productoId": "bebida-maracuya",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 24
+  },
+  {
+    "id": "inv-almacen-bebida-chicha",
+    "productoId": "bebida-chicha",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-bebida-chicha",
+    "productoId": "bebida-chicha",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 24
+  },
+  {
+    "id": "inv-almacen-bebida-vino",
+    "productoId": "bebida-vino",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-cerveza-bebida-vino",
+    "productoId": "bebida-vino",
+    "ubicacion": "caja-cerveza",
+    "cantidad": 24
+  },
+  {
+    "id": "inv-almacen-trago-daiquiri-uva",
+    "productoId": "trago-daiquiri-uva",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-tragos-trago-daiquiri-uva",
+    "productoId": "trago-daiquiri-uva",
+    "ubicacion": "caja-tragos",
+    "cantidad": 30
+  },
+  {
+    "id": "inv-almacen-trago-michelada",
+    "productoId": "trago-michelada",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-tragos-trago-michelada",
+    "productoId": "trago-michelada",
+    "ubicacion": "caja-tragos",
+    "cantidad": 30
+  },
+  {
+    "id": "inv-almacen-trago-mojito",
+    "productoId": "trago-mojito",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-tragos-trago-mojito",
+    "productoId": "trago-mojito",
+    "ubicacion": "caja-tragos",
+    "cantidad": 30
+  },
+  {
+    "id": "inv-almacen-trago-pisco-sour",
+    "productoId": "trago-pisco-sour",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-tragos-trago-pisco-sour",
+    "productoId": "trago-pisco-sour",
+    "ubicacion": "caja-tragos",
+    "cantidad": 30
+  },
+  {
+    "id": "inv-almacen-trago-cuba-libre",
+    "productoId": "trago-cuba-libre",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-tragos-trago-cuba-libre",
+    "productoId": "trago-cuba-libre",
+    "ubicacion": "caja-tragos",
+    "cantidad": 30
+  },
+  {
+    "id": "inv-almacen-trago-gin-tonic",
+    "productoId": "trago-gin-tonic",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-tragos-trago-gin-tonic",
+    "productoId": "trago-gin-tonic",
+    "ubicacion": "caja-tragos",
+    "cantidad": 30
+  },
+  {
+    "id": "inv-almacen-trago-tequila",
+    "productoId": "trago-tequila",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-tragos-trago-tequila",
+    "productoId": "trago-tequila",
+    "ubicacion": "caja-tragos",
+    "cantidad": 30
+  },
+  {
+    "id": "inv-almacen-trago-whisky",
+    "productoId": "trago-whisky",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-tragos-trago-whisky",
+    "productoId": "trago-whisky",
+    "ubicacion": "caja-tragos",
+    "cantidad": 30
+  },
+  {
+    "id": "inv-almacen-trago-pina-colada",
+    "productoId": "trago-pina-colada",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-tragos-trago-pina-colada",
+    "productoId": "trago-pina-colada",
+    "ubicacion": "caja-tragos",
+    "cantidad": 30
+  },
+  {
+    "id": "inv-almacen-trago-caipirinha",
+    "productoId": "trago-caipirinha",
+    "ubicacion": "almacen",
+    "cantidad": 120
+  },
+  {
+    "id": "inv-caja-tragos-trago-caipirinha",
+    "productoId": "trago-caipirinha",
+    "ubicacion": "caja-tragos",
+    "cantidad": 30
+  }
+]

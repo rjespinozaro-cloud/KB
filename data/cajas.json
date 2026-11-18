@@ -1,0 +1,29 @@
+[
+  {
+    "id": "caja-cerveza",
+    "nombre": "Caja 1 · Cerveza y bebidas",
+    "categoriaIds": [
+      "cerveza",
+      "bebida"
+    ],
+    "sectorIds": [
+      "sec-segundo",
+      "sec-entrada",
+      "sec-promos"
+    ],
+    "grupoId": "grupo-barra"
+  },
+  {
+    "id": "caja-tragos",
+    "nombre": "Caja 2 · Tragos",
+    "categoriaIds": [
+      "trago"
+    ],
+    "sectorIds": [
+      "sec-segundo",
+      "sec-entrada",
+      "sec-promos"
+    ],
+    "grupoId": "grupo-bartender"
+  }
+]

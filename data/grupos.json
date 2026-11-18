@@ -1,0 +1,29 @@
+[
+  {
+    "id": "grupo-bartender",
+    "nombre": "Bartenders",
+    "tipo": "bartender",
+    "miembros": [
+      "u-bart1",
+      "u-bart2"
+    ],
+    "cajaId": "caja-tragos",
+    "categoriaIds": [
+      "trago"
+    ]
+  },
+  {
+    "id": "grupo-barra",
+    "nombre": "Atención en barra",
+    "tipo": "atencion_barra",
+    "miembros": [
+      "u-atencion1",
+      "u-atencion2"
+    ],
+    "cajaId": "caja-cerveza",
+    "categoriaIds": [
+      "cerveza",
+      "bebida"
+    ]
+  }
+]

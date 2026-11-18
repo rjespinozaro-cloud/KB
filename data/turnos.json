@@ -1,0 +1,56 @@
+[
+  {
+    "id": "turno-2026-11-14-cerveza",
+    "cajaId": "caja-cerveza",
+    "fecha": "2026-11-14",
+    "estado": "abierto",
+    "abiertoPor": "u-caja1",
+    "abiertoEn": "2026-11-14T19:30:00-05:00",
+    "cerradoPor": null,
+    "cerradoEn": null,
+    "conteoInicial": {
+      "cerveza-pilsen": 48,
+      "cerveza-cusquena": 48,
+      "cerveza-cristal": 48,
+      "cerveza-corona": 48,
+      "cerveza-heineken": 48,
+      "cerveza-artesanal": 48,
+      "cerveza-negra": 48,
+      "cerveza-trigo": 48,
+      "bebida-agua": 24,
+      "bebida-coca": 24,
+      "bebida-inca": 24,
+      "bebida-fanta": 24,
+      "bebida-sprite": 24,
+      "bebida-redbull": 24,
+      "bebida-electrolight": 24,
+      "bebida-maracuya": 24,
+      "bebida-chicha": 24,
+      "bebida-vino": 24
+    },
+    "conteoFinal": {}
+  },
+  {
+    "id": "turno-2026-11-14-tragos",
+    "cajaId": "caja-tragos",
+    "fecha": "2026-11-14",
+    "estado": "abierto",
+    "abiertoPor": "u-caja2",
+    "abiertoEn": "2026-11-14T19:35:00-05:00",
+    "cerradoPor": null,
+    "cerradoEn": null,
+    "conteoInicial": {
+      "trago-daiquiri-uva": 30,
+      "trago-michelada": 30,
+      "trago-mojito": 30,
+      "trago-pisco-sour": 30,
+      "trago-cuba-libre": 30,
+      "trago-gin-tonic": 30,
+      "trago-tequila": 30,
+      "trago-whisky": 30,
+      "trago-pina-colada": 30,
+      "trago-caipirinha": 30
+    },
+    "conteoFinal": {}
+  }
+]

@@ -1,0 +1,119 @@
+[
+  {
+    "id": "prog-2026-11-13",
+    "fecha": "2026-11-13",
+    "mozos": [
+      "u-mozo1",
+      "u-mozo2",
+      "u-mozo3",
+      "u-mozo4"
+    ],
+    "cajas": [
+      "caja-cerveza",
+      "caja-tragos"
+    ],
+    "grupos": [
+      "grupo-bartender",
+      "grupo-barra"
+    ],
+    "sectores": [
+      "sec-segundo",
+      "sec-entrada",
+      "sec-promos",
+      "sec-barra"
+    ],
+    "asignacionesMozos": {
+      "u-mozo1": [
+        "sec-segundo"
+      ],
+      "u-mozo2": [
+        "sec-entrada"
+      ],
+      "u-mozo3": [
+        "sec-promos"
+      ],
+      "u-mozo4": [
+        "sec-segundo"
+      ]
+    },
+    "creadoPor": "u-admin"
+  },
+  {
+    "id": "prog-2026-11-14",
+    "fecha": "2026-11-14",
+    "mozos": [
+      "u-mozo1",
+      "u-mozo2",
+      "u-mozo3",
+      "u-mozo4"
+    ],
+    "cajas": [
+      "caja-cerveza",
+      "caja-tragos"
+    ],
+    "grupos": [
+      "grupo-bartender",
+      "grupo-barra"
+    ],
+    "sectores": [
+      "sec-segundo",
+      "sec-entrada",
+      "sec-promos",
+      "sec-barra"
+    ],
+    "asignacionesMozos": {
+      "u-mozo1": [
+        "sec-segundo"
+      ],
+      "u-mozo2": [
+        "sec-entrada"
+      ],
+      "u-mozo3": [
+        "sec-promos"
+      ],
+      "u-mozo4": [
+        "sec-segundo"
+      ]
+    },
+    "creadoPor": "u-admin"
+  },
+  {
+    "id": "prog-2026-11-15",
+    "fecha": "2026-11-15",
+    "mozos": [
+      "u-mozo1",
+      "u-mozo2",
+      "u-mozo3",
+      "u-mozo4"
+    ],
+    "cajas": [
+      "caja-cerveza",
+      "caja-tragos"
+    ],
+    "grupos": [
+      "grupo-bartender",
+      "grupo-barra"
+    ],
+    "sectores": [
+      "sec-segundo",
+      "sec-entrada",
+      "sec-promos",
+      "sec-barra"
+    ],
+    "asignacionesMozos": {
+      "u-mozo1": [
+        "sec-segundo"
+      ],
+      "u-mozo2": [
+        "sec-entrada"
+      ],
+      "u-mozo3": [
+        "sec-promos"
+      ],
+      "u-mozo4": [
+        "sec-segundo"
+      ]
+    },
+    "creadoPor": "u-admin"
+  }
+]

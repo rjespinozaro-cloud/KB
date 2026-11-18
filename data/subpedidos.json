@@ -1,0 +1,234 @@
+[
+  {
+    "id": "sub-001-a",
+    "pedidoId": "ped-001",
+    "cajaId": "caja-cerveza",
+    "categoriaIds": [
+      "cerveza"
+    ],
+    "grupoId": "grupo-barra",
+    "items": [
+      {
+        "productoId": "cerveza-pilsen",
+        "nombre": "Pilsen Callao",
+        "categoriaId": "cerveza",
+        "precio": 10.0,
+        "cantidad": 6,
+        "subtotal": 60.0
+      }
+    ],
+    "monto": 60.0,
+    "estado": "pendiente-cobro",
+    "creadoEn": "2026-11-14T21:05:00-05:00",
+    "actualizadoEn": "2026-11-14T21:05:00-05:00"
+  },
+  {
+    "id": "sub-001-b",
+    "pedidoId": "ped-001",
+    "cajaId": "caja-tragos",
+    "categoriaIds": [
+      "trago"
+    ],
+    "grupoId": "grupo-bartender",
+    "items": [
+      {
+        "productoId": "trago-daiquiri-uva",
+        "nombre": "Daiquiri de uva",
+        "categoriaId": "trago",
+        "precio": 22.0,
+        "cantidad": 5,
+        "subtotal": 110.0
+      }
+    ],
+    "monto": 110.0,
+    "estado": "pendiente-cobro",
+    "creadoEn": "2026-11-14T21:05:00-05:00",
+    "actualizadoEn": "2026-11-14T21:05:00-05:00"
+  },
+  {
+    "id": "sub-003-a",
+    "pedidoId": "ped-003",
+    "cajaId": "caja-cerveza",
+    "categoriaIds": [
+      "bebida",
+      "cerveza"
+    ],
+    "grupoId": "grupo-barra",
+    "items": [
+      {
+        "productoId": "cerveza-cristal",
+        "nombre": "Cristal",
+        "categoriaId": "cerveza",
+        "precio": 10.0,
+        "cantidad": 8,
+        "subtotal": 80.0
+      },
+      {
+        "productoId": "bebida-agua",
+        "nombre": "Agua mineral",
+        "categoriaId": "bebida",
+        "precio": 5.0,
+        "cantidad": 2,
+        "subtotal": 10.0
+      }
+    ],
+    "monto": 90.0,
+    "estado": "pendiente",
+    "creadoEn": "2026-11-14T20:40:00-05:00",
+    "actualizadoEn": "2026-11-14T20:40:00-05:00",
+    "cobroId": "cob-003-a"
+  },
+  {
+    "id": "sub-004-a",
+    "pedidoId": "ped-004",
+    "cajaId": "caja-tragos",
+    "categoriaIds": [
+      "trago"
+    ],
+    "grupoId": "grupo-bartender",
+    "items": [
+      {
+        "productoId": "trago-pisco-sour",
+        "nombre": "Pisco sour",
+        "categoriaId": "trago",
+        "precio": 25.0,
+        "cantidad": 2,
+        "subtotal": 50.0
+      }
+    ],
+    "monto": 50.0,
+    "estado": "en-proceso",
+    "creadoEn": "2026-11-14T20:15:00-05:00",
+    "actualizadoEn": "2026-11-14T20:15:00-05:00",
+    "cobroId": "cob-004-a"
+  },
+  {
+    "id": "sub-004-b",
+    "pedidoId": "ped-004",
+    "cajaId": "caja-cerveza",
+    "categoriaIds": [
+      "bebida"
+    ],
+    "grupoId": "grupo-barra",
+    "items": [
+      {
+        "productoId": "bebida-vino",
+        "nombre": "Botella de vino tinto",
+        "categoriaId": "bebida",
+        "precio": 45.0,
+        "cantidad": 1,
+        "subtotal": 45.0
+      }
+    ],
+    "monto": 45.0,
+    "estado": "por-entregar",
+    "creadoEn": "2026-11-14T20:15:00-05:00",
+    "actualizadoEn": "2026-11-14T20:15:00-05:00",
+    "cobroId": "cob-004-b"
+  },
+  {
+    "id": "sub-005-a",
+    "pedidoId": "ped-005",
+    "cajaId": "caja-tragos",
+    "categoriaIds": [
+      "trago"
+    ],
+    "grupoId": "grupo-bartender",
+    "items": [
+      {
+        "productoId": "trago-cuba-libre",
+        "nombre": "Cuba libre",
+        "categoriaId": "trago",
+        "precio": 24.0,
+        "cantidad": 3,
+        "subtotal": 72.0
+      }
+    ],
+    "monto": 72.0,
+    "estado": "por-entregar",
+    "creadoEn": "2026-11-14T19:55:00-05:00",
+    "actualizadoEn": "2026-11-14T19:55:00-05:00",
+    "cobroId": "cob-005-a"
+  },
+  {
+    "id": "sub-005-b",
+    "pedidoId": "ped-005",
+    "cajaId": "caja-cerveza",
+    "categoriaIds": [
+      "cerveza"
+    ],
+    "grupoId": "grupo-barra",
+    "items": [
+      {
+        "productoId": "cerveza-artesanal",
+        "nombre": "Cerveza artesanal de la casa",
+        "categoriaId": "cerveza",
+        "precio": 18.0,
+        "cantidad": 3,
+        "subtotal": 54.0
+      }
+    ],
+    "monto": 54.0,
+    "estado": "por-entregar",
+    "creadoEn": "2026-11-14T19:55:00-05:00",
+    "actualizadoEn": "2026-11-14T19:55:00-05:00",
+    "cobroId": "cob-005-b"
+  },
+  {
+    "id": "sub-006-a",
+    "pedidoId": "ped-006",
+    "cajaId": "caja-cerveza",
+    "categoriaIds": [
+      "bebida"
+    ],
+    "grupoId": "grupo-barra",
+    "items": [
+      {
+        "productoId": "bebida-agua",
+        "nombre": "Agua mineral",
+        "categoriaId": "bebida",
+        "precio": 5.0,
+        "cantidad": 1,
+        "subtotal": 5.0
+      }
+    ],
+    "monto": 5.0,
+    "estado": "entregado",
+    "creadoEn": "2026-11-14T19:40:00-05:00",
+    "actualizadoEn": "2026-11-14T19:40:00-05:00",
+    "cobroId": "cob-006-a"
+  },
+  {
+    "id": "sub-008-a",
+    "pedidoId": "ped-008",
+    "cajaId": "caja-cerveza",
+    "categoriaIds": [
+      "bebida",
+      "cerveza"
+    ],
+    "grupoId": "grupo-barra",
+    "items": [
+      {
+        "productoId": "cerveza-corona",
+        "nombre": "Corona",
+        "categoriaId": "cerveza",
+        "precio": 15.0,
+        "cantidad": 4,
+        "subtotal": 60.0
+      },
+      {
+        "productoId": "bebida-redbull",
+        "nombre": "Red Bull",
+        "categoriaId": "bebida",
+        "precio": 12.0,
+        "cantidad": 2,
+        "subtotal": 24.0
+      }
+    ],
+    "monto": 84.0,
+    "estado": "pendiente",
+    "creadoEn": "2026-11-14T20:50:00-05:00",
+    "actualizadoEn": "2026-11-14T20:50:00-05:00",
+    "cobroId": "cob-008-a"
+  }
+]

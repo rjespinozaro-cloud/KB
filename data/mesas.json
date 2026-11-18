@@ -1,0 +1,122 @@
+[
+  {
+    "id": "mesa-01",
+    "numero": 1,
+    "sectorId": "sec-segundo",
+    "estado": "libre"
+  },
+  {
+    "id": "mesa-02",
+    "numero": 2,
+    "sectorId": "sec-segundo",
+    "estado": "libre"
+  },
+  {
+    "id": "mesa-03",
+    "numero": 3,
+    "sectorId": "sec-segundo",
+    "estado": "ocupada"
+  },
+  {
+    "id": "mesa-04",
+    "numero": 4,
+    "sectorId": "sec-segundo",
+    "estado": "libre"
+  },
+  {
+    "id": "mesa-05",
+    "numero": 5,
+    "sectorId": "sec-segundo",
+    "estado": "libre"
+  },
+  {
+    "id": "mesa-06",
+    "numero": 6,
+    "sectorId": "sec-segundo",
+    "estado": "libre"
+  },
+  {
+    "id": "mesa-07",
+    "numero": 7,
+    "sectorId": "sec-entrada",
+    "estado": "ocupada"
+  },
+  {
+    "id": "mesa-08",
+    "numero": 8,
+    "sectorId": "sec-entrada",
+    "estado": "libre"
+  },
+  {
+    "id": "mesa-09",
+    "numero": 9,
+    "sectorId": "sec-entrada",
+    "estado": "ocupada"
+  },
+  {
+    "id": "mesa-10",
+    "numero": 10,
+    "sectorId": "sec-entrada",
+    "estado": "libre"
+  },
+  {
+    "id": "mesa-11",
+    "numero": 11,
+    "sectorId": "sec-entrada",
+    "estado": "libre"
+  },
+  {
+    "id": "mesa-12",
+    "numero": 12,
+    "sectorId": "sec-entrada",
+    "estado": "ocupada"
+  },
+  {
+    "id": "mesa-13",
+    "numero": 13,
+    "sectorId": "sec-promos",
+    "estado": "libre"
+  },
+  {
+    "id": "mesa-14",
+    "numero": 14,
+    "sectorId": "sec-promos",
+    "estado": "libre"
+  },
+  {
+    "id": "mesa-15",
+    "numero": 15,
+    "sectorId": "sec-promos",
+    "estado": "ocupada"
+  },
+  {
+    "id": "mesa-16",
+    "numero": 16,
+    "sectorId": "sec-promos",
+    "estado": "libre"
+  },
+  {
+    "id": "mesa-17",
+    "numero": 17,
+    "sectorId": "sec-promos",
+    "estado": "libre"
+  },
+  {
+    "id": "mesa-18",
+    "numero": 18,
+    "sectorId": "sec-promos",
+    "estado": "ocupada"
+  },
+  {
+    "id": "mesa-19",
+    "numero": 19,
+    "sectorId": "sec-barra",
+    "estado": "libre"
+  },
+  {
+    "id": "mesa-20",
+    "numero": 20,
+    "sectorId": "sec-barra",
+    "estado": "libre"
+  }
+]

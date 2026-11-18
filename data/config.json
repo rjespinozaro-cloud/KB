@@ -1,0 +1,17 @@
+{
+  "nombre": "Kokobombo Tarapoto",
+  "nombreCorto": "Kokobombo",
+  "ciudad": "Tarapoto",
+  "moneda": "PEN",
+  "simboloMoneda": "S/",
+  "diasOperacion": [
+    "viernes",
+    "sabado",
+    "domingo"
+  ],
+  "temaPorDefecto": "dispositivo",
+  "logo": "assets/img/logo.png",
+  "tiempoLimiteBarraMin": 12,
+  "versionDemo": 1,
+  "fechaSimulada": null
+}

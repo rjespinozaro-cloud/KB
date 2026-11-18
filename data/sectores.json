@@ -1,0 +1,26 @@
+[
+  {
+    "id": "sec-segundo",
+    "nombre": "Segundo piso",
+    "cantidadMesas": 6,
+    "orden": 1
+  },
+  {
+    "id": "sec-entrada",
+    "nombre": "Zona entrada pagada",
+    "cantidadMesas": 6,
+    "orden": 2
+  },
+  {
+    "id": "sec-promos",
+    "nombre": "Zona promociones",
+    "cantidadMesas": 6,
+    "orden": 3
+  },
+  {
+    "id": "sec-barra",
+    "nombre": "Barra",
+    "cantidadMesas": 2,
+    "orden": 4
+  }
+]

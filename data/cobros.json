@@ -1,0 +1,65 @@
+[
+  {
+    "id": "cob-003-a",
+    "subpedidoId": "sub-003-a",
+    "cajaId": "caja-cerveza",
+    "metodo": "POS",
+    "monto": 90.0,
+    "cajeroId": "u-caja1",
+    "hora": "2026-11-14T20:44:00-05:00"
+  },
+  {
+    "id": "cob-004-a",
+    "subpedidoId": "sub-004-a",
+    "cajaId": "caja-tragos",
+    "metodo": "efectivo",
+    "monto": 50.0,
+    "cajeroId": "u-caja2",
+    "hora": "2026-11-14T20:18:00-05:00"
+  },
+  {
+    "id": "cob-004-b",
+    "subpedidoId": "sub-004-b",
+    "cajaId": "caja-cerveza",
+    "metodo": "efectivo",
+    "monto": 45.0,
+    "cajeroId": "u-caja1",
+    "hora": "2026-11-14T20:18:00-05:00"
+  },
+  {
+    "id": "cob-005-a",
+    "subpedidoId": "sub-005-a",
+    "cajaId": "caja-tragos",
+    "metodo": "POS",
+    "monto": 72.0,
+    "cajeroId": "u-caja2",
+    "hora": "2026-11-14T20:00:00-05:00"
+  },
+  {
+    "id": "cob-005-b",
+    "subpedidoId": "sub-005-b",
+    "cajaId": "caja-cerveza",
+    "metodo": "POS",
+    "monto": 54.0,
+    "cajeroId": "u-caja1",
+    "hora": "2026-11-14T20:00:00-05:00"
+  },
+  {
+    "id": "cob-006-a",
+    "subpedidoId": "sub-006-a",
+    "cajaId": "caja-cerveza",
+    "metodo": "efectivo",
+    "monto": 5.0,
+    "cajeroId": "u-caja1",
+    "hora": "2026-11-14T19:42:00-05:00"
+  },
+  {
+    "id": "cob-008-a",
+    "subpedidoId": "sub-008-a",
+    "cajaId": "caja-cerveza",
+    "metodo": "efectivo",
+    "monto": 84.0,
+    "cajeroId": "u-caja1",
+    "hora": "2026-11-14T20:54:00-05:00"
+  }
+]

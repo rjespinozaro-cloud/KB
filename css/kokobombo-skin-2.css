@@ -1,0 +1,520 @@
+/* =====================================================================
+   KOKOBOMBO — Skin v2 "Selva Neón" (todo el proyecto)
+   Cargar DESPUÉS de kokobombo-skin.css.
+   Solo tokens existentes + color-mix(). Funciona en claro y oscuro.
+
+   CONTRATO DE CLASES (nuevas)
+   .kb-demo                      franja "modo demostración" compacta
+   .kb-split                     dos columnas alineadas (caja, almacén)
+   .kb-admin / .kb-sidebar / .kb-nav__item[aria-current="page"]
+   .kb-kpis > .kb-kpi[data-tono="primary|secondary|gold|info|danger"]
+        .kb-kpi__icon  .kb-kpi__label  .kb-kpi__value  .kb-kpi__delta[data-signo]
+   .kb-panel__title              título de panel/gráfico
+   .kb-bar > .kb-bar__label + .kb-bar__track > .kb-bar__fill (style="--v:62%") + .kb-bar__val
+   .kb-table                     reportes y tablas  (td.num, [data-signo="neg|pos|cero"], tfoot)
+   .kb-ticket                    fila de cola (mesa + detalle + monto)
+   .kb-total                     monto total grande
+   .kb-reveal                    entrada escalonada (style="--i:0..n")
+   ===================================================================== */
+
+:root {
+  /* Texto sin blanco puro: tinte de marca sobre el token de texto */
+  --kb-t1: color-mix(in srgb, var(--text) 86%, var(--primary));
+  --kb-t2: color-mix(in srgb, var(--text-muted) 82%, var(--primary));
+  --kb-line: color-mix(in srgb, var(--text) 9%, transparent);
+  --kb-pos: var(--success, var(--secondary));
+  --kb-neg: var(--danger, #f87171);
+}
+body { color: var(--kb-t1); }
+:where(h1, h2, h3, h4, strong, b, th) { color: var(--kb-t1); }
+::selection { background: color-mix(in srgb, var(--primary) 40%, transparent); }
+
+/* ---------- Franja de demostración (discreta, no un cartel) ---------- */
+.kb-demo {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 6px 16px; font-size: .74rem; color: var(--kb-t2); text-align: center;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 12%, transparent), transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
+}
+.kb-demo .kb-chip { padding: 3px 9px; font-size: .68rem; }
+.kb-demo b { color: var(--gold); font-weight: 600; }
+@media (max-width: 640px) {
+  .kb-demo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60vw; }
+}
+
+/* ---------- Layout dividido (caja): columnas alineadas arriba ---------- */
+.kb-split { display: grid; gap: 20px; align-items: start;
+  grid-template-columns: minmax(290px, 400px) 1fr; }
+.kb-split > * { min-width: 0; }
+@media (max-width: 860px) { .kb-split { grid-template-columns: 1fr; } }
+
+/* ---------- Administración: panel lateral ---------- */
+.kb-admin { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 28px;
+  max-width: 1280px; margin: 0 auto; padding: 22px 20px 48px; }
+.kb-sidebar { position: sticky; top: 92px; align-self: start; display: grid; gap: 4px; padding: 12px;
+  border-radius: var(--kb-r-lg); background: var(--kb-glass);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--kb-hair); }
+.kb-nav__item { position: relative; display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px; border: 0; border-radius: 14px; background: transparent; width: 100%;
+  color: var(--kb-t2); font: 500 .9rem/1 'Inter', system-ui, sans-serif; text-align: left; cursor: pointer;
+  transition: background .2s, color .2s, transform .15s; }
+.kb-nav__item svg { width: 20px; height: 20px; flex: none; }
+.kb-nav__item:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--kb-t1); }
+.kb-nav__item[aria-current="page"] { color: var(--kb-t1); font-weight: 600;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 28%, transparent), transparent); }
+.kb-nav__item[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 22%; bottom: 22%;
+  width: 3px; border-radius: 3px; background: linear-gradient(var(--primary), var(--secondary));
+  box-shadow: 0 0 12px var(--primary); }
+@media (max-width: 900px) {
+  .kb-admin { grid-template-columns: 1fr; padding-top: 14px; }
+  .kb-sidebar { position: static; display: flex; overflow-x: auto; scrollbar-width: none; border-radius: 999px; padding: 6px; }
+  .kb-nav__item { width: auto; white-space: nowrap; padding: 10px 14px; border-radius: 999px; }
+  .kb-nav__item[aria-current="page"]::before { display: none; }
+}
+
+/* ---------- KPIs ---------- */
+.kb-kpis { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.kb-kpi { --tono: var(--primary); position: relative; overflow: hidden; padding: 18px 18px 16px;
+  border-radius: var(--kb-r-md); border: 1px solid transparent;
+  background:
+    radial-gradient(130% 100% at 100% 0%, color-mix(in srgb, var(--tono) 22%, transparent), transparent 62%) padding-box,
+    linear-gradient(var(--kb-glass), var(--kb-glass)) padding-box,
+    linear-gradient(140deg, color-mix(in srgb, var(--tono) 55%, transparent), var(--kb-hair) 60%) border-box;
+  box-shadow: var(--kb-shadow); }
+.kb-kpi[data-tono="secondary"] { --tono: var(--secondary); }
+.kb-kpi[data-tono="gold"]      { --tono: var(--gold); }
+.kb-kpi[data-tono="info"]      { --tono: var(--info); }
+.kb-kpi[data-tono="danger"]    { --tono: var(--kb-neg); }
+.kb-kpi__icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px;
+  color: var(--tono); background: color-mix(in srgb, var(--tono) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tono) 30%, transparent); }
+.kb-kpi__icon svg { width: 20px; height: 20px; }
+.kb-kpi__label { margin-top: 14px; font: 600 .68rem/1.2 'Poppins', system-ui, sans-serif;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--kb-t2); }
+.kb-kpi__value { margin-top: 6px; font: 700 clamp(1.6rem, 3.4vw, 2.15rem)/1.05 'Poppins', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+  background: linear-gradient(120deg, var(--kb-t1) 30%, var(--tono));
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.kb-kpi__delta { display: inline-flex; margin-top: 8px; padding: 3px 9px; border-radius: 999px;
+  font: 600 .72rem/1 'Inter', system-ui, sans-serif; color: var(--kb-t2);
+  background: color-mix(in srgb, var(--text) 7%, transparent); }
+.kb-kpi__delta[data-signo="pos"] { color: var(--kb-pos); background: color-mix(in srgb, var(--kb-pos) 14%, transparent); }
+.kb-kpi__delta[data-signo="neg"] { color: var(--kb-neg); background: color-mix(in srgb, var(--kb-neg) 14%, transparent); }
+
+/* ---------- Paneles y barras (gráficos sin librerías) ---------- */
+.kb-panel__title { margin: 0 0 12px; font: 600 .72rem/1 'Poppins', system-ui, sans-serif;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--kb-t2); }
+.kb-bar { display: grid; grid-template-columns: minmax(84px, 1.1fr) 2.6fr auto; align-items: center;
+  gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--kb-line); font-size: .88rem; }
+.kb-bar:last-child { border-bottom: 0; }
+.kb-bar__label { color: var(--kb-t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kb-bar__track { height: 10px; border-radius: 999px; overflow: hidden;
+  background: color-mix(in srgb, var(--text) 8%, transparent); }
+.kb-bar__fill { display: block; height: 100%; width: var(--v, 0%); border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  box-shadow: 0 0 14px -2px var(--kb-glow); transition: width .9s var(--kb-ease); }
+.kb-bar__val { font: 700 .88rem/1 'Poppins', system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  color: var(--secondary); }
+
+/* ---------- Tablas y reportes: filas flotantes, cifras con color ---------- */
+.kb-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: .9rem; }
+.kb-table thead th { position: sticky; top: 0; z-index: 1; padding: 8px 14px; text-align: left;
+  font: 600 .66rem/1 'Poppins', system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--kb-t2); background: transparent; }
+.kb-table td { padding: 13px 14px; color: var(--kb-t1);
+  background: color-mix(in srgb, var(--surface-2) 78%, transparent);
+  border-block: 1px solid var(--kb-line); }
+.kb-table td:first-child { border-radius: 14px 0 0 14px; border-left: 1px solid var(--kb-line); font-weight: 600; }
+.kb-table td:last-child  { border-radius: 0 14px 14px 0; border-right: 1px solid var(--kb-line); }
+.kb-table tbody tr:hover td { background: color-mix(in srgb, var(--primary) 12%, var(--surface-2)); }
+.kb-table th.num, .kb-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.kb-table td.num { font-family: 'Poppins', system-ui, sans-serif; font-weight: 600; }
+.kb-table td[data-signo="pos"]  { color: var(--info); }
+.kb-table td[data-signo="neg"]  { color: var(--kb-neg); }
+.kb-table td[data-signo="cero"] { color: var(--kb-t2); }
+.kb-table td[data-signo="neg"]::before,
+.kb-table td[data-signo="pos"]::before { content: ""; display: inline-block; width: 7px; height: 7px;
+  margin-right: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+.kb-table tfoot td { font-weight: 700; color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 12%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--gold) 30%, transparent); }
+.kb-tablewrap { overflow-x: auto; }
+
+/* ---------- Ticket de cola (caja / barra) ---------- */
+.kb-ticket { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px;
+  width: 100%; padding: 12px 14px; border-radius: var(--kb-r-md); text-align: left; cursor: pointer;
+  border: 1px solid var(--kb-line); background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  color: var(--kb-t1); transition: transform .2s var(--kb-ease), box-shadow .25s, border-color .2s; }
+.kb-ticket:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+  box-shadow: 0 12px 26px -16px var(--primary); }
+.kb-ticket[aria-selected="true"] { border-color: var(--primary); box-shadow: 0 0 0 3px var(--kb-glow); }
+.kb-ticket__mesa { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%;
+  font: 700 1.05rem/1 'Poppins', system-ui, sans-serif; color: var(--kb-t1);
+  box-shadow: inset 0 0 0 2px var(--secondary), inset 0 0 0 6px var(--surface), inset 0 0 0 7px color-mix(in srgb, var(--secondary) 30%, transparent); }
+.kb-ticket__monto { font: 700 1.05rem/1 'Poppins', system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  color: var(--gold); }
+
+/* ---------- Total grande ---------- */
+.kb-total { font: 700 clamp(2.4rem, 9vw, 3.6rem)/1 'Poppins', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; letter-spacing: -.03em; text-align: center;
+  background: linear-gradient(120deg, var(--gold), color-mix(in srgb, var(--gold) 55%, var(--orange, var(--gold))));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--gold) 38%, transparent)); }
+
+/* ---------- Brillo más fino en tarjetas (menos halo morado) ---------- */
+.kb-card { box-shadow: 0 14px 30px -20px color-mix(in srgb, var(--text) 55%, transparent); }
+
+/* ---------- Entrada escalonada ---------- */
+.kb-reveal { animation: kb-sube .5s var(--kb-ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes kb-sube { from { opacity: 0; transform: translateY(10px); } }
+
+@media print {      /* los reportes se imprimen siempre en claro */
+  body { background: #fff !important; color: #111 !important; }
+  .kb-header, .kb-tabs, .kb-sidebar, .kb-demo { display: none !important; }
+  .kb-table td { background: #fff !important; color: #111 !important; border-color: #ddd !important; }
+  .kb-kpi__value, .kb-total { background: none !important; color: #111 !important; -webkit-text-fill-color: #111; }
+}
+
+/* =====================================================================
+   ADAPTADOR v2 — lleva el marcado existente (.btn, .tarjeta, .admin__*,
+   .caja__*, .barra__*, .almacen__*) al contrato .kb-* sin renombrar JS.
+   ===================================================================== */
+
+/* Admin: rejilla con panel lateral real */
+.app.admin.kb-admin {
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  gap: 28px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 22px 20px 48px;
+}
+.app.admin.kb-admin > .admin__contenido {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  overflow: visible;
+}
+.admin__menu.kb-sidebar {
+  width: auto;
+  border-right: 0;
+  border: 1px solid var(--kb-hair);
+  border-radius: var(--kb-r-lg);
+  padding: 12px;
+  gap: 4px;
+}
+.admin__menu .admin__pie-menu {
+  margin-top: auto;
+  padding: 12px 4px 4px;
+  background: transparent;
+  border-top: 1px solid var(--kb-line);
+}
+.admin__tab.kb-nav__item { width: 100%; }
+.admin__graficas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.admin__grafica--ranking { grid-column: auto; }
+.admin__grafica.kb-card { padding: 18px; }
+.admin__barras { gap: 0; }
+.admin__barra.kb-bar { width: 100%; }
+.admin__barra-hora { width: auto; font-size: inherit; color: inherit; }
+.admin__barra-track { height: 10px; border: 0; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.admin__barra-valor { background: linear-gradient(90deg, var(--primary), var(--secondary)); }
+.admin__barra-monto { font-size: inherit; color: var(--secondary); }
+
+@media (max-width: 900px) {
+  .app.admin.kb-admin { display: grid; grid-template-columns: minmax(0, 1fr); padding: 14px 14px 40px; }
+  .admin__menu.kb-sidebar {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    border-radius: 999px;
+    padding: 6px;
+  }
+  .admin__menu.kb-sidebar::-webkit-scrollbar { display: none; }
+  .admin__menu .admin__pie-menu { display: none; }
+  .admin__tab.kb-nav__item { width: auto; white-space: nowrap; }
+  .admin__graficas { grid-template-columns: 1fr; }
+}
+
+/* Caja: split real, ticket y total */
+.caja__fila.kb-split { display: grid; align-items: start; }
+.caja__lista[role="listbox"] { padding: 0; margin: 0; list-style: none; }
+.caja__fila.kb-ticket { display: grid; align-items: center; }
+.caja__fila.kb-ticket[aria-selected="true"] {
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface-2));
+  border-color: var(--primary);
+}
+.caja__cola .kb-title,
+.caja__detalle .kb-title,
+.caja__resumen .kb-title,
+.caja__reporte .kb-title { margin: 0; }
+.caja__detalle-total { align-items: baseline; }
+.caja__detalle-total .kb-total { font-size: clamp(1.9rem, 6vw, 2.6rem); text-align: right; }
+.caja__detalle-tarjeta { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+
+.caja__resumen .kb-table td { padding: 9px 12px; }
+
+
+
+.caja__reporte .kb-sub { margin-top: 10px; }
+
+/* Cabecera de reporte con logo */
+.kb-report__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0 4px;
+  padding: 10px 14px;
+  border: 1px solid var(--kb-line);
+  border-radius: var(--kb-r-sm);
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+}
+.kb-report__head img { border-radius: 50%; object-fit: contain; }
+.kb-report__head strong { display: block; color: var(--kb-t1); font: 600 .92rem/1.2 'Poppins', system-ui, sans-serif; }
+.kb-report__head span { display: block; margin-top: 3px; color: var(--kb-t2); font-size: .78rem; }
+
+
+
+
+
+
+
+/* Barra: lectura a distancia y color por estado */
+.barra__lista { gap: 18px; }
+.barra__tarjeta.kb-card {
+  min-height: 180px;
+  padding: 20px;
+  border-width: 1px;
+  border-left: 5px solid var(--c, var(--secondary));
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--c, var(--secondary)) 10%, transparent), transparent 42%),
+    linear-gradient(var(--kb-glass), var(--kb-glass)) padding-box;
+}
+.barra__tarjeta--pendiente { --c: var(--gold); }
+.barra__tarjeta--en-proceso { --c: var(--info); }
+.barra__tarjeta--por-entregar { --c: var(--secondary); }
+.barra__tarjeta--alerta { border-color: var(--orange); }
+.barra__cabecera-vista { margin-bottom: 6px; }
+.barra__cabecera-vista .kb-title { margin: 8px 0 4px; }
+.barra__mesa { font-size: .95rem; color: var(--kb-t1); }
+.barra__items { gap: 6px; }
+.barra__item { font-size: 1rem; padding: 7px 4px; border-bottom: 1px dashed var(--kb-line); }
+.barra__item:last-child { border-bottom: 0; }
+.barra__monto { font-size: 1.15rem; color: var(--gold); }
+.barra__cronometro { font-size: 1rem; color: var(--secondary); }
+
+/* Almacén: secciones y formularios alineados */
+.app.almacen.kb-app .almacen__contenido { padding: 8px 0 0; }
+
+.almacen__seccion .kb-title { margin: 8px 0 4px; }
+.almacen__subtitulo { margin-top: 22px; }
+
+
+/* Login y catálogo */
+.login__tarjeta.kb-card { border-radius: var(--kb-r-lg); }
+.login__tarjeta .kb-title { margin: 8px 0 12px; background: linear-gradient(120deg, var(--kb-t1), var(--primary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.login__demo-usuario { border-radius: var(--kb-r-sm); }
+.seccion .kb-card { min-width: 0; }
+
+/* Franja demo compacta (marcado nuevo .kb-demo) */
+.kb-demo { min-height: 30px; }
+.kb-demo .icono { width: 14px; height: 14px; }
+
+/* Sin scroll horizontal accidental */
+html, body { overflow-x: clip; }
+.app, .app.kb-app, .admin__contenido, .almacen__contenido { max-width: 100%; }
+
+@media (max-width: 640px) {
+  .kb-kpi__value { font-size: clamp(1.45rem, 8vw, 1.9rem); }
+  .caja__detalle-total { flex-direction: column; align-items: flex-start; }
+  .caja__detalle-total .kb-total { text-align: left; }
+  .barra__tarjeta.kb-card { min-height: 0; padding: 16px; }
+}
+
+/* Correcciones de adaptación detectadas en revisión visual */
+.kb-kpi.admin__cifra { display: block; }
+.admin__menu.kb-sidebar {
+  height: auto;
+  max-height: calc(100dvh - 104px);
+  overflow-y: auto;
+}
+@media (max-width: 900px) {
+  .admin__menu.kb-sidebar { height: auto; max-height: none; overflow: visible; }
+}
+.barra__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 720px) { .barra__lista { grid-template-columns: 1fr; } }
+
+/* Almacén: mismo panel lateral que administración */
+.app.almacen.kb-admin {
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  gap: 28px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 22px 20px 48px;
+}
+.app.almacen.kb-admin > .almacen__contenido {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  overflow: visible;
+}
+.almacen__menu.kb-sidebar {
+  width: auto;
+  border-right: 0;
+  border: 1px solid var(--kb-hair);
+  border-radius: var(--kb-r-lg);
+  padding: 12px;
+  gap: 4px;
+  height: auto;
+  max-height: calc(100dvh - 104px);
+  overflow-y: auto;
+}
+.almacen__menu .almacen__pie {
+  margin-top: auto;
+  padding: 12px 4px 4px;
+  background: transparent;
+  border-top: 1px solid var(--kb-line);
+}
+.almacen__tab.kb-nav__item { width: 100%; }
+@media (max-width: 900px) {
+  .app.almacen.kb-admin { display: grid; grid-template-columns: minmax(0, 1fr); padding: 14px 14px 40px; }
+  .almacen__menu.kb-sidebar {
+    display: flex; flex-direction: row; overflow-x: auto;
+    border-radius: 999px; padding: 6px; height: auto; max-height: none;
+  }
+  .almacen__menu .almacen__pie { display: none; }
+  .almacen__tab.kb-nav__item { width: auto; white-space: nowrap; }
+}
+.kb-kpi__label, .kb-kpi__value { display: block; }
+.kb-table td.num, .kb-table th.num { white-space: nowrap; }
+
+/* Impresión: reportes siempre en claro, sin fondos de vidrio ni acciones */
+@media print {
+  html, body { background: #fff !important; color: #111 !important; }
+  .app, .app.kb-app, .contenido, .kb-card, .tarjeta,
+  .caja__detalle-tarjeta, .kb-report__head {
+    background: #fff !important;
+    color: #111 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  .kb-title, .caja__cabecera, .kb-report__head strong,
+  .kb-table td, .kb-table th, .kb-table tfoot td {
+    color: #111 !important;
+    -webkit-text-fill-color: #111 !important;
+    background: #fff !important;
+  }
+  .kb-sub, .kb-fecha, .kb-report__head span { color: #333 !important; }
+  .caja__acciones, .caja__btn, .admin__tab, .kb-tabs, .caja__vacio { display: none !important; }
+  .kb-table td, .kb-table th { border-color: #ddd !important; }
+}
+
+/* Etiquetas de gráficos: un poco más de aire sin romper la alineación */
+.admin__grafica .kb-bar { grid-template-columns: minmax(122px, 1.35fr) 2.2fr auto; }
+
+/* =====================================================================
+   PULIDO — alineación de cabecera, títulos, etiquetas de barras
+   ===================================================================== */
+
+:root {
+  /* Un solo ancho para cabecera y contenido en cada pantalla. */
+  --kb-max: 1280px;        /* admin, almacén y caja */
+  --kb-max-angosto: 1080px; /* mozo, barra, ui, test */
+  --kb-gutter: 16px;
+}
+
+/* Cabecera: mismo carril que el contenido, de borde a borde. */
+.kb-header {
+  padding-inline: max(var(--kb-gutter), calc((100% - var(--kb-max-angosto)) / 2 + var(--kb-gutter)));
+}
+#app:has(> .app.admin) .kb-header,
+#app:has(> .app.almacen) .kb-header,
+#app:has(> .app.caja-app) .kb-header {
+  padding-inline: max(var(--kb-gutter), calc((100% - var(--kb-max)) / 2 + var(--kb-gutter)));
+}
+
+/* Mozo, barra, ui y test: carril más angosto, compartido por cabecera y contenido. */
+.app.kb-app:not(.caja-app):not(.kb-admin) {
+  max-width: var(--kb-max-angosto);
+}
+.app.kb-app:not(.caja-app) .contenido {
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
+/* Caja: el panel mide lo mismo que la cabecera (1280). */
+.app.caja-app { max-width: var(--kb-max); padding-inline: 0; }
+.app.caja-app .contenido {
+  max-width: var(--kb-max);
+  padding-inline: var(--kb-gutter);
+}
+
+/* Admin y almacén: misma guía lateral que la cabecera y el panel. */
+.app.admin.kb-admin,
+.app.almacen.kb-admin { padding-inline: var(--kb-gutter); }
+
+@media (max-width: 900px) {
+  .app.admin.kb-admin,
+  .app.almacen.kb-admin { padding-inline: var(--kb-gutter); }
+  #app:has(> .app.admin) .kb-header,
+  #app:has(> .app.almacen) .kb-header {
+    padding-inline: var(--kb-gutter);
+  }
+}
+
+/* Título con degradado en todas las pantallas (gana a las reglas de tema). */
+[data-tema] .kb-title,
+html:not([data-tema]) .kb-title,
+.kb-title {
+  background-image: linear-gradient(112deg,
+    var(--kb-t1) 8%,
+    color-mix(in srgb, var(--primary) 82%, var(--kb-t1)) 58%,
+    var(--secondary) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* 20 px entre la fecha/subtítulo de cabecera y el primer bloque. */
+.kb-fecha { margin-bottom: 20px; }
+.kb-title + .kb-sub { margin-bottom: 20px; }
+
+/* Etiquetas de barras: hasta 2 líneas y nombre completo en title. */
+.kb-bar__label {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.25;
+}
+.admin__grafica .kb-bar { grid-template-columns: minmax(150px, 1.75fr) 2fr auto; }
+@media (max-width: 420px) {
+  .admin__grafica .kb-bar { grid-template-columns: minmax(112px, 1.4fr) 1.8fr auto; }
+}
+
+@media print {
+  /* El degradado del título no debe ocultar el texto al imprimir. */
+  .kb-title {
+    background: none !important;
+    background-image: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+  }
+}
+
+/* El degradado debe leerse sobre el texto, no sobre todo el carril. */
+.kb-title { width: fit-content; max-width: 100%; }

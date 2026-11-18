@@ -1,0 +1,310 @@
+/**
+ * Vista de Barra — Bartender y Atención en barra (Fase 5).
+ *
+ * Una sola pantalla con la cola de tarjetas grandes del grupo, ordenada por
+ * antigüedad. Un tap en la tarjeta avanza el estado:
+ *   Pendiente → En proceso → Por entregar → Entregado (desaparece).
+ * Cada tarjeta tiene un botón "Merma" para registrar una merma de preparación
+ * (queda pendiente de confirmar por caja o administrador).
+ * Incluye cronómetro por pedido y resalte si excede el tiempo límite.
+ * Todas las reglas viven en /js/reglas; esta vista solo pinta y llama a
+ * datos.js. Se sincroniza entre sesiones mediante alCambiarDatos.
+ */
+
+import { cabeceraApp, aviso, escaparHtml } from "../core/componentes.js";
+import { obtener, transaccion, nuevoId, alCambiarDatos } from "../core/datos.js";
+import { usuarioActual } from "../core/sesion.js";
+import { contextoOperacion } from "../core/operacion.js";
+import { formatearMoneda, formatearHora, capitalizar, formatearFechaDia, formatearFechaSinDia } from "../core/formatos.js";
+import { siguienteEstado, estaEnProcesoOPosterior } from "../reglas/estados.js";
+import { timestampEnFecha } from "../reglas/fechas.js";
+import { icono } from "../core/iconos.js";
+import { aplicarMerma, crearMerma } from "../reglas/inventario.js";
+
+const ESTADOS_COLA = ["pendiente", "en-proceso", "por-entregar"];
+
+let intervalo = null;
+
+export function render() {
+  const op = contextoOperacion();
+  const usuario = usuarioActual();
+  return `
+    ${cabeceraApp("Barra · Grupo de atención", usuario)}
+    <div class="app kb-app">
+      <main class="contenido barra" id="contenido">
+        <div class="barra__raiz"></div>
+      </main>
+    </div>
+
+    <dialog class="modal" id="modal-merma-barra">
+      <div class="modal__dialogo">
+        <div class="modal__cabecera">
+          <h3 class="kb-title">Registrar merma de preparación</h3>
+          <button class="btn--icono btn--fantasma" data-cerrar-modal type="button" aria-label="Cerrar">${icono("equis")}</button>
+        </div>
+        <div class="modal__cuerpo">
+          <div class="kb-form">
+            <div class="kb-field">
+              <label class="kb-label" for="merma-material">Producto</label>
+              <select class="kb-select" id="merma-material" required></select>
+            </div>
+            <div class="kb-field">
+              <label class="kb-label" for="merma-cantidad">Cantidad</label>
+              <input class="kb-input" id="merma-cantidad" type="number" min="1" value="1" required>
+            </div>
+            <p class="kb-hint kb-field--wide">La merma queda pendiente hasta que caja o administración la confirme.</p>
+          </div>
+        </div>
+        <div class="modal__acciones">
+          <button class="kb-btn kb-btn--primary" data-registrar-merma type="button">Registrar</button>
+          <button class="kb-btn kb-btn--ghost" data-cerrar-modal type="button">Cancelar</button>
+        </div>
+      </div>
+    </dialog>
+  `;
+}
+
+export function montar(contenedor) {
+  const op = contextoOperacion();
+  const usuario = usuarioActual();
+  const raiz = contenedor.querySelector(".barra__raiz");
+  if (!raiz) return;
+  raiz.innerHTML = `
+    <header class="barra__cabecera-vista">
+      <h2 class="kb-title">Cola de barra</h2>
+      <p class="kb-sub">Un toque en la tarjeta avanza el estado de la preparación.</p>
+    </header>
+    <div class="barra__lista"></div>
+  `;
+
+  const desuscribir = alCambiarDatos(() => {
+    pintar();
+  });
+
+  // Cronómetro: actualiza los textos de tiempo transcurrido cada segundo.
+  function tick() {
+    contenedor.querySelectorAll(".barra__cronometro").forEach((el) => {
+      const inicio = el.dataset.inicio;
+      if (!inicio) return;
+      const minutos = transcurridoMinutos(inicio);
+      el.textContent = formatoTiempo(minutos);
+      // Resaltar si excede tiempo límite
+      const config = obtener("config");
+      const limite = config?.tiempoLimiteBarraMin || 12;
+      const tarjeta = el.closest(".barra__tarjeta");
+      if (tarjeta && minutos >= limite) {
+        tarjeta.classList.add("barra__tarjeta--alerta");
+      }
+    });
+  }
+  pintar();
+  intervalo = setInterval(tick, 1000);
+
+  return () => {
+    desuscribir();
+    if (intervalo) clearInterval(intervalo);
+  };
+}
+
+function pintar() {
+  const raiz = document.querySelector(".barra__lista");
+  if (!raiz) return;
+  const op = contextoOperacion();
+  const usuario = usuarioActual();
+  const grupoId = usuario?.grupoId;
+  const subpedidos = obtener("subpedidos");
+  const productos = obtener("productos");
+  const categorias = obtener("categorias");
+  const cajas = obtener("cajas");
+
+  if (!grupoId) {
+    raiz.innerHTML = `<p class="texto-centro texto-muted">Usuario sin grupo de barra asignado.</p>`;
+    return;
+  }
+
+  // Subpedidos de este grupo que están en barra (cobrados en adelante).
+  // "entregado" ya no se muestra: el último tap lo retira de la cola.
+  const subEnBarra = subpedidos.filter((s) => {
+    if (s.grupoId !== grupoId) return false;
+    return ESTADOS_COLA.includes(s.estado);
+  });
+
+  // Ordenar por antigüedad (creadoEn)
+  subEnBarra.sort((a, b) => (a.creadoEn || "").localeCompare(b.creadoEn || ""));
+
+  if (!subEnBarra.length) {
+    raiz.innerHTML = `
+      <div class="texto-centro pila" style="padding: var(--e-8);">
+        <span class="icono" style="width:48px;height:48px;color:var(--text-muted);margin:0 auto;">${icono("llama")}</span>
+        <p class="texto-muted">No hay pedidos en cola.</p>
+      </div>`;
+    return;
+  }
+
+  const config = obtener("config");
+  const limiteMin = config?.tiempoLimiteBarraMin || 12;
+
+  raiz.innerHTML = subEnBarra.map((sub, i) => tarjetaBarraHTML(sub, productos, categorias, limiteMin, i)).join("");
+
+  // Event listeners para avanzar estado y merma
+  raiz.querySelectorAll(".barra__tarjeta").forEach((tarjeta) => {
+    tarjeta.addEventListener("click", (e) => {
+      if (e.target.closest(".barra__btn-merma")) return;
+      const subpedidoId = tarjeta.dataset.subpedidoId;
+      avanzarEstadoBarra(subpedidoId);
+    });
+  });
+
+  raiz.querySelectorAll(".barra__btn-merma").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const subpedidoId = btn.closest(".barra__tarjeta").dataset.subpedidoId;
+      abrirModalMerma(subpedidoId);
+    });
+  });
+}
+
+function tarjetaBarraHTML(sub, productos, categorias, limiteMin, indice = 0) {
+  const minutos = transcurridoMinutos(sub.creadoEn);
+  const excede = minutos >= limiteMin;
+  const estadoClase = `barra__tarjeta--${sub.estado}`;
+  const pedido = obtener("pedidos").find((p) => p.id === sub.pedidoId);
+
+  const itemsHtml = (sub.items || []).map((item) => {
+    const prod = productos.find((p) => p.id === item.productoId) || {};
+    const cat = categorias.find((c) => c.id === item.categoriaId) || {};
+    return `
+      <div class="barra__item">
+        <span class="barra__item-nombre">${item.nombre || prod.nombre || item.productoId}</span>
+        <span class="barra__item-cant">${item.cantidad} x ${formatearMoneda(item.precio)}</span>
+        <span class="barra__item-subtotal">${formatearMoneda(item.subtotal)}</span>
+      </div>`;
+  }).join("");
+
+  const mesaId = sub.mesaId || pedido?.mesaId;
+  const sectorId = sub.sectorId || pedido?.sectorId;
+  const mesa = mesaId ? obtener("mesas").find((m) => m.id === mesaId) : null;
+  const sector = sectorId ? obtener("sectores").find((s) => s.id === sectorId) : null;
+
+  return `
+    <article class="barra__tarjeta kb-card kb-reveal ${estadoClase} ${excede ? "barra__tarjeta--alerta" : ""}" data-subpedido-id="${sub.id}" style="--i:${indice}">
+      <header class="barra__cabecera">
+        <div class="fila">
+          <span class="barra__mesa">${icono("capas")} Mesa ${escaparHtml(String(mesa?.numero || mesa?.nombre || mesaId || "—"))}</span>
+          <span class="barra__sector">${escaparHtml(sector?.nombre || sectorId || "")}</span>
+        </div>
+        <div class="fila">
+          <span class="barra__estado etiqueta etiqueta--${sub.estado}">${capitalizar(sub.estado)}</span>
+          ${excede ? `<span class="barra__chip-alerta">${icono("alerta")} ${minutos}m (límite ${limiteMin}m)</span>` : ""}
+        </div>
+      </header>
+      <div class="barra__items">${itemsHtml}</div>
+      <footer class="barra__pie">
+        <span class="barra__hora">Creado: ${formatearHora(sub.creadoEn)}</span>
+        <span class="barra__cronometro" data-inicio="${sub.creadoEn}">${formatoTiempo(minutos)}</span>
+        <span class="barra__monto">${formatearMoneda(sub.monto)}</span>
+        <button class="barra__btn-merma" type="button" aria-label="Registrar merma">${icono("merma")}</button>
+      </footer>
+    </article>`;
+}
+
+function transcurridoMinutos(texto) {
+  const inicio = new Date(texto);
+  // En modo demostración el "ahora" es la fecha de operación con la hora
+  // actual, para que los cronómetros no acumulen días reales transcurridos.
+  const ahora = new Date(timestampEnFecha(contextoOperacion().fecha));
+  const diff = ahora - inicio;
+  return Math.max(0, Math.round(diff / 60000));
+}
+
+function formatoTiempo(minutos) {
+  if (minutos < 1) return "0m";
+  if (minutos < 60) return `${minutos}m`;
+  const horas = Math.floor(minutos / 60);
+  const mins = minutos % 60;
+  return horas ? `${horas}h ${mins}m` : `${mins}m`;
+}
+
+function avanzarEstadoBarra(subpedidoId) {
+  const op = contextoOperacion();
+  try {
+    transaccion((datos) => {
+      const idx = datos.subpedidos.findIndex((s) => s.id === subpedidoId);
+      if (idx === -1) return;
+      const sub = datos.subpedidos[idx];
+      const estadoActual = sub.estado;
+      if (!ESTADOS_COLA.includes(estadoActual)) return;
+      const siguiente = siguienteEstado(estadoActual);
+      if (!siguiente) return;
+      sub.estado = siguiente;
+      sub.actualizadoEn = timestampEnFecha(op.fecha);
+      // Si llega a "entregado", limpiar campos de barra
+      if (siguiente === "entregado") {
+        sub.entregadoEn = sub.actualizadoEn;
+      }
+    });
+    const evento = new CustomEvent("caja:actualizar");
+    document.dispatchEvent(evento);
+    const subActualizado = obtener("subpedidos").find(s => s.id === subpedidoId);
+    const estadoTexto = subActualizado ? capitalizar(subActualizado.estado) : "";
+    aviso(`Estado avanzado a ${estadoTexto}`, { tipo: "exito" });
+  } catch (error) {
+    aviso(error.message, { tipo: "error" });
+  }
+}
+
+function abrirModalMerma(subpedidoId) {
+  const modal = document.querySelector("#modal-merma-barra");
+  if (!modal) return;
+  const sub = obtener("subpedidos").find((s) => s.id === subpedidoId);
+  if (!sub) return;
+
+  // Poblar material con los items del subpedido
+  const itemsHtml = (sub.items || []).map((item) => `
+    <option value="${item.productoId}">${item.nombre || item.productoId} (x${item.cantidad})</option>
+  `).join("");
+  const select = modal.querySelector("#merma-material");
+  select.innerHTML = itemsHtml;
+  modal.querySelector("#merma-cantidad").value = "1";
+
+  modal.dataset.subpedidoId = subpedidoId;
+  modal.showModal();
+
+  // Handler para guardar
+  const guardarBtn = modal.querySelector("[data-registrar-merma]");
+  guardarBtn.onclick = async () => {
+    const cantidad = Number(modal.querySelector("#merma-cantidad").value);
+    const productoId = modal.querySelector("#merma-material").value;
+    if (!cantidad || !productoId) return;
+    const op = contextoOperacion();
+
+    const merma = crearMerma({
+      id: nuevoId("merma"),
+      productoId,
+      cantidad,
+      motivo: "Error de preparación",
+      observacion: `Merma de preparación en subpedido ${subpedidoId}`,
+      usuarioId: usuarioActual().id,
+      ubicacionTipo: "barra",
+      // La ubicación de una merma de barra es el grupo; el stock se descuenta
+      // de la caja vinculada (js/reglas/inventario.js).
+      ubicacionId: sub.grupoId,
+      fecha: timestampEnFecha(op.fecha),
+      turnoId: null,
+      pedidoId: sub.pedidoId,
+    });
+
+    try {
+      await transaccion((datos) => {
+        const resultado = aplicarMerma(datos.inventario, merma, { grupos: datos.grupos });
+        if (!resultado.ok) throw new Error(resultado.motivo);
+        datos.inventario = resultado.inventario;
+        datos.mermas.push(merma);
+      });
+      modal.close();
+      aviso("Merma registrada (pendiente de confirmar)", { tipo: "exito" });
+    } catch (error) {
+      aviso(error.message, { tipo: "error" });
+    }
+  };
+}

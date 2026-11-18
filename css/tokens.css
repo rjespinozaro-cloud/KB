@@ -1,0 +1,236 @@
+/* ============================================================
+   Kokobombo Tarapoto — Tokens de diseño
+   Única fuente de colores, tipografía, espacio, radios y sombras.
+   Los valores provienen de diseno.md §3–§5.
+   Nada fuera de este archivo debe declarar colores literales.
+   ============================================================ */
+
+/* ---------- Tipografía local (sin CDN) ---------- */
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-var-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("../assets/fonts/poppins-600-latin.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("../assets/fonts/poppins-700-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- Tokens comunes ---------- */
+:root {
+  /* Tipografía */
+  --fuente-titulo: "Poppins", "Fira Sans", system-ui, sans-serif;
+  --fuente-texto: "Inter", "Fira Sans", system-ui, sans-serif;
+  --texto-xs: 0.8125rem;   /* 13 px */
+  --texto-sm: 0.875rem;    /* 14 px */
+  --texto-base: 1rem;      /* 16 px */
+  --texto-lg: 1.125rem;    /* 18 px */
+  --texto-xl: 1.375rem;    /* 22 px */
+  --texto-2xl: 1.75rem;    /* 28 px */
+  --texto-total: 2.5rem;   /* 40 px */
+  --texto-barra: 1.5rem;   /* 24 px */
+
+  /* Espaciado (escala de 4 px) */
+  --e-1: 4px;
+  --e-2: 8px;
+  --e-3: 12px;
+  --e-4: 16px;
+  --e-5: 24px;
+  --e-6: 32px;
+  --e-7: 48px;
+  --e-8: 64px;
+
+  /* Radios y profundidad */
+  --radio-sm: 8px;
+  --radio: 12px;
+  --radio-lg: 16px;
+  --radio-pill: 999px;
+
+  /* Controles táctiles (diseno.md §5) */
+  --altura-control: 48px;
+  --altura-control-barra: 64px;
+
+  /* Movimiento */
+  --transicion: 200ms ease;
+  --transicion-rapida: 150ms ease;
+
+  /* Capas */
+  --z-cabecera: 10;
+  --z-flotante: 30;
+  --z-modal: 50;
+  --z-toast: 60;
+}
+
+/* ---------- Tema claro (día) ---------- */
+:root,
+[data-tema="claro"] {
+  color-scheme: light;
+
+  /* Fondos y texto (diseno.md §3.1) */
+  --bg: #F3F6EF;
+  --surface: #F8FAF3;
+  --surface-2: #E8EFE3;
+  --border: #C9D6C2;
+  --text: #1B1F2A;
+  --text-muted: #4F5D54;
+  --overlay: color-mix(in srgb, var(--bg) 72%, transparent);
+
+  /* Marca (diseno.md §3.2) */
+  --primary: #6D28D9;
+  --primary-texto: #6D28D9;
+  --secondary: #0F8F85;
+  --secondary-accion: #0B736B; /* botón: el verde base no llega a AA con texto blanco */
+  --info: #0369A1;
+  --gold: #9A6A12;
+  --orange: #C2410C;
+  --danger: #B91C1C;
+  --success: #15803D;
+
+  /* Texto sobre colores de marca (contraste AA validado) */
+  --on-primary: #FFFFFF;
+  --on-secondary: #FFFFFF;
+  --on-info: #FFFFFF;
+  --on-gold: #FFFFFF;
+  --on-orange: #FFFFFF;
+  --on-danger: #FFFFFF;
+  --on-success: #FFFFFF;
+
+  /* Variantes para texto sobre fondo suave (contraste AA) */
+  --secondary-fuerte: #0B6B62;
+  --gold-fuerte: #7A520C;
+  --orange-fuerte: #B03A0A;
+  --success-fuerte: #116B33;
+
+  /* Superficies derivadas */
+  --primary-suave: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  --secondary-suave: color-mix(in srgb, var(--secondary) 14%, var(--surface));
+  --danger-suave: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  --info-suave: color-mix(in srgb, var(--info) 12%, var(--surface));
+  --gold-suave: color-mix(in srgb, var(--gold) 14%, var(--surface));
+  --orange-suave: color-mix(in srgb, var(--orange) 12%, var(--surface));
+  --success-suave: color-mix(in srgb, var(--success) 12%, var(--surface));
+  --muted-suave: color-mix(in srgb, var(--text-muted) 12%, var(--surface));
+
+  --hover: color-mix(in srgb, var(--text) 6%, var(--surface));
+  --seleccion: color-mix(in srgb, var(--primary) 18%, var(--surface));
+
+  /* Sombras y focos */
+  --sombra-1: 0 1px 2px rgba(27, 31, 42, 0.08), 0 4px 12px rgba(27, 31, 42, 0.06);
+  --sombra-2: 0 8px 32px rgba(27, 31, 42, 0.16);
+  --sombra-modal: 0 24px 64px rgba(27, 31, 42, 0.28);
+  --foco: 0 0 0 3px color-mix(in srgb, var(--primary) 45%, transparent);
+  --scrim: rgba(27, 31, 42, 0.52);
+  --glow: none;
+
+  /* Estados de pedido (diseno.md §3.3) */
+  --estado-creado: var(--text-muted);
+  --estado-pendiente-cobro: var(--orange);
+  --estado-cobrado: var(--success);
+  --estado-pendiente: var(--gold);
+  --estado-en-proceso: var(--info);
+  --estado-por-entregar: var(--secondary-fuerte);
+  --estado-entregado: var(--text-muted);
+  --estado-cancelado: var(--danger);
+
+  /* Icono visible del interruptor (se hereda al tema más cercano) */
+  --mostrar-sol: none;
+  --mostrar-luna: block;
+
+  /* Imágenes */
+  --login-fondo: url("../assets/img/login-claro.png");
+  --login-fondo-celular: url("../assets/img/login-celular.png");
+  --login-velo: rgba(243, 246, 239, 0.16);
+}
+
+/* ---------- Tema oscuro (noche) ---------- */
+[data-tema="oscuro"] {
+  color-scheme: dark;
+
+  --bg: #0B0A1A;
+  --surface: #14122B;
+  --surface-2: #1C1A3A;
+  --border: #2E2A5C;
+  --text: #ECEAFF;
+  --text-muted: #A9A5D0;
+  --overlay: rgba(11, 10, 26, 0.72);
+
+  --primary: #8B5CF6;
+  --primary-texto: #A78BFA;
+  --secondary: #2DD4BF;
+  --secondary-accion: #2DD4BF;
+  --info: #38BDF8;
+  --gold: #F5B73B;
+  --orange: #FB923C;
+  --danger: #F87171;
+  --success: #4ADE80;
+
+  --on-primary: #0B0A1A;
+  --on-secondary: #0B0A1A;
+  --on-info: #0B0A1A;
+  --on-gold: #0B0A1A;
+  --on-orange: #0B0A1A;
+  --on-danger: #0B0A1A;
+  --on-success: #0B0A1A;
+
+  --secondary-fuerte: var(--secondary);
+  --gold-fuerte: var(--gold);
+  --orange-fuerte: var(--orange);
+  --success-fuerte: var(--success);
+
+  --primary-suave: color-mix(in srgb, var(--primary) 20%, var(--surface));
+  --secondary-suave: color-mix(in srgb, var(--secondary) 16%, var(--surface));
+  --danger-suave: color-mix(in srgb, var(--danger) 16%, var(--surface));
+  --info-suave: color-mix(in srgb, var(--info) 16%, var(--surface));
+  --gold-suave: color-mix(in srgb, var(--gold) 16%, var(--surface));
+  --orange-suave: color-mix(in srgb, var(--orange) 16%, var(--surface));
+  --success-suave: color-mix(in srgb, var(--success) 16%, var(--surface));
+  --muted-suave: color-mix(in srgb, var(--text-muted) 16%, var(--surface));
+
+  --hover: color-mix(in srgb, var(--text) 8%, var(--surface));
+  --seleccion: color-mix(in srgb, var(--primary) 26%, var(--surface));
+
+  --sombra-1: 0 1px 0 rgba(0, 0, 0, 0.4);
+  --sombra-2: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --sombra-modal: 0 24px 64px rgba(0, 0, 0, 0.7);
+  --foco: 0 0 0 3px color-mix(in srgb, var(--primary) 60%, transparent);
+  --scrim: rgba(0, 0, 0, 0.66);
+  --glow: 0 0 0 1px color-mix(in srgb, var(--primary) 55%, transparent),
+          0 0 18px color-mix(in srgb, var(--primary) 22%, transparent);
+
+  --estado-creado: var(--text-muted);
+  --estado-pendiente-cobro: var(--orange);
+  --estado-cobrado: var(--success);
+  --estado-pendiente: var(--gold);
+  --estado-en-proceso: var(--info);
+  --estado-por-entregar: var(--secondary);
+  --estado-entregado: var(--text-muted);
+  --estado-cancelado: var(--danger);
+
+  --mostrar-sol: block;
+  --mostrar-luna: none;
+
+  --login-fondo: url("../assets/img/login-oscuro.png");
+  --login-fondo-celular: url("../assets/img/login-celular.png");
+  --login-velo: rgba(11, 10, 26, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transicion: 0ms;
+    --transicion-rapida: 0ms;
+  }
+}

@@ -1,0 +1,116 @@
+[
+  {
+    "id": "u-admin",
+    "nombre": "Ana Torres",
+    "usuario": "admin",
+    "clave": "1234",
+    "rol": "administrador",
+    "activo": true
+  },
+  {
+    "id": "u-caja1",
+    "nombre": "Carlos Ruiz",
+    "usuario": "caja1",
+    "clave": "1234",
+    "rol": "cajero",
+    "activo": true,
+    "cajaId": "caja-cerveza"
+  },
+  {
+    "id": "u-caja2",
+    "nombre": "María Díaz",
+    "usuario": "caja2",
+    "clave": "1234",
+    "rol": "cajero",
+    "activo": true,
+    "cajaId": "caja-tragos"
+  },
+  {
+    "id": "u-mozo1",
+    "nombre": "Lucía Ramírez",
+    "usuario": "mozo1",
+    "clave": "1234",
+    "rol": "mozo",
+    "activo": true,
+    "sectorIds": [
+      "sec-segundo"
+    ]
+  },
+  {
+    "id": "u-mozo2",
+    "nombre": "Diego Salazar",
+    "usuario": "mozo2",
+    "clave": "1234",
+    "rol": "mozo",
+    "activo": true,
+    "sectorIds": [
+      "sec-entrada"
+    ]
+  },
+  {
+    "id": "u-mozo3",
+    "nombre": "Camila Paredes",
+    "usuario": "mozo3",
+    "clave": "1234",
+    "rol": "mozo",
+    "activo": true,
+    "sectorIds": [
+      "sec-promos"
+    ]
+  },
+  {
+    "id": "u-mozo4",
+    "nombre": "Renzo Vargas",
+    "usuario": "mozo4",
+    "clave": "1234",
+    "rol": "mozo",
+    "activo": true,
+    "sectorIds": [
+      "sec-segundo"
+    ]
+  },
+  {
+    "id": "u-bart1",
+    "nombre": "Luis Guerra",
+    "usuario": "bart1",
+    "clave": "1234",
+    "rol": "bartender",
+    "activo": true,
+    "grupoId": "grupo-bartender"
+  },
+  {
+    "id": "u-bart2",
+    "nombre": "Jorge Ríos",
+    "usuario": "bart2",
+    "clave": "1234",
+    "rol": "bartender",
+    "activo": true,
+    "grupoId": "grupo-bartender"
+  },
+  {
+    "id": "u-atencion1",
+    "nombre": "Rosa Flores",
+    "usuario": "atencion1",
+    "clave": "1234",
+    "rol": "atencion_barra",
+    "activo": true,
+    "grupoId": "grupo-barra"
+  },
+  {
+    "id": "u-atencion2",
+    "nombre": "Pedro Chávez",
+    "usuario": "atencion2",
+    "clave": "1234",
+    "rol": "atencion_barra",
+    "activo": true,
+    "grupoId": "grupo-barra"
+  },
+  {
+    "id": "u-almacen",
+    "nombre": "Elena Mori",
+    "usuario": "almacen",
+    "clave": "1234",
+    "rol": "almacen",
+    "activo": true
+  }
+]

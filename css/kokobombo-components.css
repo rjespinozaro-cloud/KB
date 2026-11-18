@@ -1,0 +1,174 @@
+/* =====================================================================
+   KOKOBOMBO — Biblioteca de componentes reutilizables (v1)
+   Cargar DESPUÉS de kokobombo-skin.css y kokobombo-skin-2.css.
+   Solo tokens existentes + color-mix(). Claro y oscuro sin duplicar.
+
+   REGLA: nunca estilizar un formulario o tabla "a mano" en una vista.
+   Se usan estas clases. Si un patrón se repite 2 veces, se vuelve componente.
+
+   CONTRATO
+   Formularios : .kb-form > .kb-field[--wide] > .kb-label + (.kb-input | .kb-select | .kb-textarea | .kb-chips)
+                 .kb-hint  .kb-error  [aria-invalid="true"]  .kb-actions
+   Selección   : .kb-chips > label.kb-chipcheck > input[type=checkbox|radio] + span
+   Interruptor : label.kb-switch > input[type=checkbox] + span
+   Búsqueda    : .kb-toolbar > .kb-search (input + svg) + filtros
+   Tablas      : .kb-table.kb-table--stack con data-label en cada td; .kb-tablewrap
+   Etiquetas   : .kb-tags > .kb-tag[data-tono]
+   Acciones    : .kb-rowactions > .kb-iconbtn.kb-iconbtn--sm[--danger]
+   Vacío       : .kb-empty
+   ===================================================================== */
+
+/* ---------- Formulario ---------- */
+.kb-form { display: grid; gap: 20px 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.kb-field { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; align-content: start; }
+.kb-field--wide { grid-column: 1 / -1; }
+.kb-label { padding: 0; font: 600 .68rem/1.2 'Poppins', system-ui, sans-serif; letter-spacing: .15em;
+  text-transform: uppercase; color: var(--kb-t2); }
+.kb-hint  { margin: 0; font-size: .78rem; color: var(--kb-t2); }
+.kb-error { margin: 0; font-size: .78rem; color: var(--kb-neg); }
+
+.kb-input, .kb-select, .kb-textarea {
+  width: 100%; min-height: 50px; padding: 0 16px; border-radius: 14px; box-sizing: border-box;
+  border: 1px solid var(--kb-hair); color: var(--kb-t1);
+  background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  font: 500 .95rem/1.2 'Inter', system-ui, sans-serif;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.kb-textarea { min-height: 110px; padding: 14px 16px; resize: vertical; }
+.kb-input::placeholder, .kb-textarea::placeholder { color: color-mix(in srgb, var(--text-muted) 65%, transparent); }
+.kb-input:hover, .kb-select:hover, .kb-textarea:hover { border-color: color-mix(in srgb, var(--primary) 45%, transparent); }
+.kb-input:focus, .kb-select:focus, .kb-textarea:focus,
+.kb-input:focus-visible, .kb-select:focus-visible, .kb-textarea:focus-visible {
+  outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px var(--kb-glow);
+  background: color-mix(in srgb, var(--surface-2) 95%, transparent); }
+.kb-input[aria-invalid="true"], .kb-select[aria-invalid="true"], .kb-textarea[aria-invalid="true"] {
+  border-color: var(--kb-neg); box-shadow: 0 0 0 4px color-mix(in srgb, var(--kb-neg) 22%, transparent); }
+.kb-input:disabled, .kb-select:disabled, .kb-textarea:disabled { opacity: .55; cursor: not-allowed; }
+
+.kb-select { appearance: none; -webkit-appearance: none; padding-right: 46px; cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--kb-t2) 50%),
+    linear-gradient(135deg, var(--kb-t2) 50%, transparent 50%);
+  background-position: calc(100% - 22px) 52%, calc(100% - 16px) 52%;
+  background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; }
+.kb-select option { background: var(--surface); color: var(--text); }
+
+/* ---------- Selección múltiple o única con chips (reemplaza "Ctrl/Cmd para varias") ---------- */
+.kb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.kb-chipcheck { position: relative; display: inline-flex; }
+.kb-chipcheck input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.kb-chipcheck span { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 12px;
+  border-radius: 999px; border: 1px solid var(--kb-hair); color: var(--kb-t2);
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  font: 600 .86rem/1 'Inter', system-ui, sans-serif;
+  transition: background .2s, color .2s, border-color .2s, transform .15s, box-shadow .2s; }
+.kb-chipcheck span::before { content: ""; width: 18px; height: 18px; flex: none; border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--kb-hair); transition: box-shadow .2s, background .2s; }
+.kb-chipcheck:hover span { border-color: color-mix(in srgb, var(--primary) 50%, transparent); }
+.kb-chipcheck input:active + span { transform: scale(.96); }
+.kb-chipcheck input:checked + span { color: var(--kb-t1); border-color: color-mix(in srgb, var(--primary) 60%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 26%, transparent), color-mix(in srgb, var(--secondary) 18%, transparent));
+  box-shadow: 0 0 20px -6px var(--kb-glow); }
+.kb-chipcheck input:checked + span::before { background: var(--secondary);
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--surface-2) 90%, var(--secondary)); }
+.kb-chipcheck input:focus + span,
+.kb-chipcheck input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* ---------- Interruptor ---------- */
+.kb-switch { display: inline-flex; align-items: center; gap: 12px; cursor: pointer;
+  font: 500 .92rem/1 'Inter', system-ui, sans-serif; color: var(--kb-t1); }
+.kb-switch input { appearance: none; -webkit-appearance: none; position: relative; flex: none; margin: 0;
+  width: 50px; height: 30px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--kb-hair); background: color-mix(in srgb, var(--text) 14%, transparent);
+  transition: background .25s, box-shadow .25s; }
+.kb-switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--kb-t1); box-shadow: 0 2px 6px rgba(0,0,0,.3);
+  transition: transform .25s var(--kb-ease); }
+.kb-switch input:checked { background: linear-gradient(135deg, var(--primary), var(--secondary));
+  box-shadow: 0 0 18px -4px var(--kb-glow); }
+.kb-switch input:checked::after { transform: translateX(20px); }
+.kb-switch input:focus,
+.kb-switch input:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* ---------- Barra de herramientas y búsqueda ---------- */
+.kb-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+.kb-search { position: relative; flex: 1 1 220px; max-width: 400px; }
+.kb-search .kb-input { padding-left: 46px; }
+.kb-search svg { position: absolute; left: 15px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%);
+  color: var(--kb-t2); pointer-events: none; }
+
+/* ---------- Acciones del formulario ---------- */
+.kb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 6px; }
+
+/* ---------- Etiquetas (listas dentro de tablas) ---------- */
+.kb-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.kb-tag { --tono: var(--primary); display: inline-flex; align-items: center; padding: 5px 11px; border-radius: 999px;
+  font: 600 .74rem/1 'Inter', system-ui, sans-serif; color: var(--tono);
+  background: color-mix(in srgb, var(--tono) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tono) 28%, transparent); }
+.kb-tag[data-tono="secondary"] { --tono: var(--secondary); }
+.kb-tag[data-tono="gold"]      { --tono: var(--gold); }
+.kb-tag[data-tono="info"]      { --tono: var(--info); }
+.kb-tag[data-tono="orange"]    { --tono: var(--orange, var(--gold)); }
+.kb-tag[data-tono="danger"]    { --tono: var(--kb-neg); }
+
+/* ---------- Acciones por fila ---------- */
+.kb-rowactions { display: flex; justify-content: flex-end; gap: 6px; }
+.kb-iconbtn--sm { width: 36px; height: 36px; }
+.kb-iconbtn--sm svg { width: 18px; height: 18px; }
+.kb-iconbtn--danger:hover { color: var(--kb-neg); box-shadow: 0 0 0 4px color-mix(in srgb, var(--kb-neg) 22%, transparent); }
+
+/* ---------- Tabla: sin recortes, y en celular cada fila es una tarjeta ---------- */
+.kb-table td { overflow-wrap: anywhere; vertical-align: middle; }
+
+/* Reportes con muchas columnas: mismo componente, menos aire horizontal. */
+.kb-table--compact { font-size: .84rem; }
+.kb-table--compact th, .kb-table--compact td { padding-inline: 10px; }
+.kb-table--compact th,
+.kb-table--compact th.num { white-space: normal; }
+@media (max-width: 1024px) {
+  .kb-table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .kb-table--stack, .kb-table--stack tbody, .kb-table--stack tr, .kb-table--stack td { display: block; width: 100%; box-sizing: border-box; }
+  .kb-table--stack { border-spacing: 0; }
+  .kb-table.kb-table--stack tbody tr { margin-bottom: 12px; overflow: hidden; border-radius: var(--kb-r-md);
+    border: 1px solid var(--kb-line); background: color-mix(in srgb, var(--surface-2) 78%, transparent); }
+  .kb-table.kb-table--stack td { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+    padding: 11px 14px; border: 0; border-radius: 0; background: transparent; text-align: right; }
+  .kb-table.kb-table--stack td + td { border-top: 1px dashed var(--kb-line); }
+  .kb-table--stack td::before { content: attr(data-label); flex: none; padding-top: 3px; text-align: left;
+    font: 600 .62rem/1 'Poppins', system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--kb-t2); }
+  .kb-table--stack td.num { text-align: right; }
+  .kb-table--stack .kb-tags, .kb-table--stack .kb-rowactions { justify-content: flex-end; }
+}
+
+/* ---------- Estado vacío ---------- */
+.kb-empty { display: grid; justify-items: center; gap: 10px; padding: 40px 18px; text-align: center;
+  color: var(--kb-t2); border: 1px dashed var(--kb-hair); border-radius: var(--kb-r-lg);
+  background: radial-gradient(80% 120% at 50% 0%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 70%); }
+.kb-empty svg { width: 40px; height: 40px; color: var(--primary); opacity: .8; }
+.kb-empty strong { color: var(--kb-t1); font: 600 1rem/1.2 'Poppins', system-ui, sans-serif; }
+.kb-empty[hidden] { display: none; }
+
+/* ---------- Autorrelleno del navegador sin campos blancos ---------- */
+.kb-input:-webkit-autofill { -webkit-text-fill-color: var(--kb-t1);
+  box-shadow: 0 0 0 1000px color-mix(in srgb, var(--surface-2) 95%, transparent) inset; }
+
+/* ---------- Ampliaciones de la biblioteca (no específicas de una vista) ---------- */
+.kb-card > .kb-panel__title:first-child { margin-top: 0; }
+.kb-form + .kb-actions,
+.kb-form .kb-actions { margin-top: 4px; }
+.kb-tablewrap { max-width: 100%; }
+
+/* Totales en tablas apiladas: misma tarjeta, con etiqueta por columna. */
+@media (max-width: 1024px) {
+  .kb-table--stack tfoot { display: block; width: 100%; }
+  .kb-table--stack tfoot tr { display: block; margin-bottom: 12px; overflow: hidden;
+    border-radius: var(--kb-r-md); border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+    background: color-mix(in srgb, var(--gold) 12%, var(--surface-2)); }
+  .kb-table--stack tfoot td { display: flex; justify-content: space-between; gap: 16px;
+    padding: 11px 14px; border: 0; border-radius: 0; background: transparent; }
+  .kb-table--stack tfoot td + td { border-top: 1px dashed var(--kb-line); }
+  .kb-table--stack tfoot td::before { content: attr(data-label); flex: none; text-align: left;
+    font: 600 .62rem/1 'Poppins', system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--kb-t2); }
+}

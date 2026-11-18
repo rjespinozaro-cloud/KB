@@ -1,0 +1,32 @@
+[
+  {
+    "id": "merma-001",
+    "productoId": "cerveza-pilsen",
+    "cantidad": 1,
+    "motivo": "Rotura",
+    "observacion": "Botella rota al sacar hielo.",
+    "registradoPor": "u-caja1",
+    "ubicacionTipo": "caja",
+    "ubicacionId": "caja-cerveza",
+    "fecha": "2026-11-14T21:10:00-05:00",
+    "turnoId": "turno-2026-11-14-cerveza",
+    "pedidoId": null,
+    "estado": "confirmada",
+    "confirmadoPor": "u-admin"
+  },
+  {
+    "id": "merma-002",
+    "productoId": "trago-daiquiri-uva",
+    "cantidad": 1,
+    "motivo": "Derrame",
+    "observacion": "Se derramó al servir; se rehizo sin cobrar.",
+    "registradoPor": "u-bart1",
+    "ubicacionTipo": "barra",
+    "ubicacionId": "grupo-bartender",
+    "fecha": "2026-11-14T21:35:00-05:00",
+    "turnoId": "turno-2026-11-14-tragos",
+    "pedidoId": "ped-001",
+    "estado": "pendiente",
+    "confirmadoPor": null
+  }
+]

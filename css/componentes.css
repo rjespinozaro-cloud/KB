@@ -1,0 +1,566 @@
+/* ============================================================
+   Componentes base — diseno.md §6
+   Botón · tarjeta · etiqueta de estado · campo · modal · aviso ·
+   tabla · interruptor de tema · selector · chip
+   ============================================================ */
+
+/* ---------- Iconos ---------- */
+.icono {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icono--grande { width: 28px; height: 28px; }
+.icono--chico { width: 16px; height: 16px; }
+
+/* ---------- Botón ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-2);
+  min-height: var(--altura-control);
+  padding: var(--e-2) var(--e-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radio);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-base);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color var(--transicion-rapida),
+              border-color var(--transicion-rapida),
+              color var(--transicion-rapida),
+              box-shadow var(--transicion-rapida),
+              transform var(--transicion-rapida);
+}
+
+.btn:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--hover);
+}
+
+.btn:active:not(:disabled, [aria-disabled="true"]) {
+  transform: translateY(1px);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn--primario {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--glow);
+}
+
+.btn--primario:hover:not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--primary) 86%, var(--text));
+  border-color: color-mix(in srgb, var(--primary) 86%, var(--text));
+}
+
+.btn--secundario {
+  background: var(--secondary-accion);
+  border-color: var(--secondary-accion);
+  color: var(--on-secondary);
+}
+
+.btn--secundario:hover:not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--secondary-accion) 86%, var(--text));
+  border-color: color-mix(in srgb, var(--secondary-accion) 86%, var(--text));
+}
+
+.btn--peligro {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-danger);
+}
+
+.btn--peligro:hover:not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--danger) 86%, var(--text));
+  border-color: color-mix(in srgb, var(--danger) 86%, var(--text));
+}
+
+.btn--fantasma {
+  background: transparent;
+  border-color: transparent;
+  color: var(--primary-texto);
+}
+
+.btn--fantasma:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--primary-suave);
+}
+
+.btn--contorno {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.btn--contorno:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--hover);
+  border-color: var(--primary);
+}
+
+.btn--chico {
+  min-height: 36px;
+  padding: var(--e-1) var(--e-3);
+  font-size: var(--texto-sm);
+  border-radius: var(--radio-sm);
+}
+
+.btn--grande {
+  min-height: 56px;
+  padding: var(--e-3) var(--e-6);
+  font-size: var(--texto-lg);
+}
+
+.btn--barra {
+  min-height: var(--altura-control-barra);
+  padding: var(--e-4) var(--e-6);
+  font-size: var(--texto-lg);
+  border-radius: var(--radio-lg);
+}
+
+.btn--icono {
+  width: var(--altura-control);
+  height: var(--altura-control);
+  padding: 0;
+  border-radius: var(--radio-pill);
+}
+
+.btn--bloque { width: 100%; }
+
+/* Estado de carga */
+.btn[aria-busy="true"] {
+  cursor: progress;
+}
+
+.girador {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radio-pill);
+  animation: girar 700ms linear infinite;
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Tarjeta ---------- */
+.tarjeta {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-1);
+  transition: background-color var(--transicion), border-color var(--transicion);
+}
+
+.tarjeta__cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e-3);
+  padding: var(--e-4) var(--e-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.tarjeta__titulo {
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 600;
+}
+
+.tarjeta__cuerpo { padding: var(--e-5); }
+
+.tarjeta__pie {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--e-3);
+  padding: var(--e-4) var(--e-5);
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Etiqueta de estado (color + icono + texto) ---------- */
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1);
+  min-height: 28px;
+  padding: 2px var(--e-3);
+  border: 1px solid transparent;
+  border-radius: var(--radio-pill);
+  background: var(--muted-suave);
+  color: var(--text-muted);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.etiqueta .icono {
+  width: 15px;
+  height: 15px;
+}
+
+.etiqueta--creado {
+  background: var(--muted-suave);
+  color: var(--estado-creado);
+  border-color: color-mix(in srgb, var(--estado-creado) 30%, transparent);
+}
+
+.etiqueta--pendiente-cobro {
+  background: var(--orange-suave);
+  color: var(--orange-fuerte);
+  border-color: color-mix(in srgb, var(--estado-pendiente-cobro) 30%, transparent);
+}
+
+.etiqueta--cobrado {
+  background: var(--success-suave);
+  color: var(--success-fuerte);
+  border-color: color-mix(in srgb, var(--estado-cobrado) 30%, transparent);
+}
+
+.etiqueta--pendiente {
+  background: var(--gold-suave);
+  color: var(--gold-fuerte);
+  border-color: color-mix(in srgb, var(--gold) 32%, transparent);
+}
+
+.etiqueta--en-proceso {
+  background: var(--info-suave);
+  color: var(--estado-en-proceso);
+  border-color: color-mix(in srgb, var(--estado-en-proceso) 30%, transparent);
+}
+
+.etiqueta--por-entregar {
+  background: var(--secondary-suave);
+  color: var(--estado-por-entregar);
+  border-color: color-mix(in srgb, var(--estado-por-entregar) 32%, transparent);
+}
+
+.etiqueta--entregado {
+  background: var(--muted-suave);
+  color: var(--estado-entregado);
+  border-color: color-mix(in srgb, var(--estado-entregado) 28%, transparent);
+}
+
+.etiqueta--cancelado {
+  background: var(--danger-suave);
+  color: var(--estado-cancelado);
+  border-color: color-mix(in srgb, var(--estado-cancelado) 30%, transparent);
+}
+
+/* ---------- Campo ---------- */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+/* ---------- Modal ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--e-4);
+  background: var(--scrim);
+  animation: aparecer var(--transicion-rapida) ease-out;
+}
+
+.modal[hidden] { display: none; }
+
+/* Los modales nativos solo deben verse cuando el navegador los abre con
+   showModal(). Sin esta regla, la clase .modal fuerza display:grid y todos
+   los diálogos aparecen apilados al entrar a la pantalla. */
+dialog.modal:not([open]) { display: none; }
+dialog.modal::backdrop { background: transparent; }
+
+.modal__dialogo {
+  width: min(560px, 100%);
+  max-height: calc(100dvh - var(--e-7));
+  overflow: auto;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-modal);
+  animation: subir var(--transicion) ease-out;
+}
+
+.modal__cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e-3);
+  padding: var(--e-5) var(--e-5) var(--e-3);
+}
+
+.modal__cuerpo {
+  padding: 0 var(--e-5) var(--e-5);
+  color: var(--text);
+}
+
+.modal__pie {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--e-3);
+  padding: var(--e-4) var(--e-5);
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 0 0 var(--radio-lg) var(--radio-lg);
+}
+
+@keyframes aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes subir {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---------- Aviso (toast) ---------- */
+.toast-region {
+  position: fixed;
+  right: var(--e-4);
+  bottom: var(--e-4);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  width: min(380px, calc(100vw - var(--e-6)));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  padding: var(--e-3) var(--e-4);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--info);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-2);
+  pointer-events: auto;
+  animation: entrar-aviso var(--transicion) ease-out;
+}
+
+.toast--exito { border-left-color: var(--success); }
+.toast--error { border-left-color: var(--danger); }
+.toast--info { border-left-color: var(--info); }
+
+.toast__icono { color: var(--info); margin-top: 2px; }
+.toast--exito .toast__icono { color: var(--success); }
+.toast--error .toast__icono { color: var(--danger); }
+
+.toast__texto { flex: 1; font-size: var(--texto-sm); }
+
+.toast__cerrar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-sm);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.toast__cerrar:hover { background: var(--hover); color: var(--text); }
+
+.toast--saliendo { animation: salir-aviso var(--transicion-rapida) ease-in forwards; }
+
+@keyframes entrar-aviso {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes salir-aviso {
+  to { opacity: 0; transform: translateX(16px); }
+}
+
+/* ---------- Tabla ---------- */
+.tabla-envoltura {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radio-lg);
+  background: var(--surface);
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+}
+
+.tabla caption {
+  padding: var(--e-3) var(--e-4);
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.tabla th,
+.tabla td {
+  padding: var(--e-3) var(--e-4);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.tabla thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tabla tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 45%, var(--surface)); }
+.tabla tbody tr:hover { background: var(--hover); }
+.tabla tbody tr:last-child td { border-bottom: 0; }
+.tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+.tabla tfoot td {
+  font-weight: 700;
+  background: var(--surface-2);
+  border-top: 2px solid var(--border);
+}
+
+.tabla .diferencia--falta { color: var(--danger); font-weight: 700; }
+.tabla .diferencia--sobra { color: var(--info); font-weight: 700; }
+.tabla .diferencia--cero { color: var(--text-muted); }
+
+/* ---------- Interruptor de tema ---------- */
+.interruptor-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: var(--altura-control);
+  height: var(--altura-control);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radio-pill);
+  background: var(--surface);
+  color: var(--text);
+  transition: background-color var(--transicion), border-color var(--transicion), box-shadow var(--transicion);
+}
+
+.interruptor-tema:hover {
+  background: var(--surface-2);
+  box-shadow: var(--glow);
+}
+
+.interruptor-tema .icono { width: 22px; height: 22px; }
+/* Las variables se heredan: el tema más cercano decide el icono, también
+   dentro de las muestras anidadas del catálogo. */
+.interruptor-tema .icono-sol { display: var(--mostrar-sol); color: var(--gold); }
+.interruptor-tema .icono-luna { display: var(--mostrar-luna); color: var(--primary-texto); }
+
+/* ---------- Selector segmentado ---------- */
+.segmentado {
+  display: inline-flex;
+  padding: var(--e-1);
+  gap: var(--e-1);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radio-pill);
+}
+
+.segmentado__opcion {
+  min-height: 36px;
+  padding: var(--e-1) var(--e-4);
+  border: 0;
+  border-radius: var(--radio-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  transition: background-color var(--transicion-rapida), color var(--transicion-rapida);
+}
+
+.segmentado__opcion:hover { color: var(--text); }
+
+.segmentado__opcion[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--primary-texto);
+  box-shadow: var(--sombra-1);
+}
+
+/* ---------- Chip ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1);
+  min-height: 36px;
+  padding: var(--e-1) var(--e-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radio-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  transition: background-color var(--transicion-rapida), border-color var(--transicion-rapida);
+}
+
+.chip:hover { background: var(--hover); border-color: var(--primary); }
+
+.chip[aria-pressed="true"] {
+  background: var(--primary-suave);
+  border-color: var(--primary);
+  color: var(--primary-texto);
+}
+
+/* ---------- Barra de progreso / cronómetro ---------- */
+.medidor {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radio-pill);
+  background: var(--surface-2);
+}
+
+.medidor__valor {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--secondary);
+  transition: width var(--transicion);
+}
+
+.medidor__valor--alerta { background: var(--orange); }
+.medidor__valor--critico { background: var(--danger); }
