@@ -45,26 +45,26 @@ export function render() {
   return `
     ${cabeceraApp("Almacén", usuario)}
     <div class="app kb-app almacen kb-admin">
-      <nav class="almacen__menu kb-sidebar" aria-label="Pestañas de almacén">
+      <nav class="kb-sidebar kb-sidebar" aria-label="Pestañas de almacén">
         ${PESTAÑAS.map((p) => `
-          <button class="almacen__tab kb-nav__item ${p.id === "stock" ? "almacen__tab--activa" : ""}"
+          <button class="kb-nav__item kb-nav__item ${p.id === "stock" ? "kb-nav__item--active" : ""}"
                   data-pestana="${p.id}" type="button" role="tab"
                   aria-current="${p.id === "stock" ? "page" : "false"}"
                   aria-selected="${p.id === "stock" ? "true" : "false"}">
-            ${icono(p.icono, "almacen__icono")} <span>${escaparHtml(p.titulo)}</span>
+            ${icono(p.icono, "kb-nav__icon")} <span>${escaparHtml(p.titulo)}</span>
           </button>`).join("")}
-        <div class="almacen__pie">
-          <button class="btn btn--fantasma almacen__btn-cerrar" type="button"
+        <div class="kb-sidebar__footer">
+          <button class="kb-btn kb-btn--ghost kb-btn--legacy kb-sidebar__close" type="button"
                   data-accion="cerrar-sesion" aria-label="Cerrar sesión">
             ${icono("salir")} <span>Cerrar sesión</span>
           </button>
-          <p class="almacen__fecha">
+          <p class="kb-sidebar__date">
             <strong>${capitalizar(formatearFechaDia(op.fecha))}</strong>
             ${formatearFechaSinDia(op.fecha)}
           </p>
         </div>
       </nav>
-      <main class="almacen__contenido" id="almacen-contenido">
+      <main class="kb-admin__content" id="almacen-contenido">
         ${seccionStock()}
       </main>
     </div>`;
@@ -90,7 +90,7 @@ function productosConStock() {
 function seccionStock() {
   const filas = productosConStock();
   return `
-    <section class="almacen__seccion" id="seccion-stock">
+    <section class="kb-admin__section" id="seccion-stock">
       <h2 class="kb-title">Stock</h2>
       <p class="kb-sub">Stock de cada producto por ubicación (almacén y cajas).</p>
       <div class="kb-toolbar">
@@ -135,7 +135,7 @@ function seccionEntregas() {
   const turnoAbierto = turnos.find((t) => t.estado === "abierto");
 
   return `
-    <section class="almacen__seccion" id="seccion-entregas">
+    <section class="kb-admin__section" id="seccion-entregas">
       <h2 class="kb-title">Entregas a caja</h2>
       <p class="kb-sub">Registra la entrega de stock de almacén a una caja al abrir turno.</p>
 
@@ -180,7 +180,7 @@ function seccionEntregas() {
         </div>
       </div>
 
-      <h3 class="almacen__subtitulo">Recibir sobrante de caja</h3>
+      <h3 class="kb-admin__subtitle">Recibir sobrante de caja</h3>
       <p class="kb-sub">Registra el stock que vuelve de una caja al almacén al cerrar turno.</p>
       <div class="kb-card">
         <p class="kb-panel__title">Sobrante que regresa</p>
@@ -213,7 +213,7 @@ function seccionEntregas() {
         </div>
       </div>
 
-      <h3 class="almacen__subtitulo">Últimos movimientos</h3>
+      <h3 class="kb-admin__subtitle">Últimos movimientos</h3>
       ${movimientosRecientes().length ? `
       <div class="kb-tablewrap"><table class="kb-table kb-table--stack" id="tabla-movimientos">
         <thead>
@@ -298,7 +298,7 @@ function seccionMermas() {
   const usuario = usuarioActual();
 
   return `
-    <section class="almacen__seccion" id="seccion-mermas">
+    <section class="kb-admin__section" id="seccion-mermas">
       <h2 class="kb-title">Mermas de almacén</h2>
       <p class="kb-sub">Registra una merma en almacén (rotura, vencimiento, pérdida).</p>
 
@@ -333,7 +333,7 @@ function seccionMermas() {
         </div>
       </div>
 
-      <h3 class="almacen__subtitulo">Mermas de almacén registradas</h3>
+      <h3 class="kb-admin__subtitle">Mermas de almacén registradas</h3>
       ${mermas.filter((m) => m.ubicacionTipo === "almacen").length ? `
       <div class="kb-tablewrap"><table class="kb-table kb-table--stack" id="tabla-mermas-almacen">
         <thead>
@@ -412,7 +412,7 @@ function seccionConciliacion() {
   const filas = filasConciliacion();
 
   return `
-    <section class="almacen__seccion" id="seccion-conciliacion">
+    <section class="kb-admin__section" id="seccion-conciliacion">
       <h2 class="kb-title">Conciliación</h2>
       <p class="kb-sub">Por producto: inicial → entregado → vendido → merma → devuelto → sobrante esperado. Captura el sobrante contado para ver la diferencia.</p>
       <div class="kb-report__head">
@@ -474,7 +474,7 @@ function seccionConciliacion() {
       <div class="kb-actions">
         <button class="kb-btn kb-btn--primary" type="button" data-accion="guardar-conteo">Calcular diferencias</button>
       </div>
-      <p class="almacen__nota">
+      <p class="kb-admin__note">
         ${icono("alerta")} La diferencia = contado − esperado. Rojo = faltante, verde = sobrante.
       </p>
     </section>`;
@@ -498,11 +498,11 @@ export function montar(contenedor) {
       conciliacion: seccionConciliacion(),
     }[id];
     seccionContenedor.innerHTML = html;
-    contenedor.querySelectorAll(".almacen__tab").forEach((t) => {
+    contenedor.querySelectorAll(".kb-nav__item").forEach((t) => {
       const activa = t.dataset.pestana === id;
       t.setAttribute("aria-selected", String(activa));
       t.setAttribute("aria-current", activa ? "page" : "false");
-      t.classList.toggle("almacen__tab--activa", activa);
+      t.classList.toggle("kb-nav__item--active", activa);
     });
   }
 

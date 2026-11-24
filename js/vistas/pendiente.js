@@ -14,14 +14,14 @@ export function vistaPendiente({ titulo, fase, descripcion, usuario = null }) {
     ${cabeceraApp(titulo, usuario)}
     <div class="app kb-app">
       <main class="contenido pendiente" id="contenido">
-        <div class="tarjeta pendiente__tarjeta kb-card">
+        <div class="kb-card kb-card--tarjeta pendiente__tarjeta">
           <div class="pendiente__icono">${icono("llama")}</div>
           <h1 class="contenido__titulo kb-title">${titulo}</h1>
           <p class="kb-fecha"><strong>${capitalizar(formatearFechaDia(op.fecha))}</strong> ${formatearFechaSinDia(op.fecha)}</p>
           <p class="kb-sub">${descripcion}</p>
           <p class="seccion__nota">Disponible en ${fase}.</p>
           <div class="pendiente__acciones">
-            <a class="btn btn--primario" href="#/ui">Ver catálogo de componentes</a>
+            <a class="kb-btn kb-btn--primary kb-btn--legacy" href="#/ui">Ver catálogo de componentes</a>
           </div>
         </div>
       </main>

@@ -32,10 +32,10 @@ function listaDemo() {
     .map(
       (usuario) => `
       <li>
-        <button class="login__demo-usuario" type="button"
+        <button class="kb-btn kb-btn--ghost kb-btn--legacy kb-btn--block" type="button"
                 data-demo-usuario="${escaparHtml(usuario.usuario)}"
                 data-demo-clave="${escaparHtml(usuario.clave)}">
-          <span class="login__demo-texto">
+          <span class="fila crecer" style="justify-content: flex-start; text-align: left;">
             <strong>${escaparHtml(usuario.usuario)}</strong>
             <span>${escaparHtml(usuario.nombre)}</span>
           </span>
@@ -53,15 +53,13 @@ export function render() {
 
       <main class="login__main" id="contenido">
         <section class="login__tarjeta kb-card kb-reveal" aria-labelledby="login-titulo">
-          <div class="login__marca">
+          <div class="login__marca pila">
             <img class="login__logo" src="assets/img/logo.png" alt="" width="88" height="88">
-            <h1 class="login__nombre" id="login-titulo">Kokobombo</h1>
-            <p class="login__lugar">Tarapoto · Sistema de pedidos</p>
+            <h1 class="login__nombre kb-title" id="login-titulo">Kokobombo</h1>
+            <p class="login__lugar kb-sub">Tarapoto · Sistema de pedidos</p>
           </div>
 
-          <h2 class="login__titulo kb-title">Iniciar sesión</h2>
-
-          <form class="kb-form login__form" id="form-login" novalidate>
+          <form class="kb-form" id="form-login" novalidate>
             <div class="kb-field">
               <label class="kb-label" for="login-usuario">Usuario</label>
               <input class="kb-input" id="login-usuario" name="usuario"
@@ -76,9 +74,9 @@ export function render() {
                      placeholder="Tu contraseña" required>
             </div>
 
-            <p class="kb-error login__error" id="login-error" role="alert" hidden></p>
+            <p class="kb-error" id="login-error" role="alert" hidden></p>
 
-            <button class="kb-btn kb-btn--primary btn--bloque btn--grande" type="submit">
+            <button class="kb-btn kb-btn--primary kb-btn--block kb-btn--lg" type="submit">
               ${icono("candado")} Entrar
             </button>
           </form>
@@ -86,11 +84,11 @@ export function render() {
           <details class="login__demo">
             <summary>Usuarios de demostración</summary>
             <p class="kb-hint">Todos usan la clave <strong>1234</strong>. Elige uno para completar el formulario.</p>
-            <ul class="login__demo-lista">${listaDemo()}</ul>
+            <ul class="pila" style="gap: var(--e-1);">${listaDemo()}</ul>
           </details>
         </section>
 
-        <p class="login__pie">Prototipo front-end · datos simulados</p>
+        <p class="login__pie texto-muted texto-centro" style="font-size: var(--texto-xs);">Prototipo front-end · datos simulados</p>
       </main>
     </div>`;
 }

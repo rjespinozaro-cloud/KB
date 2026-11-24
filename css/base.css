@@ -1,51 +1,72 @@
 /* ============================================================
-   Base — reinicio, tipografía y utilidades generales
+   Base — reinicio, tipografía, fondo y utilidades generales
+   Capa: base.
    ============================================================ */
+@layer base {
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+/* ---------- Reinicio moderno ---------- */
+*, *::before, *::after { box-sizing: border-box; }
 
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  background: var(--bg);
+  font-family: var(--fuente-texto);
+  font-weight: 400;
+  font-size: var(--texto-base);
+  line-height: var(--lh-base);
+  letter-spacing: var(--ls-base);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--fuente-texto);
-  font-size: var(--texto-base);
-  line-height: 1.5;
+  /* Fondo con carácter: radiales suaves que evocan luz filtrada en la selva */
+  background:
+    radial-gradient(ellipse 60% 40% at 10% -10%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 65%),
+    radial-gradient(ellipse 50% 35% at 95% 15%, color-mix(in srgb, var(--secondary) 14%, transparent), transparent 70%),
+    radial-gradient(ellipse 80% 50% at 50% 120%, color-mix(in srgb, var(--gold) 10%, transparent), transparent 65%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--text-body);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   transition: background-color var(--transicion), color var(--transicion);
 }
 
-h1, h2, h3, h4 {
-  margin: 0;
-  font-family: var(--fuente-titulo);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
+/* ---------- Tipografía semántica — headings usan estilos definidos ---------- */
+h1 { margin: 0; font-family: var(--fuente-display); font-weight: 700; font-size: var(--texto-4xl); line-height: var(--lh-4xl); letter-spacing: var(--ls-4xl); color: var(--text-hero); }
+h2 { margin: 0; font-family: var(--fuente-display); font-weight: 600; font-size: var(--texto-3xl); line-height: var(--lh-3xl); letter-spacing: var(--ls-3xl); color: var(--text-title); }
+h3 { margin: 0; font-family: var(--fuente-display); font-weight: 600; font-size: var(--texto-2xl); line-height: var(--lh-2xl); letter-spacing: var(--ls-2xl); color: var(--text-title); }
+h4 { margin: 0; font-family: var(--fuente-display); font-weight: 500; font-size: var(--texto-xl); line-height: var(--lh-xl); letter-spacing: var(--ls-xl); color: var(--text-title); }
+h5 { margin: 0; font-family: var(--fuente-display); font-weight: 500; font-size: var(--texto-lg); line-height: var(--lh-lg); letter-spacing: var(--ls-lg); color: var(--text-title); }
+h6 { margin: 0; font-family: var(--fuente-display); font-weight: 500; font-size: var(--texto-base); line-height: var(--lh-base); letter-spacing: var(--ls-base); color: var(--text-title); }
 
-h1 { font-size: var(--texto-2xl); }
-h2 { font-size: var(--texto-xl); }
-h3 { font-size: var(--texto-lg); }
+:where(h1, h2, h3, h4, h5, h6, strong, b, th) { color: var(--text-title); }
 
-p { margin: 0; }
+/* Strong/b dentro de body usan peso medio, no bold completo */
+strong, b { font-weight: 500; }
+
+p { margin: 0 0 var(--e-3); }
+
+/* Lead paragraph — texto de entrada/bajada */
+.lead { font-family: var(--fuente-texto); font-weight: 400; font-size: var(--texto-lg); line-height: 1.65; letter-spacing: var(--ls-lg); color: var(--text-muted); max-width: 65ch; }
 
 a {
   color: var(--primary-texto);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
+  text-decoration: none;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+  transition: color var(--transicion-rapida), text-decoration-color var(--transicion-rapida);
 }
+a:hover { color: var(--primary); text-decoration-color: var(--primary); }
 
-img, svg { display: block; max-width: 100%; }
+img, svg { display: block; max-width: 100%; height: auto; }
 
 button, input, select, textarea {
   font: inherit;
@@ -56,71 +77,155 @@ button { cursor: pointer; }
 
 ul, ol { margin: 0; padding: 0; list-style: none; }
 
+/* ---------- Foco visible — distintivo, no genérico ---------- */
 :focus-visible {
   outline: none;
-  box-shadow: var(--foco);
-  border-radius: var(--radio-sm);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+  border-radius: var(--radio-xs);
 }
 
-/* El router enfoca el título al cambiar de pantalla; no necesita anillo. */
+/* Router enfoca título al cambiar pantalla */
 h1[tabindex="-1"]:focus,
 h1[tabindex="-1"]:focus-visible {
   outline: none;
   box-shadow: none;
 }
 
+/* ---------- Selección de texto ---------- */
 ::selection {
-  background: var(--seleccion);
+  background: color-mix(in srgb, var(--primary) 35%, transparent);
   color: var(--text);
 }
 
-/* Enlace para saltar al contenido (accesibilidad) */
+/* ---------- Enlace saltar al contenido ---------- */
 .saltar-contenido {
   position: absolute;
   left: var(--e-3);
-  top: calc(var(--e-3) * -10);
+  top: calc(var(--e-3) * -12);
   z-index: var(--z-toast);
   padding: var(--e-2) var(--e-4);
   background: var(--primary);
   color: var(--on-primary);
   border-radius: var(--radio);
+  font-family: var(--fuente-texto);
   font-weight: 600;
+  font-size: var(--texto-sm);
+  line-height: 1;
+  letter-spacing: 0.01em;
   text-decoration: none;
-  transition: top var(--transicion-rapida);
+  transition: top var(--transicion-rapida), box-shadow var(--transicion-rapida);
 }
-
 .saltar-contenido:focus {
   top: var(--e-3);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--primary) 40%, transparent);
 }
 
-/* Utilidades */
+/* ============================================================
+   UTILIDADES TIPOGRÁFICAS SEMÁNTICAS
+   Usar estas clases en lugar de tamaños/pesos directos
+   ============================================================ */
+
+/* Display / Hero */
+.display-hero { font-family: var(--fuente-display); font-weight: 700; font-size: var(--texto-4xl); line-height: var(--lh-4xl); letter-spacing: var(--ls-4xl); color: var(--text-hero); }
+.display-section { font-family: var(--fuente-display); font-weight: 600; font-size: var(--texto-3xl); line-height: var(--lh-3xl); letter-spacing: var(--ls-3xl); color: var(--text-title); }
+.headline { font-family: var(--fuente-display); font-weight: 600; font-size: var(--texto-2xl); line-height: var(--lh-2xl); letter-spacing: var(--ls-2xl); color: var(--text-title); }
+.title { font-family: var(--fuente-display); font-weight: 500; font-size: var(--texto-xl); line-height: var(--lh-xl); letter-spacing: var(--ls-xl); color: var(--text-title); }
+.subtitle { font-family: var(--fuente-texto); font-weight: 400; font-size: var(--texto-lg); line-height: var(--lh-lg); letter-spacing: var(--ls-lg); color: var(--text-muted); }
+
+/* Body */
+.body { font-family: var(--fuente-texto); font-weight: 400; font-size: var(--texto-base); line-height: var(--lh-base); letter-spacing: var(--ls-base); color: var(--text-body); }
+.body-lg { font-family: var(--fuente-texto); font-weight: 400; font-size: var(--texto-lg); line-height: 1.65; letter-spacing: var(--ls-lg); color: var(--text-body); }
+.body-sm { font-family: var(--fuente-texto); font-weight: 400; font-size: var(--texto-sm); line-height: var(--lh-sm); letter-spacing: var(--ls-sm); color: var(--text-muted); }
+
+/* Caption / Label / Overline — uppercase + tracking */
+.caption { font-family: var(--fuente-texto); font-weight: 500; font-size: var(--texto-xs); line-height: var(--lh-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-sutil); }
+.label { font-family: var(--fuente-texto); font-weight: 500; font-size: var(--texto-xs); line-height: var(--lh-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-sutil); }
+.overline { font-family: var(--fuente-texto); font-weight: 600; font-size: var(--texto-xs); line-height: var(--lh-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-sutil); }
+
+/* Button text */
+.btn-text { font-family: var(--fuente-texto); font-weight: 600; font-size: var(--texto-sm); line-height: 1; letter-spacing: 0.01em; }
+
+/* Mono / tabular numbers */
+.mono { font-family: var(--fuente-mono); font-weight: 500; font-size: var(--texto-base); line-height: 1.4; letter-spacing: 0; }
+.num { font-variant-numeric: tabular-nums lining-nums; font-family: var(--fuente-mono); }
+
+/* Text color utilities */
+.text-hero { color: var(--text-hero); }
+.text-title { color: var(--text-title); }
+.text-body { color: var(--text-body); }
+.text-muted { color: var(--text-muted); }
+.text-sutil { color: var(--text-sutil); }
+.text-inverso { color: var(--text-inverso); }
+
+/* OpenType feature utilities */
+.ligaduras { font-variant-ligatures: common-ligatures contextual discretionary-ligatures; font-feature-settings: var(--features-display); }
+.tnum { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: var(--features-tnum); }
+.smcp { font-variant-caps: small-caps; font-feature-settings: var(--features-smcp); letter-spacing: 0.12em; }
+
+/* ============================================================
+   UTILIDADES MÍNIMAS Y SEMÁNTICAS
+   ============================================================ */
 .solo-lectores {
   position: absolute !important;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
 }
 
 .oculto { display: none !important; }
 
-.texto-muted { color: var(--text-muted); }
-.texto-centro { text-align: center; }
-.texto-derecha { text-align: right; }
-.num { font-variant-numeric: tabular-nums; }
-.pila { display: flex; flex-direction: column; gap: var(--e-3); }
-.fila { display: flex; align-items: center; gap: var(--e-3); flex-wrap: wrap; }
-.crecer { flex: 1 1 auto; min-width: 0; }
+/* Layout helpers — solo lo indispensable */
+.pila    { display: flex; flex-direction: column; gap: var(--e-3); }
+.fila    { display: flex; align-items: center; gap: var(--e-3); flex-wrap: wrap; }
+.crecer  { flex: 1 1 auto; min-width: 0; }
+.centrar { display: flex; align-items: center; justify-content: center; }
 
+/* Alineación de texto */
+.texto-centro  { text-align: center; }
+.texto-derecha { text-align: right; }
+.texto-izquierda { text-align: left; }
+
+/* ---------- Etiquetas de estado base (solo variantes semánticas) ---------- */
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1);
+  min-height: 26px;
+  padding: 2px var(--e-3);
+  border: 1px solid transparent;
+  border-radius: var(--radio-pill);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-family: var(--fuente-texto);
+  font-weight: 500;
+  font-size: var(--texto-xs);
+  line-height: var(--lh-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.etiqueta .icono { width: 14px; height: 14px; flex: none; }
+
+/* Cada variante expresa significado, no decoración */
+.etiqueta--creado          { background: var(--surface-2); color: var(--estado-creado); border-color: color-mix(in srgb, var(--estado-creado) 25%, transparent); }
+.etiqueta--pendiente-cobro { background: var(--orange-suave); color: var(--orange-fuerte); border-color: color-mix(in srgb, var(--orange) 30%, transparent); }
+.etiqueta--cobrado         { background: var(--success-suave); color: var(--success-fuerte); border-color: color-mix(in srgb, var(--success) 30%, transparent); }
+.etiqueta--pendiente       { background: var(--gold-suave); color: var(--gold-fuerte); border-color: color-mix(in srgb, var(--gold) 32%, transparent); }
+.etiqueta--en-proceso      { background: var(--info-suave); color: var(--info); border-color: color-mix(in srgb, var(--info) 30%, transparent); }
+.etiqueta--por-entregar    { background: var(--secondary-suave); color: var(--secondary-fuerte); border-color: color-mix(in srgb, var(--secondary) 32%, transparent); }
+.etiqueta--entregado       { background: var(--surface-2); color: var(--estado-entregado); border-color: color-mix(in srgb, var(--estado-entregado) 25%, transparent); }
+.etiqueta--cancelado       { background: var(--danger-suave); color: var(--danger-fuerte); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
+.etiqueta--activo,
+.etiqueta--confirmada      { background: var(--success-suave); color: var(--success-fuerte); border-color: color-mix(in srgb, var(--success) 30%, transparent); }
+
+/* ---------- Reducir movimiento ---------- */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
+
+} /* @layer base */

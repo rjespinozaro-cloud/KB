@@ -50,41 +50,41 @@ const TOKENS = [
 
 /** Envuelve un contenido en dos muestras: tema claro y tema oscuro. */
 function muestras(contenido, { columna = false, ancha = false } = {}) {
-  const clase = `muestra ${columna ? "muestra--columna" : ""}`;
+  const clase = `kb-sample ${columna ? "kb-sample--column" : ""}`;
   return `
-    <div class="par-muestras ${ancha ? "par-muestras--ancha" : ""}">
+    <div class="kb-samples-pair ${ancha ? "kb-samples-pair--wide" : ""}">
       <div class="${clase}" data-tema="claro">
-        <p class="muestra__titulo">${icono("sol")} Claro</p>
-        <div class="muestra__pila">${contenido}</div>
+        <p class="kb-sample__title">${icono("sol")} Claro</p>
+        <div class="kb-sample__stack">${contenido}</div>
       </div>
       <div class="${clase}" data-tema="oscuro">
-        <p class="muestra__titulo">${icono("luna")} Oscuro</p>
-        <div class="muestra__pila">${contenido}</div>
+        <p class="kb-sample__title">${icono("luna")} Oscuro</p>
+        <div class="kb-sample__stack">${contenido}</div>
       </div>
     </div>`;
 }
 
 function seccion(titulo, nota, contenido) {
   return `
-    <section class="seccion" aria-labelledby="sec-${titulo.replace(/\s+/g, "-")}">
-      <div class="seccion__cabecera">
-        <h2 class="seccion__titulo" id="sec-${titulo.replace(/\s+/g, "-")}">${titulo}</h2>
-        ${nota ? `<p class="seccion__nota">${nota}</p>` : ""}
+    <section class="kb-section" aria-labelledby="sec-${titulo.replace(/\s+/g, "-")}">
+      <div class="kb-section__header">
+        <h2 class="kb-section__title" id="sec-${titulo.replace(/\s+/g, "-")}">${titulo}</h2>
+        ${nota ? `<p class="kb-section__note">${nota}</p>` : ""}
       </div>
       ${contenido}
     </section>`;
 }
 
 const botones = `
-  <button class="btn btn--primario" type="button">${icono("check")} Confirmar cobro</button>
-  <button class="btn btn--secundario" type="button">Por entregar</button>
-  <button class="btn btn--peligro" type="button">${icono("equis")} Cancelar</button>
-  <button class="btn btn--contorno" type="button">Editar</button>
-  <button class="btn btn--fantasma" type="button">Ver detalle</button>
-  <button class="btn btn--chico" type="button">Chico</button>
-  <button class="btn btn--icono" type="button" aria-label="Buscar">${icono("buscar")}</button>
-  <button class="btn" type="button" disabled>Deshabilitado</button>
-  <button class="btn btn--primario" type="button" aria-busy="true" aria-live="polite">
+  <button class="kb-btn kb-btn--primary" type="button">${icono("check")} Confirmar cobro</button>
+  <button class="kb-btn kb-btn--secondary" type="button">Por entregar</button>
+  <button class="kb-btn kb-btn--danger" type="button">${icono("equis")} Cancelar</button>
+  <button class="kb-btn kb-btn--outline" type="button">Editar</button>
+  <button class="kb-btn kb-btn--ghost" type="button">Ver detalle</button>
+  <button class="kb-btn kb-btn--sm" type="button">Chico</button>
+  <button class="kb-btn kb-btn--icon" type="button" aria-label="Buscar">${icono("buscar")}</button>
+  <button class="kb-btn" type="button" disabled>Deshabilitado</button>
+  <button class="kb-btn kb-btn--primary" type="button" aria-busy="true" aria-live="polite">
     <span class="girador" aria-hidden="true"></span> Procesando…
   </button>`;
 
@@ -184,21 +184,21 @@ const vacioKb = `
   </div>`;
 
 const tarjeta = `
-  <div class="tarjeta kb-card">
-    <div class="tarjeta__cabecera">
+  <div class="kb-card kb-card--tarjeta">
+    <div class="kb-card__header">
       <div>
-        <h3 class="tarjeta__titulo">Mesa 12 · Segundo piso</h3>
+        <h3 class="kb-card__title">Mesa 12 · Segundo piso</h3>
         <p class="texto-muted">Mozo: Lucía Ramírez</p>
       </div>
       ${etiquetaEstado("en-proceso")}
     </div>
-    <div class="tarjeta__cuerpo">
+    <div class="kb-card__body">
       <p>6 cervezas artesanales y 5 daiquiris de uva.</p>
       <p class="num texto-derecha" style="font-size: var(--texto-xl); font-weight: 700;">S/ 168.00</p>
     </div>
-    <div class="tarjeta__pie">
-      <button class="btn btn--contorno" type="button">Editar</button>
-      <button class="btn btn--primario" type="button">Continuar</button>
+    <div class="kb-card__footer">
+      <button class="kb-btn kb-btn--outline" type="button">Editar</button>
+      <button class="kb-btn kb-btn--primary" type="button">Continuar</button>
     </div>
   </div>`;
 
@@ -210,8 +210,8 @@ const tabla = `
       <input class="kb-input" type="search" placeholder="Buscar producto en la tabla…" aria-label="Buscar producto en la tabla">
     </label>
   </div>
-  <div class="tabla-envoltura kb-tablewrap">
-    <table class="tabla kb-table kb-table--stack">
+  <div class="kb-tablewrap">
+    <table class="kb-table kb-table--stack">
       <caption>Reporte de caja · Turno noche</caption>
       <thead>
         <tr>
@@ -282,12 +282,12 @@ const tabla = `
   </div>`;
 
 const accionesDemo = `
-  <button class="btn btn--primario" type="button" data-abrir-modal="modal-demo">
+  <button class="kb-btn kb-btn--primary" type="button" data-abrir-modal="modal-demo">
     ${icono("campana")} Abrir modal
   </button>
-  <button class="btn btn--secundario" type="button" data-aviso="exito">Aviso de éxito</button>
-  <button class="btn btn--peligro" type="button" data-aviso="error">Aviso de error</button>
-  <button class="btn btn--contorno" type="button" data-aviso="info">Aviso informativo</button>`;
+  <button class="kb-btn kb-btn--secondary" type="button" data-aviso="exito">Aviso de éxito</button>
+  <button class="kb-btn kb-btn--danger" type="button" data-aviso="error">Aviso de error</button>
+  <button class="kb-btn kb-btn--outline" type="button" data-aviso="info">Aviso informativo</button>`;
 
 const selectorYtema = `
   <div class="segmentado" role="group" aria-label="Periodo del ranking">
@@ -295,19 +295,19 @@ const selectorYtema = `
     <button class="segmentado__opcion" type="button" aria-pressed="false" data-demostracion>Mes</button>
   </div>
   <div class="fila">
-    <button class="chip" type="button" aria-pressed="true" data-demostracion>${icono("check")} Cerveza</button>
-    <button class="chip" type="button" aria-pressed="false" data-demostracion>Trago</button>
-    <button class="chip" type="button" aria-pressed="false" data-demostracion>Bebida rápida</button>
+    <button class="kb-chip" type="button" aria-pressed="true" data-demostracion>${icono("check")} Cerveza</button>
+    <button class="kb-chip" type="button" aria-pressed="false" data-demostracion>Trago</button>
+    <button class="kb-chip" type="button" aria-pressed="false" data-demostracion>Bebida rápida</button>
   </div>
   <div class="fila">
     <span class="texto-muted">Interruptor de tema (el control real está en la cabecera):</span>
-    <span class="interruptor-tema" role="img" aria-label="Interruptor de tema de la muestra">
-      ${icono("luna", "icono-luna")}
-      ${icono("sol", "icono-sol")}
+    <span class="kb-iconbtn" role="img" aria-label="Interruptor de tema de la muestra">
+      ${icono("luna")}
+      ${icono("sol")}
     </span>
   </div>`;
 
-/* Componentes del skin v2 (css/kokobombo-skin-2.css). */
+/* Componentes de tarjetas, KPIs, tablas y tickets (css/components.css). */
 const nuevos = `
   <div class="kb-kpis">
     <div class="kb-kpi" data-tono="primary">
@@ -352,7 +352,7 @@ const nuevos = `
     </nav>
   </div>`;
 
-/* Componentes del skin "Selva Neón" (css/kokobombo-skin.css). */
+/* Componentes de mesas, chips y estados (css/components.css). */
 const skin = `
   <div class="kb-card pila">
     <p class="kb-section">Mapa de mesas<span class="kb-section__count">3 estados</span></p>
@@ -415,12 +415,12 @@ const skin = `
 
 function paleta() {
   return `
-    <div class="paleta">
+    <div class="kb-palette">
       ${TOKENS.map(
         ([token, nombre]) => `
-        <div class="paleta__item">
-          <span class="paleta__color" style="background: var(--${token})" aria-hidden="true"></span>
-          <span class="paleta__nombre"><strong>${nombre}</strong><code>--${token}</code></span>
+        <div class="kb-palette__item">
+          <span class="kb-palette__color" style="background: var(--${token})" aria-hidden="true"></span>
+          <span class="kb-palette__name"><strong>${nombre}</strong><code>--${token}</code></span>
         </div>`,
       ).join("")}
     </div>`;
@@ -448,9 +448,9 @@ function panelFechaDemo(admin) {
     .join("");
 
   return `
-    <div class="panel-demo">
-      <div class="panel-demo__info">
-        <p class="panel-demo__titulo">${icono("reloj")} Fecha de operación</p>
+    <div class="kb-panel-demo">
+      <div class="kb-panel-demo__info">
+        <p class="kb-panel-demo__title">${icono("reloj")} Fecha de operación</p>
         <p>
           Hoy es <strong>${operacion.diaReal}</strong>.
           ${
@@ -465,17 +465,17 @@ function panelFechaDemo(admin) {
       </div>
       ${
         admin
-          ? `<form class="panel-demo__control" data-form-demo>
+          ? `<form class="kb-panel-demo__control" data-form-demo>
                <label class="kb-label" for="demo-fecha">Fecha simulada</label>
-               <div class="kb-field panel-demo__fila">
+               <div class="kb-field kb-panel-demo__row">
                  <select class="kb-select" id="demo-fecha" name="fecha" required>
                    ${opciones}
                  </select>
-                 <button class="btn btn--secundario" type="submit">
+                 <button class="kb-btn kb-btn--secondary" type="submit">
                    ${icono("check")} Aplicar
                  </button>
                </div>
-               <button class="btn btn--fantasma btn--chico" type="button" data-demo-automatica>
+               <button class="kb-btn kb-btn--ghost kb-btn--sm" type="button" data-demo-automatica>
                  Usar la más cercana automáticamente
                </button>
              </form>`
@@ -490,20 +490,20 @@ function panelDatos() {
   const cifras = cifrasDatos();
 
   return `
-    <div class="tarjeta kb-card">
-      <div class="tarjeta__cuerpo panel-datos">
-        <div class="panel-datos__cifras">
-          <div class="dato-clave"><strong data-cifra="usuarios">${cifras.usuarios}</strong><span>Usuarios activos</span></div>
-          <div class="dato-clave"><strong data-cifra="productos">${cifras.productos}</strong><span>Productos activos</span></div>
-          <div class="dato-clave"><strong data-cifra="mesas">${cifras.mesas}</strong><span>Mesas</span></div>
-          <div class="dato-clave"><strong data-cifra="pedidos">${cifras.pedidos}</strong><span>Pedidos de ejemplo</span></div>
+    <div class="kb-card kb-card--tarjeta">
+      <div class="kb-card__body kb-panel-data">
+        <div class="kb-panel-data__stats">
+          <div class="kb-kpi" data-tono="primary"><strong data-cifra="usuarios">${cifras.usuarios}</strong><span>Usuarios activos</span></div>
+          <div class="kb-kpi" data-tono="gold"><strong data-cifra="productos">${cifras.productos}</strong><span>Productos activos</span></div>
+          <div class="kb-kpi" data-tono="secondary"><strong data-cifra="mesas">${cifras.mesas}</strong><span>Mesas</span></div>
+          <div class="kb-kpi" data-tono="info"><strong data-cifra="pedidos">${cifras.pedidos}</strong><span>Pedidos de ejemplo</span></div>
         </div>
         ${panelFechaDemo(admin)}
-        <div class="panel-datos__pie">
+        <div class="kb-panel-data__footer">
           <p id="datos-sincronizacion">Datos cargados desde /data y guardados en este navegador.</p>
           ${
             admin
-              ? `<button class="btn btn--peligro" type="button" data-abrir-modal="modal-reset">
+              ? `<button class="kb-btn kb-btn--danger" type="button" data-abrir-modal="modal-reset">
                    ${icono("basura")} Restablecer datos de demostración
                  </button>`
               : `<span class="etiqueta">${icono("candado")} Solo el administrador puede restablecer</span>`
@@ -553,7 +553,7 @@ export function render() {
             <h2 id="modal-demo-titulo">Pedido confirmado</h2>
             <p class="texto-muted">Mesa 12 · Segundo piso</p>
           </div>
-          <button class="btn btn--icono btn--fantasma" type="button" data-cerrar-modal
+          <button class="kb-btn kb-btn--icon kb-btn--ghost" type="button" data-cerrar-modal
                   aria-label="Cerrar">${icono("equis")}</button>
         </div>
         <div class="modal__cuerpo pila">
@@ -564,8 +564,8 @@ export function render() {
           </div>
         </div>
         <div class="modal__pie">
-          <button class="btn btn--contorno" type="button" data-cerrar-modal>Editar</button>
-          <button class="btn btn--primario" type="button" data-cerrar-modal data-foco-inicial>
+          <button class="kb-btn kb-btn--outline" type="button" data-cerrar-modal>Editar</button>
+          <button class="kb-btn kb-btn--primary" type="button" data-cerrar-modal data-foco-inicial>
             Volver a mi pantalla
           </button>
         </div>
@@ -580,15 +580,15 @@ export function render() {
             <h2 id="modal-reset-titulo">Restablecer datos de demostración</h2>
             <p class="texto-muted">Se descartarán los cambios guardados en este navegador.</p>
           </div>
-          <button class="btn btn--icono btn--fantasma" type="button" data-cerrar-modal
+          <button class="kb-btn kb-btn--icon kb-btn--ghost" type="button" data-cerrar-modal
                   aria-label="Cerrar">${icono("equis")}</button>
         </div>
         <div class="modal__cuerpo">
           <p>Los usuarios, productos, pedidos y turnos volverán al JSON original. Esta acción no se puede deshacer.</p>
         </div>
         <div class="modal__pie">
-          <button class="btn btn--contorno" type="button" data-cerrar-modal data-foco-inicial>Cancelar</button>
-          <button class="btn btn--peligro" type="button" data-confirmar-reset>
+          <button class="kb-btn kb-btn--outline" type="button" data-cerrar-modal data-foco-inicial>Cancelar</button>
+          <button class="kb-btn kb-btn--danger" type="button" data-confirmar-reset>
             ${icono("basura")} Sí, restablecer
           </button>
         </div>

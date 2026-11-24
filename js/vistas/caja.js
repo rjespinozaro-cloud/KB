@@ -62,9 +62,9 @@ export function render() {
     <div class="app kb-app caja-app">
       <main class="contenido caja" id="contenido">
         ${turnoAbierto ? "" : turnoCerradoHTML(cajaId, usuario)}
-        <div class="caja__fila kb-split">
-          <section class="tarjeta kb-card caja__cola kb-reveal" style="--i:0">
-            <div class="caja__cabecera">
+        <div class="kb-caja__row kb-split">
+          <section class="kb-card kb-card--tarjeta kb-caja__queue kb-reveal" style="--i:0">
+            <div class="kb-caja__header">
               <h2 class="kb-title">Cola de cobros</h2>
               <p class="kb-fecha"><strong>${capitalizar(formatearFechaDia(op.fecha))}</strong> ${formatearFechaSinDia(op.fecha)}</p>
               <p class="kb-sub">${cajaId ? `Cobros de ${escaparHtml(caja.nombre)}` : "Sin caja asignada a este usuario."}</p>
@@ -72,20 +72,20 @@ export function render() {
             ${turnoAbierto ? subpedidosPendientesHTML(subPendientes, productos, categorias) : ""}
           </section>
 
-          <section class="tarjeta kb-card caja__detalle kb-reveal" style="--i:1">
-            <div class="caja__cabecera">
+          <section class="kb-card kb-card--tarjeta kb-caja__detail kb-reveal" style="--i:1">
+            <div class="kb-caja__header">
               <h2 class="kb-title">Detalle y cobro</h2>
               <p class="kb-sub">Selecciona un subpedido de la cola para confirmar el cobro.</p>
             </div>
-            <div id="caja-detalle-vacio" class="caja__vacio">
+            <div id="caja-detalle-vacio" class="kb-caja__vacio">
               ${icono("moneda")} Selecciona un subpedido pendiente.
             </div>
-            <div id="caja-detalle-contenido" class="caja__detalle-oculto"></div>
+            <div id="caja-detalle-contenido" class="kb-caja__detail--hidden"></div>
           </section>
         </div>
 
-        <section class="tarjeta kb-card caja__resumen kb-reveal" style="--i:2">
-          <div class="caja__cabecera">
+        <section class="kb-card kb-card--tarjeta kb-caja__summary kb-reveal" style="--i:2">
+          <div class="kb-caja__header">
             <h2 class="kb-title">Resumen del turno</h2>
             <p class="kb-sub">Montos cobrados por método de pago y por categoría.</p>
           </div>
@@ -107,11 +107,11 @@ export function render() {
               </tfoot>
             </table>
           </div>
-          <div class="caja__acciones">
-            <button class="btn btn--primario caja__btn" data-accion="abrir-mermas" type="button">Registrar merma</button>
-            <button class="btn btn--fantasma caja__btn" data-accion="abrir-ajustes" type="button">Ajustes pendientes</button>
-            <button class="btn btn--fantasma caja__btn" data-accion="imprimir-reporte" type="button" aria-label="Imprimir reporte">${icono("ver")} Imprimir</button>
-            <button class="btn btn--peligro caja__btn" data-accion="cerrar-turno" type="button" ${turnoAbierto ? "" : "disabled"}>Cerrar turno</button>
+          <div class="kb-caja__actions">
+            <button class="kb-btn kb-btn--primary kb-caja__btn" data-accion="abrir-mermas" type="button">Registrar merma</button>
+            <button class="kb-btn kb-btn--ghost kb-caja__btn" data-accion="abrir-ajustes" type="button">Ajustes pendientes</button>
+            <button class="kb-btn kb-btn--ghost kb-caja__btn" data-accion="imprimir-reporte" type="button" aria-label="Imprimir reporte">${icono("ver")} Imprimir</button>
+            <button class="kb-btn kb-btn--danger kb-caja__btn" data-accion="cerrar-turno" type="button" ${turnoAbierto ? "" : "disabled"}>Cerrar turno</button>
           </div>
         </section>
 
@@ -123,7 +123,7 @@ export function render() {
       <div class="modal__dialogo">
         <div class="modal__cabecera">
           <h3 class="kb-title">Confirmar cobro</h3>
-          <button class="btn--icono btn--fantasma" data-cerrar-modal type="button" aria-label="Cerrar">${icono("equis")}</button>
+          <button class="kb-btn kb-btn--icon kb-btn--ghost" data-cerrar-modal type="button" aria-label="Cerrar">${icono("equis")}</button>
         </div>
         <div class="modal__cuerpo">
           <p class="kb-sub" id="modal-cobro-subpedido"></p>
@@ -145,8 +145,8 @@ export function render() {
           <p id="modal-cobro-monto" class="kb-total" style="margin-top:12px;"></p>
         </div>
         <div class="modal__pie">
-          <button class="btn btn--fantasma" data-cerrar-modal type="button">Cancelar</button>
-          <button class="btn btn--primario" id="modal-cobro-confirmar" type="button">Confirmar cobro</button>
+          <button class="kb-btn kb-btn--ghost" data-cerrar-modal type="button">Cancelar</button>
+          <button class="kb-btn kb-btn--primary" id="modal-cobro-confirmar" type="button">Confirmar cobro</button>
         </div>
       </div>
     </dialog>
@@ -155,7 +155,7 @@ export function render() {
       <div class="modal__dialogo">
         <div class="modal__cabecera">
           <h3 class="kb-title">Registrar merma</h3>
-          <button class="btn--icono btn--fantasma" data-cerrar-modal type="button" aria-label="Cerrar">${icono("equis")}</button>
+          <button class="kb-btn kb-btn--icon kb-btn--ghost" data-cerrar-modal type="button" aria-label="Cerrar">${icono("equis")}</button>
         </div>
         <div class="modal__cuerpo">
           <form id="form-merma" class="kb-form">
@@ -179,8 +179,8 @@ export function render() {
           </form>
         </div>
         <div class="modal__pie">
-          <button class="btn btn--fantasma" data-cerrar-modal type="button">Cancelar</button>
-          <button class="btn btn--peligro" id="merma-guardar" type="button">Guardar merma</button>
+          <button class="kb-btn kb-btn--ghost" data-cerrar-modal type="button">Cancelar</button>
+          <button class="kb-btn kb-btn--danger" id="merma-guardar" type="button">Guardar merma</button>
         </div>
       </div>
     </dialog>
@@ -189,11 +189,11 @@ export function render() {
       <div class="modal__dialogo">
         <div class="modal__cabecera">
           <h3 class="kb-title">Ajustes pendientes</h3>
-          <button class="btn--icono btn--fantasma" data-cerrar-modal type="button" aria-label="Cerrar">${icono("equis")}</button>
+          <button class="kb-btn kb-btn--icon kb-btn--ghost" data-cerrar-modal type="button" aria-label="Cerrar">${icono("equis")}</button>
         </div>
         <div class="modal__cuerpo" id="ajustes-lista"></div>
         <div class="modal__pie">
-          <button class="btn btn--fantasma" data-cerrar-modal type="button">Cerrar</button>
+          <button class="kb-btn kb-btn--ghost" data-cerrar-modal type="button">Cerrar</button>
         </div>
       </div>
     </dialog>
@@ -202,15 +202,15 @@ export function render() {
       <div class="modal__dialogo">
         <div class="modal__cabecera">
           <h3 class="kb-title">Cierre de turno</h3>
-          <button class="btn--icono btn--fantasma" data-cerrar-modal type="button" aria-label="Cerrar">${icono("equis")}</button>
+          <button class="kb-btn kb-btn--icon kb-btn--ghost" data-cerrar-modal type="button" aria-label="Cerrar">${icono("equis")}</button>
         </div>
         <div class="modal__cuerpo">
           <p class="kb-sub">Registra el conteo final. La diferencia se calcula contra el sobrante esperado.</p>
-          <div id="cierre-campos" class="caja__cierre-campos"></div>
+          <div id="cierre-campos" class="kb-caja__close-fields"></div>
         </div>
         <div class="modal__pie">
-          <button class="btn btn--fantasma" data-cerrar-modal type="button">Cancelar</button>
-          <button class="btn btn--primario" id="cierre-guardar" type="button">Guardar y cerrar turno</button>
+          <button class="kb-btn kb-btn--ghost" data-cerrar-modal type="button">Cancelar</button>
+          <button class="kb-btn kb-btn--primary" id="cierre-guardar" type="button">Guardar y cerrar turno</button>
         </div>
       </div>
     </dialog>
@@ -219,8 +219,8 @@ export function render() {
 
 function reporteCajaHTML(reporte, categorias, op) {
   return `
-    <section class="tarjeta kb-card caja__reporte" id="reporte-caja">
-      <div class="caja__cabecera">
+    <section class="kb-card kb-card--tarjeta kb-caja__report" id="reporte-caja">
+      <div class="kb-caja__header">
         <h2 class="kb-title">Reporte de caja</h2>
         <p class="kb-sub">Inicial · vendido · merma · esperado · contado · diferencia.</p>
         <div class="kb-report__head">
@@ -245,7 +245,7 @@ function reporteCajaHTML(reporte, categorias, op) {
             ${reporte.filas.map((fila) => {
               const cat = categorias.find((c) => c.id === fila.producto.categoriaId);
               const diferencia = fila.diferencia;
-              const clase = diferencia == null ? "" : diferencia < 0 ? "caja__dif--falta" : diferencia > 0 ? "caja__dif--sobra" : "caja__dif--cero";
+              const clase = diferencia == null ? "" : diferencia < 0 ? "kb-caja__dif--falta" : diferencia > 0 ? "kb-caja__dif--sobra" : "kb-caja__dif--cero";
               return `<tr>
                 <td data-label="Producto">${escaparHtml(fila.producto.nombre)}</td>
                 <td data-label="Categoría">${escaparHtml(cat?.nombre || "—")}</td>
@@ -280,13 +280,13 @@ function reporteCajaHTML(reporte, categorias, op) {
 
 function turnoCerradoHTML(cajaId, usuario) {
   return `
-    <section class="tarjeta kb-card caja__aviso">
-      <div class="caja__cabecera">
+    <section class="kb-card kb-card--tarjeta kb-caja__aviso">
+      <div class="kb-caja__header">
         <h2 class="kb-title">Turno cerrado</h2>
         <p class="kb-sub">Abre el turno para comenzar a cobrar.</p>
       </div>
-      <div class="caja__acciones">
-        <button class="btn btn--primario caja__btn" data-accion="abrir-turno" type="button">Abrir turno</button>
+      <div class="kb-caja__actions">
+        <button class="kb-btn kb-btn--primary kb-caja__btn" data-accion="abrir-turno" type="button">Abrir turno</button>
       </div>
     </section>`;
 }
@@ -296,7 +296,7 @@ function subpedidosPendientesHTML(subPendientes, productos, categorias) {
     return `<p class="texto-muted">No hay subpedidos pendientes de cobro en esta caja.</p>`;
   }
   return `
-    <ul class="caja__lista" role="listbox" aria-label="Cobros pendientes">
+    <ul class="kb-caja__list" role="listbox" aria-label="Cobros pendientes">
       ${subPendientes.map((sub) => {
         const catNombres = (sub.categoriaIds || []).map((cId) => {
           const c = categorias.find((cat) => cat.id === cId);
@@ -305,13 +305,13 @@ function subpedidosPendientesHTML(subPendientes, productos, categorias) {
         const pedido = obtener("pedidos").find((p) => p.id === sub.pedidoId);
         const mesa = obtener("mesas").find((m) => m.id === (sub.mesaId || pedido?.mesaId));
         return `
-          <li class="caja__fila kb-ticket" data-subpedido-id="${sub.id}" role="option" aria-selected="false">
+          <li class="kb-caja__row kb-ticket" data-subpedido-id="${sub.id}" role="option" aria-selected="false">
             <span class="kb-ticket__mesa">${escaparHtml(String(mesa?.numero || mesa?.nombre || "—"))}</span>
-            <div class="caja__fila-info">
-              <strong class="caja__fila-pedido">Mesa ${escaparHtml(String(mesa?.numero || "—"))} · ${sub.pedidoId}</strong>
-              <span class="caja__fila-categoria">${escaparHtml(catNombres)}</span>
+            <div class="kb-ticket__info">
+              <strong class="kb-ticket__title">Mesa ${escaparHtml(String(mesa?.numero || "—"))} · ${sub.pedidoId}</strong>
+              <span class="kb-ticket__sub">${escaparHtml(catNombres)}</span>
             </div>
-            <span class="caja__fila-monto kb-ticket__monto">${formatearMoneda(sub.monto)}</span>
+            <span class="kb-ticket__monto kb-ticket__monto">${formatearMoneda(sub.monto)}</span>
           </li>`;
       }).join("")}
     </ul>`;
@@ -325,14 +325,14 @@ export function montar(contenedor) {
   const desuscribir = alCambiarDatos(() => recargarRuta());
 
   function manejarClickPrincipal(evento) {
-    const fila = evento.target.closest(".caja__fila");
+    const fila = evento.target.closest(".kb-caja__row");
     if (fila) {
       const subpedidoId = fila.dataset.subpedidoId;
-      contenedor.querySelectorAll(".caja__fila").forEach((f) => {
-        f.classList.remove("caja__fila--activa");
+      contenedor.querySelectorAll(".kb-caja__row").forEach((f) => {
+        f.classList.remove("kb-caja__row--activa");
         f.setAttribute("aria-selected", "false");
       });
-      fila.classList.add("caja__fila--activa");
+      fila.classList.add("kb-caja__row--activa");
       fila.setAttribute("aria-selected", "true");
       mostrarDetalle(contenedor, subpedidoId);
       return;
@@ -452,30 +452,30 @@ function mostrarDetalle(contenedor, subpedidoId) {
   const vacio = contenedor.querySelector("#caja-detalle-vacio");
   if (!contenedorDetalle || !vacio || !sub) return;
 
-  vacio.classList.add("caja__detalle-oculto");
-  contenedorDetalle.classList.remove("caja__detalle-oculto");
+  vacio.classList.add("kb-caja__detail--hidden");
+  contenedorDetalle.classList.remove("kb-caja__detail--hidden");
 
   const itemsHtml = sub.items.map((item) => {
     const producto = productos.find((p) => p.id === item.productoId) || {};
-    return `<div class="caja__item">
-      <span class="caja__item-nombre">${item.nombre || producto.nombre || item.productoId}</span>
-      <span class="caja__item-cant">${item.cantidad} x ${formatearMoneda(item.precio)}</span>
-      <span class="caja__item-subtotal">${formatearMoneda(item.subtotal)}</span>
+    return `<div class="kb-caja__item">
+      <span class="kb-caja__item-name">${item.nombre || producto.nombre || item.productoId}</span>
+      <span class="kb-caja__item-qty">${item.cantidad} x ${formatearMoneda(item.precio)}</span>
+      <span class="kb-caja__item-total">${formatearMoneda(item.subtotal)}</span>
     </div>`;
   }).join("");
 
   cobroExistente(subpedidoId);
 
   contenedorDetalle.innerHTML = `
-    <div class="caja__detalle-tarjeta">
+    <div class="kb-caja__detail-card">
       <p class="kb-sub">${sub.pedidoId} · ${sub.categoriaIds.join(", ")}</p>
-      <div class="caja__detalle-items">${itemsHtml}</div>
-      <div class="caja__detalle-total">
+      <div class="kb-caja__detail-items">${itemsHtml}</div>
+      <div class="kb-caja__detail-total">
         <span class="kb-panel__title">Total a cobrar</span>
-        <span class="caja__detalle-monto kb-total">${formatearMoneda(sub.monto)}</span>
+        <span class="kb-total kb-total">${formatearMoneda(sub.monto)}</span>
       </div>
       <p class="kb-sub" id="caja-detalle-cobro"></p>
-      <button class="btn btn--primario caja__btn" id="caja-btn-cobrar" type="button" ${sub.estado !== "pendiente-cobro" ? "disabled" : ""}>
+      <button class="kb-btn kb-btn--primary kb-caja__btn" id="caja-btn-cobrar" type="button" ${sub.estado !== "pendiente-cobro" ? "disabled" : ""}>
         Confirmar cobro (${formatearMoneda(sub.monto)})
       </button>
     </div>`;
@@ -570,10 +570,10 @@ function abrirModalAjustes(contenedor) {
     return;
   }
   lista.innerHTML = pendientes.map((a) => `
-    <div class="ajuste">
-      <span class="ajuste__pedido">${a.pedidoId}</span>
-      <span class="ajuste__monto">${formatearMoneda(a.diferencia)} (${a.sentido})</span>
-      <span class="ajuste__estado">Pendiente</span>
+    <div class="kb-ajuste">
+      <span class="kb-ajuste__pedido">${a.pedidoId}</span>
+      <span class="kb-ajuste__monto">${formatearMoneda(a.diferencia)} (${a.sentido})</span>
+      <span class="kb-ajuste__estado">Pendiente</span>
     </div>`).join("");
   modal.showModal();
 }
@@ -648,7 +648,7 @@ function abrirModalCierre(contenedor) {
             <td data-label="Producto">${escaparHtml(fila.producto.nombre)}</td>
             <td class="num" data-label="Esperado">${fila.esperado}</td>
             <td class="num" data-label="Contado">
-              <input class="kb-input caja__conteo" type="number" min="0"
+              <input class="kb-input kb-caja__count" type="number" min="0"
                      data-producto-id="${fila.producto.id}"
                      value="${fila.contado == null ? fila.esperado : fila.contado}"
                      aria-label="Contado de ${escaparHtml(fila.producto.nombre)}">
@@ -670,7 +670,7 @@ function cerrarTurno(contenedor, cajaId) {
   }
 
   const conteoFinal = {};
-  contenedor.querySelectorAll(".caja__conteo").forEach((input) => {
+  contenedor.querySelectorAll(".kb-caja__count").forEach((input) => {
     conteoFinal[input.dataset.productoId] = Number(input.value || 0);
   });
 
@@ -732,22 +732,22 @@ function imprimirReporteCaja(contenedor) {
         th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
         th { background: #f5f5f5; }
         .num { text-align: right; font-variant-numeric: tabular-nums; }
-        .total-row { font-weight: bold; background: #f0f0f0; }
-        .diff-falta { color: #b91c1c; }
-        .diff-sobra { color: #0369a1; }
-        .header { border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
-        .footer { margin-top: 30px; font-size: 11px; color: #666; }
+        .kb-table tfoot td { font-weight: bold; background: #f0f0f0; }
+        .kb-table td[data-signo="neg"] { color: #b91c1c; }
+        .kb-table td[data-signo="pos"] { color: #0369a1; }
+        .kb-report__head { border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
+        .kb-print-footer { margin-top: 30px; font-size: 11px; color: #666; }
       </style>
     </head>
     <body onload="window.print()">
-      <div class="header">
+      <div class="kb-report__head">
         <h1>${escaparHtml(caja.nombre || cajaId || "")}</h1>
         <p>${capitalizar(formatearFechaDia(op.fecha))} ${formatearFechaSinDia(op.fecha)}</p>
         <p>Turno: ${reporte.turno ? (reporte.turno.estado === "abierto" ? "Abierto" : "Cerrado") : "Sin turno"} | Usuario: ${escaparHtml(usuario.nombre)}</p>
       </div>
 
       <h2>Montos por método de pago y categoría</h2>
-      <table>
+      <table class="kb-table">
         <thead><tr><th>Concepto</th><th class="num">Monto</th></tr></thead>
         <tbody>
           <tr><td>POS</td><td class="num">${formatearMoneda(reporte.porMetodo.POS || 0)}</td></tr>
@@ -756,19 +756,19 @@ function imprimirReporteCaja(contenedor) {
             const cat = categorias.find((c) => c.id === catId);
             return `<tr><td>${escaparHtml(cat ? cat.nombre : catId)}</td><td class="num">${formatearMoneda(monto)}</td></tr>`;
           }).join("")}
-          <tr class="total-row"><td>Total cobrado</td><td class="num">${formatearMoneda(reporte.totalVendido)}</td></tr>
+          <tr><td>Total cobrado</td><td class="num">${formatearMoneda(reporte.totalVendido)}</td></tr>
         </tbody>
       </table>
 
       <h2>Reporte por producto</h2>
-      <table>
+      <table class="kb-table">
         <thead>
           <tr><th>Producto</th><th class="num">Inicial</th><th class="num">Vendido</th><th class="num">Merma</th><th class="num">Esperado</th><th class="num">Contado</th><th class="num">Diferencia</th></tr>
         </thead>
         <tbody>
           ${reporte.filas.map((fila) => {
             const diferencia = fila.diferencia;
-            const clase = diferencia == null ? "" : diferencia < 0 ? "diff-falta" : diferencia > 0 ? "diff-sobra" : "";
+            const signo = diferencia == null ? "cero" : diferencia < 0 ? "neg" : diferencia > 0 ? "pos" : "cero";
             return `<tr>
               <td>${escaparHtml(fila.producto.nombre)}</td>
               <td class="num">${fila.inicial}</td>
@@ -776,13 +776,13 @@ function imprimirReporteCaja(contenedor) {
               <td class="num">${fila.merma}</td>
               <td class="num">${fila.esperado}</td>
               <td class="num">${fila.contado == null ? "—" : fila.contado}</td>
-              <td class="num ${clase}">${diferencia == null ? "—" : `${diferencia > 0 ? "+" : ""}${diferencia}`}</td>
+              <td class="num" data-signo="${signo}">${diferencia == null ? "—" : `${diferencia > 0 ? "+" : ""}${diferencia}`}</td>
             </tr>`;
           }).join("")}
         </tbody>
       </table>
 
-      <div class="footer">
+      <div class="kb-print-footer">
         <p>Generado por Kokobombo Tarapoto · ${new Date().toLocaleString("es-PE")}</p>
       </div>
     </body>

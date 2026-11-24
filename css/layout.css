@@ -1,0 +1,376 @@
+/* ============================================================
+   Layout — estructura de la app, cabecera, dock, paneles laterales
+   y rejillas. Capa: layout.
+   ============================================================ */
+@layer layout {
+
+/* ============================================================
+   CONTENEDOR DE PANTALLA — dos modos: app clásica y app.kb-app (nueva)
+   ============================================================ */
+.app {
+  min-height: 100dvh;
+  display: flex; flex-direction: column;
+  background: transparent;
+}
+
+/* Nueva estructura centrada con gutter responsivo */
+.kb-app {
+  max-width: var(--max-ancho);
+  margin-inline: auto;
+  padding: var(--e-4) var(--gutter) calc(var(--kb-dock-h) + var(--e-6) + env(safe-area-inset-bottom, 0px));
+}
+
+/* App híbrida (vistas que usan .app.kb-app) */
+.app.kb-app {
+  max-width: var(--max-ancho);
+  min-height: 0;
+  padding: 0 var(--gutter) calc(var(--kb-dock-h) + var(--e-6) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Contenido principal */
+.contenido {
+  flex: 1; width: 100%; max-width: var(--max-ancho);
+  margin: 0 auto;
+  padding: var(--e-6) var(--e-5) var(--e-8);
+}
+.app.kb-app .contenido { width: 100%; padding: var(--e-3) 0 0; }
+.app.kb-app.app--mozo .contenido { padding-top: 0; }
+
+/* Cabecera de contenido (título + bajada) */
+.contenido__cabeza {
+  display: flex; flex-direction: column; gap: var(--e-2);
+  margin-bottom: var(--e-5);
+}
+.contenido__bajada { max-width: 65ch; color: var(--text-muted); }
+
+/* ============================================================
+   CABECERA DE VIDRIO — sticky, con personalidad selva
+   ============================================================ */
+.cabecera-app,
+.kb-header {
+  position: sticky; top: 0; z-index: var(--z-cabecera);
+  display: flex; align-items: center; gap: var(--e-3);
+  padding: var(--e-3) max(var(--gutter), calc((100% - var(--max-ancho)) / 2 + var(--gutter)));
+  padding-top: calc(var(--e-3) + env(safe-area-inset-top, 0px));
+  background: var(--kb-glass);
+  border-bottom: 1px solid transparent;
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: var(--sombra-1);
+  transition: box-shadow var(--transicion), background-color var(--transicion);
+}
+.kb-header {
+  box-sizing: border-box; width: 100%;
+  padding-inline: max(var(--gutter), calc((100% - var(--max-ancho)) / 2 + var(--gutter)));
+}
+
+/* Marca — logo + nombre + lugar */
+.marca,
+.kb-brand {
+  display: inline-flex; align-items: center; gap: var(--e-3);
+  color: var(--text); text-decoration: none; min-width: 0;
+}
+.kb-brand { margin-right: auto; }
+
+.marca__logo {
+  width: 40px; height: 40px; border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--gold),
+    0 0 16px var(--kb-glow);
+  transition: box-shadow var(--transicion), transform var(--transicion);
+}
+.marca:hover .marca__logo { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--gold), 0 0 24px var(--kb-glow); transform: scale(1.02); }
+
+.marca__texto { display: flex; flex-direction: column; line-height: 1.1; }
+.marca__nombre {
+  font: 700 1.1rem/1 var(--fuente-display);
+  letter-spacing: -0.01em;
+}
+.marca__lugar {
+  display: block; margin-top: 3px;
+  font: 600 0.6rem/1 var(--fuente-texto);
+  letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* Acciones cabecera (usuario + tema) */
+.cabecera-app__acciones {
+  margin-left: auto;
+  display: flex; align-items: center; gap: var(--e-2);
+}
+.cabecera-app__contexto { font-size: var(--texto-sm); color: var(--text-muted); }
+
+/* Chip de usuario — avatar + nombre + rol */
+.usuario-chip {
+  display: flex; align-items: center; gap: var(--e-2);
+  padding: var(--e-1) var(--e-3) var(--e-1) var(--e-1);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radio-pill);
+  font-size: var(--texto-xs); color: var(--text-muted);
+}
+.usuario-chip__avatar {
+  display: grid; place-items: center;
+  width: 30px; height: 30px; flex: none;
+  border-radius: var(--radio-pill);
+  background: linear-gradient(130deg, var(--primary), var(--secondary));
+  color: var(--on-primary);
+  font-size: var(--texto-xs); font-weight: 700; font-family: var(--fuente-display);
+}
+.usuario-chip__datos { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.usuario-chip__datos strong { color: var(--text); font-weight: 600; font-size: var(--texto-xs); max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.usuario-chip__datos small { color: var(--text-muted); font-size: 10px; }
+
+/* Variante .kb-user (nueva) */
+.kb-user { display: flex; align-items: center; gap: var(--e-2); padding: var(--e-1) var(--e-3) var(--e-1) var(--e-1); border-radius: var(--radio-pill); background: var(--surface-2); font-size: var(--texto-xs); color: var(--text-muted); }
+.kb-user b { color: var(--text); font-weight: 600; }
+
+/* Interruptor de tema — pill de vidrio */
+.interruptor-tema {
+  display: inline-flex; align-items: center; justify-content: center;
+  position: relative; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--kb-hair); border-radius: 50%;
+  background: var(--surface-2); color: var(--text);
+  transition: background-color var(--transicion), border-color var(--transicion), box-shadow var(--transicion), transform 0.12s;
+}
+.interruptor-tema:hover { box-shadow: 0 0 0 4px var(--kb-glow); }
+.interruptor-tema:active { transform: scale(0.92); }
+.interruptor-tema .icono { width: 22px; height: 22px; }
+.interruptor-tema .icono-sol { display: var(--mostrar-sol); color: var(--gold); }
+.interruptor-tema .icono-luna { display: var(--mostrar-luna); color: var(--primary-texto); }
+
+/* Botón de icono genérico */
+.kb-iconbtn {
+  width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--kb-hair); background: var(--surface-2); color: var(--text);
+  cursor: pointer; transition: transform 0.12s var(--kb-ease), box-shadow 0.2s;
+}
+.kb-iconbtn:hover { box-shadow: 0 0 0 4px var(--kb-glow); }
+.kb-iconbtn:active { transform: scale(0.92); }
+.kb-iconbtn--sm { width: 36px; height: 36px; }
+.kb-iconbtn--sm .icono { width: 18px; height: 18px; }
+
+/* ============================================================
+   DOCK DE NAVEGACIÓN — fijo en móvil, sticky en desktop
+   ============================================================ */
+.kb-tabs {
+  position: fixed; z-index: var(--z-dock);
+  left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--e-3) + env(safe-area-inset-bottom, 0px));
+  width: min(460px, calc(100% - var(--e-4)));
+  height: var(--kb-dock-h);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px;
+  padding: 5px;
+  border-radius: var(--radio-pill);
+  background: var(--kb-glass);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid var(--kb-hair);
+  box-shadow: var(--kb-shadow), 0 0 40px -10px var(--kb-glow);
+}
+.kb-tab {
+  position: relative; display: grid; place-items: center; align-content: center; gap: 2px;
+  border: 0; border-radius: var(--radio-pill);
+  background: transparent; color: var(--text-muted);
+  font: 600 0.68rem/1 var(--fuente-texto); cursor: pointer;
+  transition: background 0.25s var(--kb-ease), color 0.25s, transform 0.12s;
+}
+.kb-tab .icono { width: 22px; height: 22px; }
+.kb-tab:active { transform: scale(0.94); }
+.kb-tab[aria-selected="true"] {
+  color: var(--text);
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--primary) 32%, transparent),
+    color-mix(in srgb, var(--secondary) 24%, transparent));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--primary) 42%, transparent),
+    0 0 20px -4px var(--kb-glow);
+}
+.kb-tab__count {
+  position: absolute; top: 2px; right: 4px;
+  min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: var(--radio-pill);
+  display: grid; place-items: center;
+  font-size: 0.62rem; font-weight: 700; font-family: var(--fuente-texto);
+  background: var(--kb-ocupada); color: var(--on-orange);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* Desktop: dock se vuelve sticky bajo cabecera */
+@media (min-width: 900px) {
+  .kb-tabs {
+    position: sticky; top: var(--kb-header-h); bottom: auto;
+    transform: none; margin: var(--e-3) auto 0;
+    width: max-content; height: 50px;
+  }
+  .kb-tab { grid-auto-flow: column; padding-inline: var(--e-5); font-size: var(--texto-sm); }
+}
+
+/* Dock del mozo: hereda .kb-tabs y se ancla abajo en móvil */
+.mozo__tabs.kb-tabs {
+  position: fixed; top: auto; bottom: calc(var(--e-3) + env(safe-area-inset-bottom, 0px));
+  margin: 0; width: min(460px, calc(100% - var(--e-4)));
+}
+.mozo__tabs.kb-tabs .mozo__tab.kb-tab {
+  display: grid; justify-items: center; min-height: 0; padding: 0;
+}
+.mozo__tab.kb-tab[aria-selected="true"] {
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--primary) 32%, transparent),
+    color-mix(in srgb, var(--secondary) 24%, transparent));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--primary) 42%, transparent),
+    0 0 20px -4px var(--kb-glow);
+}
+.mozo__tab-badge.kb-tab__count { top: 2px; right: 4px; background: var(--kb-ocupada); color: var(--on-orange); box-shadow: 0 0 0 2px var(--bg); }
+
+@media (min-width: 900px) {
+  .mozo__tabs.kb-tabs {
+    position: sticky; top: var(--kb-header-h); bottom: auto; left: auto;
+    margin: var(--e-3) auto 0; width: max-content; height: 50px;
+  }
+  .mozo__tabs.kb-tabs .mozo__tab.kb-tab { padding-inline: var(--e-5); }
+}
+
+/* ============================================================
+   FRANJA DE DEMOSTRACIÓN — barra superior sutil
+   ============================================================ */
+.kb-demo {
+  display: flex; align-items: center; justify-content: center; gap: var(--e-2);
+  min-height: 28px; padding: var(--e-1) var(--gutter);
+  font-size: var(--texto-xs); color: var(--text-sutil); text-align: center;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 10%, transparent), transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 18%, transparent);
+}
+.kb-demo .kb-chip { padding: 2px var(--e-2); font-size: 0.62rem; }
+.kb-demo b { color: var(--gold); font-weight: 600; }
+.kb-demo .icono { width: 13px; height: 13px; }
+@media (max-width: 640px) { .kb-demo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60vw; } }
+
+/* ============================================================
+   REJILLAS DE DOS COLUMNAS — kb-split responsivo
+   ============================================================ */
+.kb-split {
+  display: grid; gap: var(--e-5); align-items: start;
+  grid-template-columns: minmax(280px, 380px) 1fr;
+}
+.kb-split > * { min-width: 0; }
+@media (max-width: 860px) { .kb-split { grid-template-columns: 1fr; } }
+
+/* ============================================================
+   PANEL LATERAL ADMIN/ALMACÉN — sidebar de vidrio sticky
+   ============================================================ */
+.kb-admin {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: start; gap: var(--e-6);
+  max-width: var(--max-ancho);
+  margin: 0 auto;
+  padding: var(--e-5) var(--gutter) var(--e-7);
+}
+.kb-sidebar {
+  position: sticky; top: calc(var(--kb-header-h) + var(--e-3)); align-self: start;
+  display: grid; gap: 3px;
+  padding: var(--e-3);
+  border-radius: var(--kb-r-lg);
+  background: var(--kb-glass);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid var(--kb-hair);
+}
+.kb-nav__item {
+  position: relative; display: flex; align-items: center; gap: var(--e-3);
+  padding: var(--e-2) var(--e-3); border: 0; border-radius: var(--radio);
+  background: transparent; width: 100%;
+  color: var(--text-sutil);
+  font: 500 var(--texto-sm)/1 var(--fuente-texto); text-align: left; cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.12s;
+}
+.kb-nav__item .icono { width: 20px; height: 20px; flex: none; }
+.kb-nav__item:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--text); }
+.kb-nav__item[aria-current="page"] {
+  color: var(--text); font-weight: 600;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 26%, transparent), transparent);
+}
+.kb-nav__item[aria-current="page"]::before {
+  content: ""; position: absolute; left: 0; top: 20%; bottom: 20%;
+  width: 3px; border-radius: 3px;
+  background: linear-gradient(var(--primary), var(--secondary));
+  box-shadow: 0 0 10px var(--primary);
+}
+
+/* App admin/almacén usando .kb-admin */
+.app.admin.kb-admin,
+.app.almacen.kb-admin {
+  display: grid; grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--e-6); max-width: var(--max-ancho); margin: 0 auto;
+  padding: var(--e-5) var(--gutter) var(--e-7);
+}
+.app.admin.kb-admin > .kb-admin__content,
+.app.almacen.kb-admin > .kb-admin__content { min-width: 0; width: 100%; padding: 0; overflow: visible; }
+.app.admin .kb-admin__content, .app.almacen .kb-admin__content { flex: 1; min-width: 0; }
+
+.kb-sidebar {
+  height: auto; max-height: calc(100dvh - calc(var(--kb-header-h) + var(--e-5)));
+  overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--kb-hair) transparent;
+}
+.kb-sidebar__list { display: flex; flex-direction: column; gap: 3px; }
+.kb-nav__icon { width: 20px; height: 20px; flex: none; }
+.kb-sidebar__footer {
+  display: flex; flex-direction: column; gap: var(--e-2);
+  margin-top: auto; padding: var(--e-3) var(--e-1) var(--e-1);
+  background: transparent; border-top: 1px solid var(--kb-line);
+}
+.kb-sidebar__close { width: 100%; justify-content: flex-start; gap: var(--e-2); }
+.kb-sidebar__date { margin-top: var(--e-2); font-size: var(--texto-xs); color: var(--text-muted); display: flex; flex-direction: column; gap: 2px; }
+.kb-nav__item { width: 100%; }
+
+/* Mobile: sidebar horizontal scrollable */
+@media (max-width: 900px) {
+  .kb-admin { grid-template-columns: 1fr; padding-top: var(--e-4); }
+  .kb-sidebar {
+    position: static; display: flex; flex-direction: row;
+    overflow-x: auto; scrollbar-width: none;
+    border-radius: var(--radio-pill); padding: var(--e-1);
+    height: auto; max-height: none; overflow-y: visible;
+  }
+  .kb-sidebar::-webkit-scrollbar { display: none; }
+  .kb-sidebar__list { flex-direction: row; gap: var(--e-1); }
+  .kb-sidebar__footer { display: none; }
+  .kb-nav__item { width: auto; white-space: nowrap; padding: var(--e-1) var(--e-3); border-radius: var(--radio-pill); }
+  .kb-nav__item[aria-current="page"]::before { display: none; }
+  .app.admin.kb-admin, .app.almacen.kb-admin { display: grid; grid-template-columns: minmax(0, 1fr); padding: var(--e-4) var(--gutter) var(--e-6); }
+  #app:has(> .app.admin) .kb-header, #app:has(> .app.almacen) .kb-header { padding-inline: var(--gutter); }
+}
+
+/* Cabecera con mismo carril que admin/almacén/caja (1200px max) */
+#app:has(> .app.admin) .kb-header,
+#app:has(> .app.almacen) .kb-header,
+#app:has(> .app.caja-app) .kb-header {
+  padding-inline: max(var(--gutter), calc((100% - var(--max-ancho)) / 2 + var(--gutter)));
+}
+.app.kb-app:not(.caja-app):not(.kb-admin) { max-width: var(--max-ancho); }
+.app.kb-app:not(.caja-app) .contenido { max-width: none; margin-inline: 0; padding-inline: 0; }
+.app.caja-app { max-width: var(--max-ancho); padding-inline: 0; }
+.app.caja-app .contenido { max-width: var(--max-ancho); padding-inline: var(--gutter); }
+.app.admin.kb-admin, .app.almacen.kb-admin { padding-inline: var(--gutter); }
+
+/* Sin scroll horizontal accidental */
+html, body { overflow-x: clip; }
+.app, .app.kb-app, .kb-admin__content { max-width: 100%; }
+.app.caja-app { max-width: var(--max-ancho); }
+
+/* Mobile ajustes */
+@media (max-width: 760px) {
+  .cabecera-app { padding: var(--e-3) var(--gutter); padding-top: calc(var(--e-3) + env(safe-area-inset-top, 0px)); }
+  .app.kb-app { padding-inline: var(--gutter); }
+  .cabecera-app__contexto { display: none; }
+  .usuario-chip__datos { display: none; }
+  .app.kb-app { padding-inline: var(--gutter); }
+  .app.caja-app { padding-inline: 0; }
+  .contenido { padding: var(--e-4) var(--gutter) var(--e-6); }
+  .toast-region { top: calc(66px + env(safe-area-inset-top, 0px)); }
+}
+
+} /* @layer layout */

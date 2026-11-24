@@ -103,7 +103,7 @@ export function cabeceraApp(contexto = "", usuario = null) {
           <small>${escaparHtml(NOMBRE_ROL[usuario.rol] || usuario.rol)}</small>
         </span>
       </div>
-      <button class="btn btn--icono btn--fantasma kb-iconbtn" type="button"
+      <button class="kb-btn kb-btn--icon kb-btn--ghost kb-btn--legacy" type="button"
               data-accion="cerrar-sesion" aria-label="Cerrar sesión" title="Cerrar sesión">
         ${icono("salir")}
       </button>`

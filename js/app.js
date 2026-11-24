@@ -41,8 +41,8 @@ async function arrancar() {
     console.error(error);
     document.getElementById("app").innerHTML = `
       <main class="contenido">
-        <div class="tarjeta">
-          <div class="tarjeta__cuerpo pila">
+        <div class="kb-card">
+          <div class="kb-card__body pila">
             <h1>No se pudieron cargar los datos</h1>
             <p class="texto-muted">Sirve el proyecto por HTTP desde /srv/http/KB/ y verifica que la carpeta <code>data/</code> exista.</p>
             <p class="texto-muted">${String(error.message || error)}</p>

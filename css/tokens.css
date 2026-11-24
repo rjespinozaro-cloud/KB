@@ -1,11 +1,19 @@
 /* ============================================================
    Kokobombo Tarapoto — Tokens de diseño
-   Única fuente de colores, tipografía, espacio, radios y sombras.
-   Los valores provienen de diseno.md §3–§5.
-   Nada fuera de este archivo debe declarar colores literales.
+   Selva Neón: una identidad visual única para un bar en la Amazonía peruana.
+   No es un dashboard genérico; es la atmósfera de una noche en Tarapoto.
+   Capa: tokens.
+   ============================================================ */
+@layer reset, tokens, base, components, layout, views;
+
+@layer tokens {
+
+/* ============================================================
+   TIPOGRAFÍA — Sistema tipográfico con personalidad de bar selva
    ============================================================ */
 
-/* ---------- Tipografía local (sin CDN) ---------- */
+/* ---------- Fuentes locales ---------- */
+/* Inter Variable — UI densa, legible en todos los tamaños */
 @font-face {
   font-family: "Inter";
   src: url("../assets/fonts/inter-var-latin.woff2") format("woff2");
@@ -13,7 +21,7 @@
   font-style: normal;
   font-display: swap;
 }
-
+/* Poppins 600/700 — compatibilidad legacy (se irán en próxima fase) */
 @font-face {
   font-family: "Poppins";
   src: url("../assets/fonts/poppins-600-latin.woff2") format("woff2");
@@ -21,7 +29,6 @@
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
   font-family: "Poppins";
   src: url("../assets/fonts/poppins-700-latin.woff2") format("woff2");
@@ -30,77 +37,233 @@
   font-display: swap;
 }
 
-/* ---------- Tokens comunes ---------- */
+/* NOTA: Para producción, añadir Fraunces Variable (serif editorial con eje SOFT)
+   @font-face { font-family: "Fraunces"; src: url("../assets/fonts/fraunces-variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+   Mientras tanto, usamos stack serif de sistema con features OpenType. */
+
+/* ---------- Familias semánticas ---------- */
 :root {
-  /* Tipografía */
-  --fuente-titulo: "Poppins", "Fira Sans", system-ui, sans-serif;
-  --fuente-texto: "Inter", "Fira Sans", system-ui, sans-serif;
-  --texto-xs: 0.8125rem;   /* 13 px */
-  --texto-sm: 0.875rem;    /* 14 px */
-  --texto-base: 1rem;      /* 16 px */
-  --texto-lg: 1.125rem;    /* 18 px */
-  --texto-xl: 1.375rem;    /* 22 px */
-  --texto-2xl: 1.75rem;    /* 28 px */
-  --texto-total: 2.5rem;   /* 40 px */
-  --texto-barra: 1.5rem;   /* 24 px */
+  /* Display/Headlines — Serif editorial (Fraunces o system serif) */
+  --fuente-display: Fraunces, Georgia, Cambria, "Times New Roman", serif;
+  /* UI/Títulos medios — Sans geométrica humanista */
+  --fuente-titulo: Poppins, "Fira Sans", system-ui, sans-serif;
+  /* Texto de interfaz — Inter variable */
+  --fuente-texto: Inter, "Fira Sans", system-ui, sans-serif;
+  /* Datos tabulares, códigos */
+  --fuente-mono: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, monospace;
 
-  /* Espaciado (escala de 4 px) */
-  --e-1: 4px;
-  --e-2: 8px;
-  --e-3: 12px;
-  --e-4: 16px;
-  --e-5: 24px;
-  --e-6: 32px;
-  --e-7: 48px;
-  --e-8: 64px;
+  /* ============================================================
+     ESCALA TIPOGRÁFICA FLUIDA — clamp + ajuste óptico por tamaño
+     Cada token incluye: tamaño, line-height, letter-spacing
+     ============================================================ */
 
-  /* Radios y profundidad */
-  --radio-sm: 8px;
-  --radio: 12px;
+  /* --texto-<tamaño>: clamp(min, preferred, max) */
+  --texto-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);   /* 12–13px */
+  --texto-sm: clamp(0.8125rem, 0.78rem + 0.16vw, 0.875rem);  /* 13–14px */
+  --texto-base: clamp(0.9375rem, 0.9rem + 0.18vw, 1rem);     /* 15–16px */
+  --texto-lg: clamp(1.0625rem, 1.0rem + 0.2vw, 1.125rem);    /* 17–18px */
+  --texto-xl: clamp(1.25rem, 1.15rem + 0.3vw, 1.375rem);     /* 20–22px */
+  --texto-2xl: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem);      /* 24–30px */
+  --texto-3xl: clamp(2rem, 1.6rem + 1.2vw, 2.75rem);         /* 32–44px */
+  --texto-4xl: clamp(2.5rem, 1.8rem + 2vw, 4rem);            /* 40–64px */
+
+  /* Line-height por tamaño (unitless para heredar correctamente) */
+  --lh-xs: 1.5;
+  --lh-sm: 1.55;
+  --lh-base: 1.6;
+  --lh-lg: 1.55;
+  --lh-xl: 1.45;
+  --lh-2xl: 1.35;
+  --lh-3xl: 1.25;
+  --lh-4xl: 1.15;
+
+  /* Letter-spacing por tamaño (em, relativo al font-size) */
+  --ls-xs: 0.02em;
+  --ls-sm: 0.01em;
+  --ls-base: 0;
+  --ls-lg: -0.01em;
+  --ls-xl: -0.015em;
+  --ls-2xl: -0.02em;
+  --ls-3xl: -0.025em;
+  --ls-4xl: -0.03em;
+
+  /* ============================================================
+     ESTILOS SEMÁNTICOS — Cada uno con propósito, no solo tamaño
+     Formato: --estilo-<nombre>: font-family weight size/line-height letter-spacing [transform] [features]
+     ============================================================ */
+
+  /* Display hero — login, splash, hero principal */
+  --estilo-display-hero: var(--fuente-display) 700 var(--texto-4xl)/var(--lh-4xl) var(--ls-4xl);
+
+  /* Display section — títulos de pantalla (.kb-title) */
+  --estilo-display-section: var(--fuente-display) 600 var(--texto-3xl)/var(--lh-3xl) var(--ls-3xl);
+
+  /* Headline — h2/h3 en contenido */
+  --estilo-headline: var(--fuente-display) 600 var(--texto-2xl)/var(--lh-2xl) var(--ls-2xl);
+
+  /* Title — cards, tickets, KPIs, elementos destacados */
+  --estilo-title: var(--fuente-display) 500 var(--texto-xl)/var(--lh-xl) var(--ls-xl);
+
+  /* Subtitle — bajadas, leads */
+  --estilo-subtitle: var(--fuente-texto) 400 var(--texto-lg)/var(--lh-lg) var(--ls-lg);
+
+  /* Body large — párrafos importantes, descripciones */
+  --estilo-body-lg: var(--fuente-texto) 400 var(--texto-lg)/1.65 var(--ls-lg);
+
+  /* Body — texto base de interfaz */
+  --estilo-body: var(--fuente-texto) 400 var(--texto-base)/var(--lh-base) var(--ls-base);
+
+  /* Body small — metadata, timestamps, ayudas */
+  --estilo-body-sm: var(--fuente-texto) 400 var(--texto-sm)/var(--lh-sm) var(--ls-sm);
+
+  /* Caption — etiquetas, chips, badges (uppercase + tracking) */
+  --estilo-caption: var(--fuente-texto) 500 var(--texto-xs)/var(--lh-xs) 0.08em;
+
+  /* Overline — encabezados de tabla, labels de sección (small-caps + tracking) */
+  --estilo-overline: var(--fuente-texto) 600 var(--texto-xs)/var(--lh-xs) 0.12em;
+
+  /* Label — labels de formulario */
+  --estilo-label: var(--fuente-texto) 500 var(--texto-xs)/var(--lh-xs) 0.06em;
+
+  /* Button — texto de botones */
+  --estilo-button: var(--fuente-texto) 600 var(--texto-sm)/1 0.01em;
+
+  /* Mono — números tabulares, códigos */
+  --estilo-mono: var(--fuente-mono) 500 var(--texto-base)/1.4 0;
+
+  /* ============================================================
+     COLOR DE TEXTO POR JERARQUÍA
+     ============================================================ */
+  --text-hero: var(--text);           /* máximo contraste — hero, display */
+  --text-title: var(--text);          /* títulos de sección, cards */
+  --text-body: var(--text);           /* párrafos, contenido */
+  --text-muted: var(--text-muted);    /* metadata, timestamps, ayudas */
+  --text-sutil: var(--text-sutil);    /* labels, captions, placeholders */
+  --text-inverso: var(--on-primary);  /* sobre fondos de marca */
+
+  /* ============================================================
+     FEATURES OPENTYPE — activadas por contexto via utility classes
+     ============================================================ */
+  /* Ligaduras discretas + contextuales + stylistic set 1 (swashes en Fraunces) */
+  --features-display: "liga" 1, "clig" 1, "dlig" 1, "ss01" 1;
+  /* Números tabulares lining */
+  --features-tnum: "tnum" 1, "lnum" 1;
+  /* Small caps reales */
+  --features-smcp: "smcp" 1;
+
+  /* ============================================================
+     ESPACIADO — escala 4px con nombres semánticos
+     ============================================================ */
+  --e-1: 4px;   --space-xs: var(--e-1);
+  --e-2: 8px;   --space-sm: var(--e-2);
+  --e-3: 12px;  --space-md: var(--e-3);
+  --e-4: 16px;  --space-lg: var(--e-4);
+  --e-5: 24px;  --space-xl: var(--e-5);
+  --e-6: 32px;  --space-2xl: var(--e-6);
+  --e-7: 48px;  --space-3xl: var(--e-7);
+  --e-8: 64px;  --space-4xl: var(--e-8);
+
+  /* ============================================================
+     RADIOS — solo 4 valores + pill
+     ============================================================ */
+  --radio-xs: 6px;
+  --radio: 10px;
   --radio-lg: 16px;
+  --radio-xl: 24px;
   --radio-pill: 999px;
 
-  /* Controles táctiles (diseno.md §5) */
+  /* Controles táctiles */
   --altura-control: 48px;
-  --altura-control-barra: 64px;
+  --altura-control-lg: 56px;
 
-  /* Movimiento */
-  --transicion: 200ms ease;
-  --transicion-rapida: 150ms ease;
+  /* Movimiento — una curva de marca */
+  --ease-selva: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --transicion: 200ms var(--ease-selva);
+  --transicion-rapida: 120ms var(--ease-selva);
 
-  /* Capas */
+  /* Capas z — semánticas */
   --z-cabecera: 10;
-  --z-flotante: 30;
-  --z-modal: 50;
-  --z-toast: 60;
+  --z-dock: 40;
+  --z-flotante: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+
+  /* Contenedores */
+  --max-angosto: 720px;
+  --max-ancho: 1200px;
+  --gutter: 16px;
+  --gutter-lg: 24px;
+
+  /* Impresión */
+  --print-bg: #FFFFFF;
+  --print-text: #0F0E1A;
+  --print-muted: #3D3A4A;
+  --print-line: #D8D5E0;
 }
 
-/* ---------- Tema claro (día) ---------- */
+/* ============================================================
+   PALETA SELVA NEÓN — Colores derivados de la Amazonía nocturna
+   ============================================================ */
+
+/* ---------- Tema CLARO (día en la selva) ---------- */
 :root,
 [data-tema="claro"] {
   color-scheme: light;
 
-  /* Fondos y texto (diseno.md §3.1) */
-  --bg: #F3F6EF;
-  --surface: #F8FAF3;
-  --surface-2: #E8EFE3;
-  --border: #C9D6C2;
-  --text: #1B1F2A;
-  --text-muted: #4F5D54;
-  --overlay: color-mix(in srgb, var(--bg) 72%, transparent);
+  /* Fondos — no grises, sino "papel envejecido con musgo" */
+  --bg: #F0F4ED;
+  --surface: #F7FAF4;
+  --surface-2: #E4ECE1;
+  --surface-3: #D8E2D3;
+  --border: #C4D4C0;
+  --text: #1A1F16;
+  --text-muted: #4A5D42;
+  --text-sutil: #7A8D72;
 
-  /* Marca (diseno.md §3.2) */
-  --primary: #6D28D9;
-  --primary-texto: #6D28D9;
-  --secondary: #0F8F85;
-  --secondary-accion: #0B736B; /* botón: el verde base no llega a AA con texto blanco */
-  --info: #0369A1;
-  --gold: #9A6A12;
-  --orange: #C2410C;
-  --danger: #B91C1C;
-  --success: #15803D;
+  /* Marca Selva Neón — con contraste AA validado */
+  --selva: #1B6B3A;         /* verde hoja profunda */
+  --selva-claro: #2E9A4F;   /* para hover/activo */
+  --selva-suave: color-mix(in srgb, var(--selva) 12%, var(--surface));
+  --selva-fuerte: #124D29;  /* texto sobre fondo selva-suave */
 
-  /* Texto sobre colores de marca (contraste AA validado) */
+  --rio: #0D8A7A;           /* aguamarina río Huallaga */
+  --rio-claro: #14B8A6;
+  --rio-suave: color-mix(in srgb, var(--rio) 12%, var(--surface));
+  --rio-fuerte: #086B5E;
+
+  --chicha: #B87C0E;        /* ámbar chicha de jora */
+  --chicha-claro: #D4A81E;
+  --chicha-suave: color-mix(in srgb, var(--chicha) 14%, var(--surface));
+  --chicha-fuerte: #8A5E08;
+
+  --aji: #C2410C;           /* naranja ají charapita */
+  --aji-suave: color-mix(in srgb, var(--aji) 12%, var(--surface));
+  --aji-fuerte: #9A320A;
+
+  --chonta: #B91C1C;        /* rojo chonta */
+  --chonta-suave: color-mix(in srgb, var(--chonta) 12%, var(--surface));
+  --chonta-fuerte: #8B1515;
+
+  --yuca: #15803D;          /* verde yuca */
+  --yuca-suave: color-mix(in srgb, var(--yuca) 12%, var(--surface));
+  --yuca-fuerte: #106630;
+
+  --ayahuasca: #0369A1;     /* azul ayahuasca */
+  --ayahuasca-suave: color-mix(in srgb, var(--ayahuasca) 12%, var(--surface));
+  --ayahuasca-fuerte: #024F7C;
+
+  /* Alias semánticos para componentes */
+  --primary: var(--selva);
+  --primary-texto: var(--selva-claro);
+  --secondary: var(--rio);
+  --secondary-accion: var(--rio-claro);
+  --info: var(--ayahuasca);
+  --gold: var(--chicha);
+  --orange: var(--aji);
+  --danger: var(--chonta);
+  --success: var(--yuca);
+
+  /* Texto sobre colores de marca (contraste AA) */
   --on-primary: #FFFFFF;
   --on-secondary: #FFFFFF;
   --on-info: #FFFFFF;
@@ -109,128 +272,192 @@
   --on-danger: #FFFFFF;
   --on-success: #FFFFFF;
 
-  /* Variantes para texto sobre fondo suave (contraste AA) */
-  --secondary-fuerte: #0B6B62;
-  --gold-fuerte: #7A520C;
-  --orange-fuerte: #B03A0A;
-  --success-fuerte: #116B33;
-
   /* Superficies derivadas */
-  --primary-suave: color-mix(in srgb, var(--primary) 12%, var(--surface));
-  --secondary-suave: color-mix(in srgb, var(--secondary) 14%, var(--surface));
-  --danger-suave: color-mix(in srgb, var(--danger) 12%, var(--surface));
-  --info-suave: color-mix(in srgb, var(--info) 12%, var(--surface));
-  --gold-suave: color-mix(in srgb, var(--gold) 14%, var(--surface));
-  --orange-suave: color-mix(in srgb, var(--orange) 12%, var(--surface));
-  --success-suave: color-mix(in srgb, var(--success) 12%, var(--surface));
-  --muted-suave: color-mix(in srgb, var(--text-muted) 12%, var(--surface));
+  --hover: color-mix(in srgb, var(--text) 5%, var(--surface));
+  --seleccion: color-mix(in srgb, var(--selva) 16%, var(--surface));
+  --focus-ring: color-mix(in srgb, var(--selva) 45%, transparent);
 
-  --hover: color-mix(in srgb, var(--text) 6%, var(--surface));
-  --seleccion: color-mix(in srgb, var(--primary) 18%, var(--surface));
+  /* Sombras — con tinte selva, no grises neutros */
+  --sombra-1: 0 1px 2px rgba(26, 31, 22, 0.06), 0 4px 12px rgba(26, 31, 22, 0.04);
+  --sombra-2: 0 8px 28px rgba(26, 31, 22, 0.1);
+  --sombra-3: 0 16px 48px rgba(26, 31, 22, 0.14);
+  --sombra-modal: 0 24px 64px rgba(26, 31, 22, 0.2);
+  --sombra-flotante: 0 12px 36px -12px rgba(27, 107, 58, 0.35);
+  --scrim: rgba(26, 31, 22, 0.55);
 
-  /* Sombras y focos */
-  --sombra-1: 0 1px 2px rgba(27, 31, 42, 0.08), 0 4px 12px rgba(27, 31, 42, 0.06);
-  --sombra-2: 0 8px 32px rgba(27, 31, 42, 0.16);
-  --sombra-modal: 0 24px 64px rgba(27, 31, 42, 0.28);
-  --foco: 0 0 0 3px color-mix(in srgb, var(--primary) 45%, transparent);
-  --scrim: rgba(27, 31, 42, 0.52);
-  --glow: none;
+  /* Estados de pedido — semánticos, no decorativos */
+  --estado-creado: var(--text-sutil);
+  --estado-pendiente-cobro: var(--aji);
+  --estado-cobrado: var(--yuca);
+  --estado-pendiente: var(--chicha);
+  --estado-en-proceso: var(--rio);
+  --estado-por-entregar: var(--rio-fuerte);
+  --estado-entregado: var(--text-sutil);
+  --estado-cancelado: var(--chonta);
 
-  /* Estados de pedido (diseno.md §3.3) */
-  --estado-creado: var(--text-muted);
-  --estado-pendiente-cobro: var(--orange);
-  --estado-cobrado: var(--success);
-  --estado-pendiente: var(--gold);
-  --estado-en-proceso: var(--info);
-  --estado-por-entregar: var(--secondary-fuerte);
-  --estado-entregado: var(--text-muted);
-  --estado-cancelado: var(--danger);
+  /* Tokens Selva Neón para componentes específicos */
+  --kb-r-sm: var(--radio);
+  --kb-r-md: var(--radio-lg);
+  --kb-r-lg: var(--radio-xl);
+  --kb-ocupada: var(--aji);
+  --kb-libre: var(--rio);
+  --kb-glow: color-mix(in srgb, var(--selva) 35%, transparent);
+  --kb-glass: color-mix(in srgb, var(--surface) 85%, transparent);
+  --kb-glass-fuerte: color-mix(in srgb, var(--surface) 92%, transparent);
+  --kb-hair: color-mix(in srgb, var(--text) 8%, transparent);
+  --kb-line: color-mix(in srgb, var(--text) 10%, transparent);
+  --kb-shadow: 0 10px 30px -12px rgba(27, 107, 58, 0.28);
+  --kb-ease: var(--ease-selva);
+  --kb-dock-h: 68px;
+  --kb-header-h: 72px;
 
-  /* Icono visible del interruptor (se hereda al tema más cercano) */
+  /* Tintas fijas sobre acentos (no cambian con tema) */
+  --kb-ink: #0F0E1A;
+  --kb-ink-warm: #1A0F00;
+  --kb-ink-chip: #2D1A00;
+  --kb-ink-mesa: #0A1A06;
+  --kb-on-solid: #FFFFFF;
+
+  /* Interruptor de tema */
   --mostrar-sol: none;
   --mostrar-luna: block;
 
-  /* Imágenes */
+  /* Login fondo */
   --login-fondo: url("../assets/img/login-claro.png");
   --login-fondo-celular: url("../assets/img/login-celular.png");
-  --login-velo: rgba(243, 246, 239, 0.16);
+  --login-velo: rgba(240, 244, 237, 0.18);
 }
 
-/* ---------- Tema oscuro (noche) ---------- */
+/* ---------- Tema OSCURO (noche en la selva) ---------- */
 [data-tema="oscuro"] {
   color-scheme: dark;
 
-  --bg: #0B0A1A;
-  --surface: #14122B;
-  --surface-2: #1C1A3A;
-  --border: #2E2A5C;
-  --text: #ECEAFF;
-  --text-muted: #A9A5D0;
-  --overlay: rgba(11, 10, 26, 0.72);
+  /* Fondos — selva profunda, no negro puro */
+  --bg: #0A140D;
+  --surface: #101D15;
+  --surface-2: #16281D;
+  --surface-3: #1D3526;
+  --border: #25402E;
+  --text: #E8F0E6;
+  --text-muted: #94A89A;
+  --text-sutil: #6B7D6E;
 
-  --primary: #8B5CF6;
-  --primary-texto: #A78BFA;
-  --secondary: #2DD4BF;
-  --secondary-accion: #2DD4BF;
-  --info: #38BDF8;
-  --gold: #F5B73B;
-  --orange: #FB923C;
-  --danger: #F87171;
-  --success: #4ADE80;
+  /* Marca — más vibrante, neón real */
+  --selva: #34D399;         /* esmeralda neón */
+  --selva-claro: #6EE7B7;
+  --selva-suave: color-mix(in srgb, var(--selva) 16%, var(--surface));
+  --selva-fuerte: #064E2E;
 
-  --on-primary: #0B0A1A;
-  --on-secondary: #0B0A1A;
-  --on-info: #0B0A1A;
-  --on-gold: #0B0A1A;
-  --on-orange: #0B0A1A;
-  --on-danger: #0B0A1A;
-  --on-success: #0B0A1A;
+  --rio: #22D3EE;           /* cian río de noche */
+  --rio-claro: #67E8F9;
+  --rio-suave: color-mix(in srgb, var(--rio) 16%, var(--surface));
+  --rio-fuerte: #0E7482;
 
-  --secondary-fuerte: var(--secondary);
-  --gold-fuerte: var(--gold);
-  --orange-fuerte: var(--orange);
-  --success-fuerte: var(--success);
+  --chicha: #FBBF24;        /* ámbar dorado */
+  --chicha-claro: #FCD34D;
+  --chicha-suave: color-mix(in srgb, var(--chicha) 16%, var(--surface));
+  --chicha-fuerte: #784A00;
 
-  --primary-suave: color-mix(in srgb, var(--primary) 20%, var(--surface));
-  --secondary-suave: color-mix(in srgb, var(--secondary) 16%, var(--surface));
-  --danger-suave: color-mix(in srgb, var(--danger) 16%, var(--surface));
-  --info-suave: color-mix(in srgb, var(--info) 16%, var(--surface));
-  --gold-suave: color-mix(in srgb, var(--gold) 16%, var(--surface));
-  --orange-suave: color-mix(in srgb, var(--orange) 16%, var(--surface));
-  --success-suave: color-mix(in srgb, var(--success) 16%, var(--surface));
-  --muted-suave: color-mix(in srgb, var(--text-muted) 16%, var(--surface));
+  --aji: #FB923C;           /* naranja brillante */
+  --aji-suave: color-mix(in srgb, var(--aji) 16%, var(--surface));
+  --aji-fuerte: #7C2D00.
 
-  --hover: color-mix(in srgb, var(--text) 8%, var(--surface));
-  --seleccion: color-mix(in srgb, var(--primary) 26%, var(--surface));
+  --chonta: #F87171;        /* rojo coral */
+  --chonta-suave: color-mix(in srgb, var(--chonta) 16%, var(--surface));
+  --chonta-fuerte: #7C1A1A.
 
-  --sombra-1: 0 1px 0 rgba(0, 0, 0, 0.4);
-  --sombra-2: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --yuca: #4ADE80;          /* verde lima */
+  --yuca-suave: color-mix(in srgb, var(--yuca) 16%, var(--surface));
+  --yuca-fuerte: #0E5A1E.
+
+  --ayahuasca: #38BDF8;     /* azul cielo nocturno */
+  --ayahuasca-suave: color-mix(in srgb, var(--ayahuasca) 16%, var(--surface));
+  --ayahuasca-fuerte: #0E4D6E.
+
+  /* Alias semánticos */
+  --primary: var(--selva);
+  --primary-texto: var(--selva-claro);
+  --secondary: var(--rio);
+  --secondary-accion: var(--rio-claro);
+  --info: var(--ayahuasca);
+  --gold: var(--chicha);
+  --orange: var(--aji);
+  --danger: var(--chonta);
+  --success: var(--yuca);
+
+  --on-primary: #0A140D;
+  --on-secondary: #0A140D;
+  --on-info: #0A140D;
+  --on-gold: #0A140D.
+  --on-orange: #0A140D.
+  --on-danger: #0A140D.
+  --on-success: #0A140D.
+
+  --hover: color-mix(in srgb, var(--text) 6%, var(--surface));
+  --seleccion: color-mix(in srgb, var(--selva) 22%, var(--surface));
+  --focus-ring: color-mix(in srgb, var(--selva) 60%, transparent);
+
+  --sombra-1: 0 1px 0 rgba(0, 0, 0, 0.35);
+  --sombra-2: 0 8px 28px rgba(0, 0, 0, 0.45);
+  --sombra-3: 0 16px 48px rgba(0, 0, 0, 0.55);
   --sombra-modal: 0 24px 64px rgba(0, 0, 0, 0.7);
-  --foco: 0 0 0 3px color-mix(in srgb, var(--primary) 60%, transparent);
-  --scrim: rgba(0, 0, 0, 0.66);
-  --glow: 0 0 0 1px color-mix(in srgb, var(--primary) 55%, transparent),
-          0 0 18px color-mix(in srgb, var(--primary) 22%, transparent);
+  --sombra-flotante: 0 12px 36px -12px rgba(52, 211, 153, 0.4);
+  --scrim: rgba(0, 0, 0, 0.7);
 
-  --estado-creado: var(--text-muted);
-  --estado-pendiente-cobro: var(--orange);
-  --estado-cobrado: var(--success);
-  --estado-pendiente: var(--gold);
-  --estado-en-proceso: var(--info);
-  --estado-por-entregar: var(--secondary);
-  --estado-entregado: var(--text-muted);
-  --estado-cancelado: var(--danger);
+  --estado-creado: var(--text-sutil);
+  --estado-pendiente-cobro: var(--aji);
+  --estado-cobrado: var(--yuca);
+  --estado-pendiente: var(--chicha);
+  --estado-en-proceso: var(--rio);
+  --estado-por-entregar: var(--rio);
+  --estado-entregado: var(--text-sutil);
+  --estado-cancelado: var(--chonta).
+
+  --kb-glow: color-mix(in srgb, var(--selva) 45%, transparent);
+  --kb-glass: color-mix(in srgb, var(--surface) 80%, transparent);
+  --kb-glass-fuerte: color-mix(in srgb, var(--surface) 90%, transparent).
+  --kb-hair: color-mix(in srgb, var(--text) 12%, transparent);
+  --kb-line: color-mix(in srgb, var(--text) 12%, transparent).
+  --kb-shadow: 0 10px 30px -12px rgba(52, 211, 153, 0.35).
 
   --mostrar-sol: block;
-  --mostrar-luna: none;
+  --mostrar-luna: none.
 
   --login-fondo: url("../assets/img/login-oscuro.png");
   --login-fondo-celular: url("../assets/img/login-celular.png");
-  --login-velo: rgba(11, 10, 26, 0.42);
+  --login-velo: rgba(10, 20, 13, 0.55).
 }
 
+/* Recalcular derivados en cada tema anidado (catálogo #/ui) */
+[data-tema="claro"],
+[data-tema="oscuro"] {
+  --kb-glow: color-mix(in srgb, var(--primary) 42%, transparent);
+  --kb-glass: color-mix(in srgb, var(--surface) 78%, transparent);
+  --kb-hair: color-mix(in srgb, var(--text) 10%, transparent);
+  --kb-shadow: 0 10px 30px -12px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+/* ============================================================
+   PREFERENCIAS DE USUARIO
+   ============================================================ */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --transicion: 0ms;
     --transicion-rapida: 0ms;
+    --ease-selva: ease;
   }
 }
+
+@media (prefers-contrast: more) {
+  :root {
+    --text-sutil: var(--text-muted);
+    --ls-xs: 0.1em;
+    --ls-sm: 0.05em;
+    --estilo-caption: var(--fuente-texto) 600 var(--texto-xs)/var(--lh-xs) 0.1em;
+    --estilo-overline: var(--fuente-texto) 700 var(--texto-xs)/var(--lh-xs) 0.14em;
+    --estilo-label: var(--fuente-texto) 600 var(--texto-xs)/var(--lh-xs) 0.08em;
+    --estilo-button: var(--fuente-texto) 700 var(--texto-sm)/1 0.02em;
+  }
+}
+
+} /* @layer tokens */

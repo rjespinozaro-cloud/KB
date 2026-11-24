@@ -1,0 +1,23 @@
+- generic [ref=e1]:
+  - link "Saltar al contenido" [ref=e2] [cursor=pointer]:
+    - /url: "#contenido"
+  - generic [ref=e4]:
+    - button "Cambiar a modo oscuro" [ref=e6] [cursor=pointer]
+    - main [ref=e9]:
+      - region [ref=e10]:
+        - generic [ref=e11]:
+          - heading "Kokobombo" [active] [level=1] [ref=e12]
+          - paragraph [ref=e13]: Tarapoto · Sistema de pedidos
+        - generic [ref=e14]:
+          - generic [ref=e15]:
+            - generic [ref=e16]: Usuario
+            - textbox "Usuario" [ref=e17]:
+              - /placeholder: Ej. mozo1
+          - generic [ref=e18]:
+            - generic [ref=e19]: Contraseña
+            - textbox "Contraseña" [ref=e20]:
+              - /placeholder: Tu contraseña
+          - button "Entrar" [ref=e21] [cursor=pointer]
+        - group [ref=e24]:
+          - generic "Usuarios de demostración" [ref=e25] [cursor=pointer]
+      - paragraph [ref=e26]: Prototipo front-end · datos simulados

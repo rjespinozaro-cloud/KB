@@ -41,22 +41,22 @@ export function render() {
   return `
     ${cabeceraApp("Administrador", usuario)}
     <div class="app kb-app admin kb-admin">
-      <nav class="admin__menu kb-sidebar" aria-label="Menú de administración">
+      <nav class="kb-sidebar kb-sidebar" aria-label="Menú de administración">
         ${SECCIONES.map((s) => `
-          <button class="admin__tab kb-nav__item ${s.id === "dashboard" ? "admin__tab--activa" : ""}"
+          <button class="kb-nav__item kb-nav__item ${s.id === "dashboard" ? "kb-nav__item--active" : ""}"
                   data-seccion="${s.id}" type="button" role="tab"
                   aria-current="${s.id === "dashboard" ? "page" : "false"}"
                   aria-selected="${s.id === "dashboard" ? "true" : "false"}">
-            ${icono(s.icono, "admin__icono")} <span>${escaparHtml(s.titulo)}</span>
+            ${icono(s.icono, "kb-nav__icon")} <span>${escaparHtml(s.titulo)}</span>
           </button>`).join("")}
-        <div class="admin__pie-menu">
-          <button class="btn btn--fantasma admin__btn-cerrar" type="button"
+        <div class="kb-sidebar__footer">
+          <button class="kb-btn kb-btn--ghost kb-btn--legacy kb-sidebar__close" type="button"
                   data-accion="cerrar-sesion" aria-label="Cerrar sesión">
             ${icono("salir")} <span>Cerrar sesión</span>
           </button>
         </div>
       </nav>
-      <main class="admin__contenido" id="admin-contenido">
+      <main class="kb-admin__content" id="admin-contenido">
         ${seccionDashboard()}
       </main>
     </div>`;
@@ -172,83 +172,83 @@ function seccionDashboard() {
   ];
 
   return `
-    <section class="admin__seccion admin__dashboard" id="seccion-dashboard">
+    <section class="kb-admin__section kb-admin__dashboard" id="seccion-dashboard">
       <h2 class="kb-title">Dashboard</h2>
       <p class="kb-sub">${capitalizar(formatearFechaDia(op.fecha))} · ${formatearFechaSinDia(op.fecha)}</p>
 
-      <div class="kb-kpis admin__cifras">
+      <div class="kb-kpis kb-kpis">
         ${kpis.map((kpi, i) => `
-          <div class="kb-kpi kb-reveal admin__cifra" data-tono="${kpi.tono}" style="--i:${i}">
-            <span class="kb-kpi__icon admin__cifra-icono">${icono(kpi.icono)}</span>
-            <span class="kb-kpi__label admin__cifra-label">${escaparHtml(kpi.etiqueta)}</span>
-            <span class="kb-kpi__value admin__cifra-valor">${kpi.valor}</span>
+          <div class="kb-kpi kb-reveal kb-kpi" data-tono="${kpi.tono}" style="--i:${i}">
+            <span class="kb-kpi__icon kb-kpi__icon">${icono(kpi.icono)}</span>
+            <span class="kb-kpi__label kb-kpi__label">${escaparHtml(kpi.etiqueta)}</span>
+            <span class="kb-kpi__value kb-kpi__value">${kpi.valor}</span>
             <span class="kb-kpi__delta" data-signo="${kpi.tono === "danger" ? "neg" : kpi.tono === "secondary" ? "pos" : ""}">${escaparHtml(kpi.delta)}</span>
           </div>`).join("")}
       </div>
 
-      <div class="admin__graficas">
-        <div class="admin__grafica kb-card kb-reveal" style="--i:4">
-          <h3 class="kb-panel__title admin__grafica-titulo">Ventas por hora</h3>
-          <div class="admin__barras">
+      <div class="kb-admin__charts">
+        <div class="kb-admin__chart kb-card kb-reveal" style="--i:4">
+          <h3 class="kb-panel__title kb-panel__title">Ventas por hora</h3>
+          <div class="kb-admin__bars">
             ${horas.map((h) => {
               const valor = ventasPorHora[h];
               const porcentaje = maxVentaHora ? (valor / maxVentaHora) * 100 : 0;
-              return `<div class="kb-bar admin__barra">
-                <span class="kb-bar__label admin__barra-hora" title="${h}:00">${h}:00</span>
-                <div class="kb-bar__track admin__barra-track">
-                  <span class="kb-bar__fill admin__barra-valor" style="--v:${porcentaje}%"></span>
+              return `<div class="kb-bar kb-bar">
+                <span class="kb-bar__label kb-admin__bar-time" title="${h}:00">${h}:00</span>
+                <div class="kb-bar__track kb-bar__track">
+                  <span class="kb-bar__fill kb-bar__fill" style="--v:${porcentaje}%"></span>
                 </div>
-                <span class="kb-bar__val admin__barra-monto">${formatearMoneda(valor)}</span>
+                <span class="kb-bar__val kb-bar__val">${formatearMoneda(valor)}</span>
               </div>`;
             }).join("") || '<p class="kb-sub">Sin ventas registradas para la fecha de operación.</p>'}
           </div>
         </div>
 
-        <div class="admin__grafica kb-card kb-reveal" style="--i:5">
-          <h3 class="kb-panel__title admin__grafica-titulo">Ventas por caja</h3>
-          <div class="admin__barras">
+        <div class="kb-admin__chart kb-card kb-reveal" style="--i:5">
+          <h3 class="kb-panel__title kb-panel__title">Ventas por caja</h3>
+          <div class="kb-admin__bars">
             ${cajas.map((caja) => {
               const monto = ventasPorCaja[caja.id] || 0;
               const porcentaje = (monto / maxVentaCaja) * 100;
-              return `<div class="kb-bar admin__barra">
-                <span class="kb-bar__label admin__barra-hora" title="${escaparHtml(caja.nombre)}">${escaparHtml(caja.nombre)}</span>
-                <div class="kb-bar__track admin__barra-track">
-                  <span class="kb-bar__fill admin__barra-valor" style="--v:${porcentaje}%"></span>
+              return `<div class="kb-bar kb-bar">
+                <span class="kb-bar__label kb-admin__bar-time" title="${escaparHtml(caja.nombre)}">${escaparHtml(caja.nombre)}</span>
+                <div class="kb-bar__track kb-bar__track">
+                  <span class="kb-bar__fill kb-bar__fill" style="--v:${porcentaje}%"></span>
                 </div>
-                <span class="kb-bar__val admin__barra-monto">${formatearMoneda(monto)}</span>
+                <span class="kb-bar__val kb-bar__val">${formatearMoneda(monto)}</span>
               </div>`;
             }).join("")}
           </div>
         </div>
 
-        <div class="admin__grafica kb-card kb-reveal" style="--i:6">
-          <h3 class="kb-panel__title admin__grafica-titulo">Ventas por sector</h3>
-          <div class="admin__barras">
+        <div class="kb-admin__chart kb-card kb-reveal" style="--i:6">
+          <h3 class="kb-panel__title kb-panel__title">Ventas por sector</h3>
+          <div class="kb-admin__bars">
             ${sectores.map((sector) => {
               const monto = ventasPorSector[sector.id] || 0;
               const porcentaje = (monto / maxVentaSector) * 100;
-              return `<div class="kb-bar admin__barra">
-                <span class="kb-bar__label admin__barra-hora" title="${escaparHtml(sector.nombre)}">${escaparHtml(sector.nombre)}</span>
-                <div class="kb-bar__track admin__barra-track">
-                  <span class="kb-bar__fill admin__barra-valor" style="--v:${porcentaje}%"></span>
+              return `<div class="kb-bar kb-bar">
+                <span class="kb-bar__label kb-admin__bar-time" title="${escaparHtml(sector.nombre)}">${escaparHtml(sector.nombre)}</span>
+                <div class="kb-bar__track kb-bar__track">
+                  <span class="kb-bar__fill kb-bar__fill" style="--v:${porcentaje}%"></span>
                 </div>
-                <span class="kb-bar__val admin__barra-monto">${formatearMoneda(monto)}</span>
+                <span class="kb-bar__val kb-bar__val">${formatearMoneda(monto)}</span>
               </div>`;
             }).join("")}
           </div>
         </div>
 
-        <div class="admin__grafica admin__grafica--ranking kb-card kb-reveal" style="--i:7">
-          <h3 class="kb-panel__title admin__grafica-titulo">Ranking de productos</h3>
-          <div class="admin__barras">
+        <div class="kb-admin__chart kb-admin__chart--ranking kb-card kb-reveal" style="--i:7">
+          <h3 class="kb-panel__title kb-panel__title">Ranking de productos</h3>
+          <div class="kb-admin__bars">
             ${topProductos.map((p) => {
               const porcentaje = (p.cantidad / maxRanking) * 100;
-              return `<div class="kb-bar admin__barra">
-                <span class="kb-bar__label admin__barra-hora" title="${escaparHtml(p.nombre)}">${escaparHtml(p.nombre)}</span>
-                <div class="kb-bar__track admin__barra-track">
-                  <span class="kb-bar__fill admin__barra-valor" style="--v:${porcentaje}%"></span>
+              return `<div class="kb-bar kb-bar">
+                <span class="kb-bar__label kb-admin__bar-time" title="${escaparHtml(p.nombre)}">${escaparHtml(p.nombre)}</span>
+                <div class="kb-bar__track kb-bar__track">
+                  <span class="kb-bar__fill kb-bar__fill" style="--v:${porcentaje}%"></span>
                 </div>
-                <span class="kb-bar__val admin__barra-monto">${p.cantidad}</span>
+                <span class="kb-bar__val kb-bar__val">${p.cantidad}</span>
               </div>`;
             }).join("") || '<p class="kb-sub">Sin productos vendidos todavía.</p>'}
           </div>
@@ -265,7 +265,7 @@ function seccionSectores() {
     mesasPorSector[m.sectorId] = (mesasPorSector[m.sectorId] || 0) + 1;
   }
   return `
-    <section class="admin__seccion" id="seccion-sectores">
+    <section class="kb-admin__section" id="seccion-sectores">
       <h2 class="kb-title">Sectores y mesas</h2>
       <p class="kb-sub">Sectores del local y cuántas mesas tiene cada uno.</p>
 
@@ -325,7 +325,7 @@ function seccionUsuarios() {
   const cajas = obtener("cajas");
   const grupos = obtener("grupos");
   return `
-    <section class="admin__seccion" id="seccion-usuarios">
+    <section class="kb-admin__section" id="seccion-usuarios">
       <h2 class="kb-title">Usuarios</h2>
       <p class="kb-sub">Crea, edita, asigna y desactiva usuarios de todos los roles.</p>
 
@@ -439,7 +439,7 @@ function seccionCajas() {
   const turnos = obtener("turnos");
   const op = contextoOperacion();
   return `
-    <section class="admin__seccion" id="seccion-cajas">
+    <section class="kb-admin__section" id="seccion-cajas">
       <h2 class="kb-title">Cajas</h2>
       <p class="kb-sub">Cajas de cobro, categorías que atienden, sectores y grupo de barra destino.</p>
 
@@ -518,7 +518,7 @@ function seccionCajas() {
       ${cajas.length ? "" : `<div class="kb-empty">${icono("moneda")}<strong>Sin cajas</strong><span>Crea la primera caja para cobrar pedidos.</span></div>`}
       <div class="kb-empty" data-sin-resultados hidden>${icono("buscar")}<strong>Sin coincidencias</strong><span>Prueba con otro nombre de caja.</span></div>
 
-      <h3 class="admin__subtitulo">Control de caja</h3>
+      <h3 class="kb-admin__subtitle">Control de caja</h3>
       <p class="kb-sub">Monto total por caja según el sistema para la fecha de operación.</p>
       <div class="kb-tablewrap"><table class="kb-table kb-table--stack" id="tabla-control-caja">
         <thead>
@@ -556,11 +556,11 @@ function seccionProgramacion() {
   const mozos = usuarios.filter((u) => u.rol === "mozo" && u.activo);
 
   return `
-    <section class="admin__seccion" id="seccion-programacion">
+    <section class="kb-admin__section" id="seccion-programacion">
       <h2 class="kb-title">Grupos y programación</h2>
       <p class="kb-sub">Agrupa al personal de barra y asigna grupos, mozos, cajas y sectores por fecha.</p>
 
-      <h3 class="admin__subtitulo">Grupos de atención</h3>
+      <h3 class="kb-admin__subtitle">Grupos de atención</h3>
       <input type="hidden" id="grupo-id" value="">
       <div class="kb-card">
         <p class="kb-panel__title">Datos del grupo</p>
@@ -632,7 +632,7 @@ function seccionProgramacion() {
       </table></div>
       ${grupos.length ? "" : `<div class="kb-empty">${icono("usuario")}<strong>Sin grupos</strong><span>Crea el primer grupo de atención.</span></div>`}
 
-      <h3 class="admin__subtitulo">Programación por fecha</h3>
+      <h3 class="kb-admin__subtitle">Programación por fecha</h3>
       <div class="kb-card">
         <p class="kb-panel__title">Asignación del día</p>
         <div class="kb-form">
@@ -728,7 +728,7 @@ function seccionMermas() {
     ? mermas
     : mermas.filter((m) => m.estado === filtroMermas);
   return `
-    <section class="admin__seccion" id="seccion-mermas">
+    <section class="kb-admin__section" id="seccion-mermas">
       <h2 class="kb-title">Mermas</h2>
       <p class="kb-sub">Mermas registradas. Las de barra quedan pendientes hasta confirmarlas u observarlas.</p>
 
@@ -827,7 +827,7 @@ function seccionReportes() {
   }
 
   return `
-    <section class="admin__seccion" id="seccion-reportes">
+    <section class="kb-admin__section" id="seccion-reportes">
       <h2 class="kb-title">Reportes</h2>
       <p class="kb-sub">Conciliación por producto: inicial → entregado → vendido → merma caja/almacén → devuelto → sobrante esperado.</p>
       <div class="kb-report__head">
@@ -890,7 +890,7 @@ function seccionConfiguracion() {
   const logo = config?.logo || "assets/img/logo.png";
   const fechas = fechasProgramadas(obtener("programacion"));
   return `
-    <section class="admin__seccion" id="seccion-configuracion">
+    <section class="kb-admin__section" id="seccion-configuracion">
       <h2 class="kb-title">Configuración del negocio</h2>
       <p class="kb-sub">Logo, nombre, ciudad, días de operación y fecha simulada.</p>
 
@@ -928,7 +928,7 @@ function seccionConfiguracion() {
             <div class="kb-chips" role="group" aria-label="Días de operación">
               ${["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"].map((dia) => `
                 <label class="kb-chipcheck">
-                  <input type="checkbox" class="admin__dia" data-dia="${dia}" ${dias.includes(dia) ? "checked" : ""}>
+                  <input type="checkbox" class="kb-admin__day" data-dia="${dia}" ${dias.includes(dia) ? "checked" : ""}>
                   <span>${capitalizar(dia)}</span>
                 </label>`).join("")}
             </div>
@@ -963,11 +963,11 @@ export function montar(contenedor) {
       configuracion: seccionConfiguracion(),
     }[id];
     seccionContenedor.innerHTML = html;
-    contenedor.querySelectorAll(".admin__tab").forEach((t) => {
+    contenedor.querySelectorAll(".kb-nav__item").forEach((t) => {
       const activa = t.dataset.seccion === id;
       t.setAttribute("aria-selected", String(activa));
       t.setAttribute("aria-current", activa ? "page" : "false");
-      t.classList.toggle("admin__tab--activa", activa);
+      t.classList.toggle("kb-nav__item--active", activa);
     });
   }
 
@@ -1276,7 +1276,7 @@ export function montar(contenedor) {
       return;
     }
 
-    if (evento.target.matches(".admin__dia")) {
+    if (evento.target.matches(".kb-admin__day")) {
       const dia = evento.target.dataset.dia;
       const config = obtener("config");
       const dias = new Set(config.diasOperacion || []);

@@ -188,7 +188,7 @@ function tarjetaMesa(mesa, visual, indice = 0) {
   };
 
   return `
-    <button type="button" class="mesa kb-mesa kb-reveal"
+    <button type="button" class="kb-mesa kb-reveal"
             data-estado="${estado}" style="--i:${indice}"
             data-accion="elegir-mesa" data-mesa-id="${escaparHtml(mesa.id)}"
             aria-label="Mesa ${mesa.numero}, ${TEXTO_ESTADO_MESA[estado]}${
@@ -211,20 +211,20 @@ function borradorEnCurso(estado) {
   const texto = estado.edicion ? "Editando pedido" : "Pedido en curso";
 
   return `
-    <div class="mozo__borrador" role="status">
+    <div class="kb-mozo-borrador" role="status">
       <div>
-        <span class="mozo__borrador-etiqueta">${icono("borrador")} ${texto}</span>
+        <span class="kb-mozo-borrador__etiqueta">${icono("borrador")} ${texto}</span>
         <p>
           <strong>Mesa ${mesa?.numero ?? "—"}</strong> ·
           ${estado.carrito.size} ${estado.carrito.size === 1 ? "producto" : "productos"} ·
           ${formatearMoneda(resumen.total)}
         </p>
       </div>
-      <div class="mozo__borrador-acciones">
-        <button class="btn btn--primario btn--chico" type="button" data-accion="seguir-borrador">
+      <div class="kb-mozo-borrador__acciones">
+        <button class="kb-btn kb-btn--primary kb-btn--sm" type="button" data-accion="seguir-borrador">
           Continuar
         </button>
-        <button class="btn btn--fantasma btn--chico" type="button" data-accion="descartar-borrador">
+        <button class="kb-btn kb-btn--ghost kb-btn--sm" type="button" data-accion="descartar-borrador">
           Descartar
         </button>
       </div>
@@ -237,16 +237,16 @@ function vistaMesas(estado, usuario, op) {
 
   if (!sectores.length) {
     return `
-      <div class="mozo__vacio tarjeta kb-card">
-        <div class="tarjeta__cuerpo pila">
-          <span class="mozo__vacio-icono">${icono("reloj")}</span>
+      <div class="kb-mozo-vacio kb-card kb-card--tarjeta">
+        <div class="kb-card__body pila">
+          <span class="kb-mozo-vacio__icono">${icono("reloj")}</span>
           <h1 class="kb-title">Sin sectores asignados</h1>
           <p class="kb-fecha"><strong>${capitalizar(formatearFechaDia(op.fecha))}</strong> ${formatearFechaSinDia(op.fecha)}</p>
           <p class="kb-sub">
             No hay programación para esta fecha.
             Pide al administrador que te asigne un sector.
           </p>
-          <a class="btn btn--contorno" href="#/ui">Ver catálogo de componentes</a>
+          <a class="kb-btn kb-btn--outline" href="#/ui">Ver catálogo de componentes</a>
         </div>
       </div>`;
   }
@@ -258,12 +258,12 @@ function vistaMesas(estado, usuario, op) {
         .sort((a, b) => a.numero - b.numero);
 
       return `
-        <section class="mozo__sector" aria-labelledby="sector-${escaparHtml(sector.id)}">
-          <div class="mozo__sector-cabecera">
+        <section class="kb-mozo-sector" aria-labelledby="sector-${escaparHtml(sector.id)}">
+          <div class="kb-mozo-sector__header">
             <h2 id="sector-${escaparHtml(sector.id)}">${escaparHtml(sector.nombre)}</h2>
             <span class="etiqueta">${mesas.length} mesas</span>
           </div>
-          <div class="mesas kb-mesas">
+          <div class="kb-mesas">
             ${mesas
               .map((mesa, indice) => tarjetaMesa(mesa, ocupacion.get(mesa.id), indice))
               .join("")}
@@ -273,7 +273,7 @@ function vistaMesas(estado, usuario, op) {
     .join("");
 
   return `
-    <div class="mozo__vista-cabecera">
+    <div class="kb-mozo-view-header">
       <div>
         <h1 class="kb-title">Mis mesas</h1>
         <p class="kb-fecha"><strong>${capitalizar(formatearFechaDia(op.fecha))}</strong> ${formatearFechaSinDia(op.fecha)}</p>
@@ -284,7 +284,7 @@ function vistaMesas(estado, usuario, op) {
 
     ${borradorEnCurso(estado)}
 
-    <div class="mozo__leyenda kb-legend" aria-hidden="true">
+    <div class="kb-mozo-legend kb-legend" aria-hidden="true">
       <span><i class="kb-dot" data-estado="libre"></i> Libre</span>
       <span><i class="kb-dot" data-estado="ocupada"></i> Ocupada</span>
       <span><i class="kb-dot" data-estado="entregar"></i> Entregar</span>
@@ -331,7 +331,7 @@ function productosHtml(estado) {
       <div class="mozo__vacio-lista">
         ${icono("buscar")}
         <p>No encontramos productos con ese filtro.</p>
-        <button class="btn btn--contorno btn--chico" type="button" data-accion="limpiar-busqueda">
+        <button class="kb-btn kb-btn--outline kb-btn--sm kb-btn--legacy" type="button" data-accion="limpiar-busqueda">
           Limpiar búsqueda
         </button>
       </div>`;
@@ -412,26 +412,26 @@ function vistaCatalogo(estado, usuario, op) {
 
   if (!mesa) {
     return `
-      <div class="mozo__vacio tarjeta kb-card">
-        <div class="tarjeta__cuerpo pila">
-          <span class="mozo__vacio-icono">${icono("capas")}</span>
+      <div class="kb-mozo-vacio kb-card kb-card--tarjeta">
+        <div class="kb-card__body pila">
+          <span class="kb-mozo-vacio__icono">${icono("capas")}</span>
           <h1 class="kb-title">Elige una mesa</h1>
           <p class="kb-fecha"><strong>${capitalizar(formatearFechaDia(op.fecha))}</strong> ${formatearFechaSinDia(op.fecha)}</p>
           <p class="kb-sub">Primero selecciona la mesa que estás atendiendo.</p>
-          <button class="btn btn--primario" type="button" data-vista="mesas">Ver mesas</button>
+          <button class="kb-btn kb-btn--primary" type="button" data-vista="mesas">Ver mesas</button>
         </div>
       </div>`;
   }
 
   return `
-    <div class="mozo__contexto">
-      <button class="btn btn--fantasma btn--chico" type="button"
+    <div class="kb-mozo-contexto">
+      <button class="kb-btn kb-btn--ghost kb-btn--sm" type="button"
               data-accion="${estado.edicion ? "cancelar-edicion" : "volver-mesas"}">
         ${icono("flecha-derecha", "icono-volver")}
         ${estado.edicion ? "Cancelar edición" : "Cambiar mesa"}
       </button>
-      <div class="mozo__contexto-datos">
-        <p class="mozo__sobrelinea">${estado.edicion ? "Editando pedido" : "Nuevo pedido"}</p>
+      <div class="kb-mozo-contexto__datos">
+        <p class="kb-mozo-contexto__sobrelinea">${estado.edicion ? "Editando pedido" : "Nuevo pedido"}</p>
         <h1 class="kb-title">Mesa ${mesa.numero}</h1>
         <p class="kb-fecha"><strong>${capitalizar(formatearFechaDia(op.fecha))}</strong> ${formatearFechaSinDia(op.fecha)}</p>
         <p class="kb-sub">${escaparHtml(sector?.nombre || "Sector")}</p>
@@ -448,8 +448,8 @@ function vistaCatalogo(estado, usuario, op) {
       </label>
     </div>
 
-    <section class="mozo__bloque kb-card" aria-labelledby="titulo-mas-pedidos">
-      <div class="mozo__bloque-cabecera">
+    <section class="kb-mozo-bloque kb-card" aria-labelledby="titulo-mas-pedidos">
+      <div class="kb-mozo-bloque__header">
         <h2 id="titulo-mas-pedidos">Más pedidos</h2>
         <div class="kb-chips" role="radiogroup" aria-label="Periodo del ranking">
           <label class="kb-chipcheck">
@@ -487,7 +487,7 @@ function vistaCatalogo(estado, usuario, op) {
         .join("")}
     </div>
 
-    <div class="mozo__lista-productos" id="mozo-productos">
+    <div class="kb-mozo-lista" id="mozo-productos">
       ${productosHtml(estado)}
     </div>`;
 }
@@ -529,8 +529,8 @@ function pedidoHtml(pedido, usuario, op, indice = 0) {
   const categorias = Object.entries(totales.porCategoria || {});
 
   return `
-    <article class="pedido-mozo kb-card kb-reveal ${activo ? "" : "pedido-mozo--cerrado"}" style="--i:${indice}">
-      <div class="pedido-mozo__cabecera">
+    <article class="kb-pedido-mozo kb-card kb-reveal ${activo ? "" : "kb-pedido-mozo--cerrado"}" style="--i:${indice}">
+      <div class="kb-pedido-mozo__header">
         <div>
           <h2>Mesa ${mesa?.numero ?? "—"}</h2>
           <p class="texto-muted">
@@ -540,7 +540,7 @@ function pedidoHtml(pedido, usuario, op, indice = 0) {
         ${etiquetaEstado(estadoPedido)}
       </div>
 
-      <div class="pedido-mozo__categorias">
+      <div class="kb-pedido-mozo__categorias">
         ${categorias
           .map(
             ([categoriaId, monto]) => `
@@ -552,25 +552,25 @@ function pedidoHtml(pedido, usuario, op, indice = 0) {
           .join("")}
       </div>
 
-      <p class="pedido-mozo__meta">
+      <p class="kb-pedido-mozo__meta">
         ${icono("reloj")} ${formatearFecha(pedido.creadoEn, { corta: true })}
         · ${cantidadItems} ${cantidadItems === 1 ? "ítem" : "ítems"}
         · ${escaparHtml(metodoPorId(pedido.metodoPago).nombre)}
       </p>
 
-      <div class="pedido-mozo__pie">
-        <div class="pedido-mozo__total">
+      <div class="kb-pedido-mozo__footer">
+        <div class="kb-pedido-mozo__total">
           <span>Total</span>
           <strong>${formatearMoneda(totales.total)}</strong>
         </div>
         ${
           permiso.permitida
-            ? `<button class="btn btn--contorno btn--chico" type="button"
+            ? `<button class="kb-btn kb-btn--outline kb-btn--sm" type="button"
                        data-accion="editar-pedido" data-pedido-id="${escaparHtml(pedido.id)}">
                  ${icono("editar")} Editar
                </button>`
             : activo && subpedidos.length
-              ? `<span class="pedido-mozo__bloqueo" title="${escaparHtml(permiso.motivo)}">
+              ? `<span class="kb-pedido-mozo__bloqueo" title="${escaparHtml(permiso.motivo)}">
                    ${icono("candado")} Edición bloqueada
                  </span>`
               : ""
@@ -592,7 +592,7 @@ function vistaPedidos(estado, usuario, op) {
     );
 
   return `
-    <div class="mozo__vista-cabecera">
+    <div class="kb-mozo-view-header">
       <div>
         <h1 class="kb-title">Pedidos de mi sector</h1>
         <p class="kb-fecha"><strong>${capitalizar(formatearFechaDia(op.fecha))}</strong> ${formatearFechaSinDia(op.fecha)}</p>
@@ -610,16 +610,16 @@ function vistaPedidos(estado, usuario, op) {
 
     ${
       pedidos.length
-        ? `<div class="mozo__pedidos">${pedidos
+        ? `<div class="kb-pedidos-mozo">${pedidos
             .map((pedido, indice) => pedidoHtml(pedido, usuario, op, indice))
             .join("")}</div>`
-        : `<div class="mozo__vacio tarjeta kb-card">
-             <div class="tarjeta__cuerpo pila">
-               <span class="mozo__vacio-icono">${icono("reloj")}</span>
+        : `<div class="kb-mozo-vacio kb-card kb-card--tarjeta">
+             <div class="kb-card__body pila">
+               <span class="kb-mozo-vacio__icono">${icono("reloj")}</span>
                <h1 class="kb-title">No hay pedidos ${estado.filtroPedidos === "activos" ? "activos" : ""}</h1>
                <p class="kb-fecha"><strong>${capitalizar(formatearFechaDia(op.fecha))}</strong> ${formatearFechaSinDia(op.fecha)}</p>
                <p class="kb-sub">Cuando caja o barra avancen un pedido, lo verás aquí al instante.</p>
-               <button class="btn btn--primario" type="button" data-vista="mesas">Ir a mis mesas</button>
+               <button class="kb-btn kb-btn--primary" type="button" data-vista="mesas">Ir a mis mesas</button>
              </div>
            </div>`
     }`;
@@ -633,12 +633,12 @@ function barraCarrito(estado) {
   const cantidad = cantidadCarrito(estado);
 
   return `
-    <div class="carrito-barra" role="region" aria-label="Carrito del pedido">
-      <div class="carrito-barra__datos">
+    <div class="kb-carrito" role="region" aria-label="Carrito del pedido">
+      <div class="kb-carrito__datos">
         <span>${cantidad} ${cantidad === 1 ? "ítem" : "ítems"} en el pedido</span>
         <strong>${formatearMoneda(resumen.total)}</strong>
       </div>
-      <button class="btn btn--primario" type="button" data-accion="abrir-cobro">
+      <button class="kb-btn kb-btn--primary" type="button" data-accion="abrir-cobro">
         Ver cobro ${icono("flecha-derecha")}
       </button>
     </div>`;
@@ -647,7 +647,7 @@ function barraCarrito(estado) {
 function resumenMontosHtml(resumen) {
   const categorias = Object.entries(resumen.porCategoria || {});
   return `
-    <ul class="resumen-montos">
+    <ul class="kb-resumen-montos">
       ${
         categorias.length
           ? categorias
@@ -662,7 +662,7 @@ function resumenMontosHtml(resumen) {
           : `<li><span>Sin productos</span><strong>${formatearMoneda(0)}</strong></li>`
       }
     </ul>
-    <div class="total-grande">
+    <div class="kb-total-grande">
       <span>Total</span>
       <strong>${formatearMoneda(resumen.total)}</strong>
     </div>`;
@@ -688,28 +688,28 @@ function modalCobro(estado) {
       <div class="modal__dialogo" role="dialog" aria-modal="true" aria-labelledby="mozo-modal-titulo">
         <div class="modal__cabecera">
           <div>
-            <p class="mozo__sobrelinea">Mesa ${mesa?.numero ?? "—"}</p>
+            <p class="kb-mozo__sobrelinea">Mesa ${mesa?.numero ?? "—"}</p>
             <h2 id="mozo-modal-titulo">Resumen de cobro</h2>
           </div>
-          <button class="btn btn--icono btn--fantasma" type="button" data-cerrar-modal
+          <button class="kb-btn kb-btn--icon kb-btn--ghost" type="button" data-cerrar-modal
                   aria-label="Cerrar resumen">${icono("equis")}</button>
         </div>
 
-        <div class="modal__cuerpo mozo__modal-cuerpo">
+        <div class="modal__cuerpo kb-mozo-modal__cuerpo">
           ${resumenMontosHtml(resumen)}
 
-          <fieldset class="mozo__pago">
+          <fieldset class="kb-mozo-pago">
             <legend>¿Cómo paga el cliente?</legend>
-            <div class="mozo__pago-opciones">
+            <div class="kb-mozo-pago__opciones">
               ${METODOS.map(
                 (opcion) => `
-                <button class="pago-opcion" type="button" data-metodo="${opcion.id}"
+                <button class="kb-mozo-pago__opcion" type="button" data-metodo="${opcion.id}"
                         aria-pressed="${estado.metodoPago === opcion.id}"
                         ${bloqueado && estado.metodoPago !== opcion.id ? "disabled" : ""}>
-                  <span class="pago-opcion__cabecera">
+                  <span class="kb-mozo-pago__header">
                     ${icono(opcion.id === "POS" ? "tarjeta" : "moneda")}
                     <strong>${opcion.nombre}</strong>
-                    ${icono("check", "pago-opcion__check")}
+                    ${icono("check", "kb-mozo-pago__check")}
                   </span>
                   <small>${opcion.detalle}</small>
                 </button>`,
@@ -717,17 +717,17 @@ function modalCobro(estado) {
             </div>
             ${
               bloqueado
-                ? `<p class="mozo__nota">Este pedido ya fue cobrado. El método de pago queda fijo y los cambios se envían como ajuste a caja.</p>`
+                ? `<p class="kb-mozo__nota">Este pedido ya fue cobrado. El método de pago queda fijo y los cambios se envían como ajuste a caja.</p>`
                 : ""
             }
           </fieldset>
         </div>
 
         <div class="modal__pie">
-          <button class="btn btn--contorno" type="button" data-cerrar-modal>
+          <button class="kb-btn kb-btn--outline" type="button" data-cerrar-modal>
             Seguir agregando
           </button>
-          <button class="btn btn--primario" type="button" data-accion="revisar-pedido">
+          <button class="kb-btn kb-btn--primary" type="button" data-accion="revisar-pedido">
             Revisar pedido ${icono("flecha-derecha")}
           </button>
         </div>
@@ -789,18 +789,18 @@ function modalConfirmar(estado) {
       <div class="modal__dialogo" role="dialog" aria-modal="true" aria-labelledby="mozo-modal-titulo">
         <div class="modal__cabecera">
           <div>
-            <p class="mozo__sobrelinea">Mesa ${mesa?.numero ?? "—"} · ${escaparHtml(metodo.nombre)}</p>
+            <p class="kb-mozo__sobrelinea">Mesa ${mesa?.numero ?? "—"} · ${escaparHtml(metodo.nombre)}</p>
             <h2 id="mozo-modal-titulo">${estado.edicion ? "Guardar cambios" : "Confirmar pedido"}</h2>
           </div>
-          <button class="btn btn--icono btn--fantasma" type="button" data-cerrar-modal
+          <button class="kb-btn kb-btn--icon kb-btn--ghost" type="button" data-cerrar-modal
                   aria-label="Cerrar confirmación">${icono("equis")}</button>
         </div>
 
-        <div class="modal__cuerpo mozo__modal-cuerpo">
+        <div class="modal__cuerpo kb-mozo-modal__cuerpo">
           ${resumenMontosHtml(resumen)}
 
-          <div class="mozo__division">
-            <p class="mozo__division-titulo">Se envía a</p>
+          <div class="kb-mozo-division">
+            <p class="kb-mozo-division__title">Se envía a</p>
             <ul>
               ${subpedidos
                 .map(
@@ -814,19 +814,19 @@ function modalConfirmar(estado) {
             </ul>
           </div>
 
-          ${bloqueado ? `<div class="aviso-ajuste aviso-ajuste--error">${icono("alerta")}<p>${escaparHtml(plan.motivo)}</p></div>` : textoAjustes(plan)}
+          ${bloqueado ? `<div class="kb-aviso-ajuste kb-aviso-ajuste--error">${icono("alerta")}<p>${escaparHtml(plan.motivo)}</p></div>` : textoAjustes(plan)}
 
-          <p class="mozo__nota">
+          <p class="kb-mozo__nota">
             ${icono("info")}
             El pedido llega a caja primero. Barra lo recibe cuando el cobro esté confirmado.
           </p>
         </div>
 
         <div class="modal__pie">
-          <button class="btn btn--contorno" type="button" data-accion="volver-editar">
+          <button class="kb-btn kb-btn--outline" type="button" data-accion="volver-editar">
             ${icono("editar")} Editar
           </button>
-          <button class="btn btn--primario" type="button" data-accion="guardar"
+          <button class="kb-btn kb-btn--primary" type="button" data-accion="guardar"
                   data-foco-inicial ${bloqueado ? "disabled" : ""}>
             ${icono("check")} Volver a mi pantalla
           </button>
@@ -914,34 +914,34 @@ export function montar(raiz) {
     ).length;
 
     contenedor.innerHTML = `
-      <nav class="mozo__tabs kb-tabs" aria-label="Secciones del mozo">
+      <nav class="kb-mozo-tabs kb-tabs" aria-label="Secciones del mozo">
         ${VISTAS.map(
           (vistaItem) => `
-          <button type="button" class="mozo__tab kb-tab" data-vista="${vistaItem.id}"
+          <button type="button" class="kb-mozo-tab kb-tab" data-vista="${vistaItem.id}"
                   aria-selected="${estado.vista === vistaItem.id}"
                   aria-pressed="${estado.vista === vistaItem.id}">
             ${icono(vistaItem.icono)}
             <span>${vistaItem.texto}</span>
             ${
               vistaItem.id === "pedidos" && activos
-                ? `<span class="mozo__tab-badge kb-tab__count">${activos}</span>`
+                ? `<span class="kb-mozo-tab__badge kb-tab__count">${activos}</span>`
                 : ""
             }
             ${
               vistaItem.id === "catalogo" && estado.carrito.size
-                ? `<span class="mozo__tab-badge kb-tab__count">${cantidadCarrito(estado)}</span>`
+                ? `<span class="kb-mozo-tab__badge kb-tab__count">${cantidadCarrito(estado)}</span>`
                 : ""
             }
           </button>`,
         ).join("")}
       </nav>
 
-      <div class="mozo__vista" id="mozo-vista">${vista}</div>
+      <div class="kb-mozo-view" id="mozo-vista">${vista}</div>
       ${barraCarrito(estado)}
       ${modalActual(estado)}`;
 
     main.classList.toggle(
-      "mozo--con-carrito",
+      "kb-mozo--con-carrito",
       estado.vista === "catalogo" && estado.carrito.size > 0,
     );
 

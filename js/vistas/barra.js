@@ -32,7 +32,7 @@ export function render() {
     ${cabeceraApp("Barra · Grupo de atención", usuario)}
     <div class="app kb-app">
       <main class="contenido barra" id="contenido">
-        <div class="barra__raiz"></div>
+        <div class="kb-barra"></div>
       </main>
     </div>
 
@@ -40,7 +40,7 @@ export function render() {
       <div class="modal__dialogo">
         <div class="modal__cabecera">
           <h3 class="kb-title">Registrar merma de preparación</h3>
-          <button class="btn--icono btn--fantasma" data-cerrar-modal type="button" aria-label="Cerrar">${icono("equis")}</button>
+          <button class="kb-btn--icon kb-btn--ghost" data-cerrar-modal type="button" aria-label="Cerrar">${icono("equis")}</button>
         </div>
         <div class="modal__cuerpo">
           <div class="kb-form">
@@ -67,14 +67,14 @@ export function render() {
 export function montar(contenedor) {
   const op = contextoOperacion();
   const usuario = usuarioActual();
-  const raiz = contenedor.querySelector(".barra__raiz");
+  const raiz = contenedor.querySelector(".kb-barra");
   if (!raiz) return;
   raiz.innerHTML = `
-    <header class="barra__cabecera-vista">
+    <header class="kb-barra__viewheader">
       <h2 class="kb-title">Cola de barra</h2>
       <p class="kb-sub">Un toque en la tarjeta avanza el estado de la preparación.</p>
     </header>
-    <div class="barra__lista"></div>
+    <div class="kb-barra__list"></div>
   `;
 
   const desuscribir = alCambiarDatos(() => {
@@ -83,7 +83,7 @@ export function montar(contenedor) {
 
   // Cronómetro: actualiza los textos de tiempo transcurrido cada segundo.
   function tick() {
-    contenedor.querySelectorAll(".barra__cronometro").forEach((el) => {
+    contenedor.querySelectorAll(".kb-barra__timer").forEach((el) => {
       const inicio = el.dataset.inicio;
       if (!inicio) return;
       const minutos = transcurridoMinutos(inicio);
@@ -91,9 +91,9 @@ export function montar(contenedor) {
       // Resaltar si excede tiempo límite
       const config = obtener("config");
       const limite = config?.tiempoLimiteBarraMin || 12;
-      const tarjeta = el.closest(".barra__tarjeta");
+      const tarjeta = el.closest(".kb-barra__card");
       if (tarjeta && minutos >= limite) {
-        tarjeta.classList.add("barra__tarjeta--alerta");
+        tarjeta.classList.add("kb-barra__card--alerta");
       }
     });
   }
@@ -107,7 +107,7 @@ export function montar(contenedor) {
 }
 
 function pintar() {
-  const raiz = document.querySelector(".barra__lista");
+  const raiz = document.querySelector(".kb-barra__list");
   if (!raiz) return;
   const op = contextoOperacion();
   const usuario = usuarioActual();
@@ -147,18 +147,18 @@ function pintar() {
   raiz.innerHTML = subEnBarra.map((sub, i) => tarjetaBarraHTML(sub, productos, categorias, limiteMin, i)).join("");
 
   // Event listeners para avanzar estado y merma
-  raiz.querySelectorAll(".barra__tarjeta").forEach((tarjeta) => {
+  raiz.querySelectorAll(".kb-barra__card").forEach((tarjeta) => {
     tarjeta.addEventListener("click", (e) => {
-      if (e.target.closest(".barra__btn-merma")) return;
+      if (e.target.closest(".kb-barra__wastebtn")) return;
       const subpedidoId = tarjeta.dataset.subpedidoId;
       avanzarEstadoBarra(subpedidoId);
     });
   });
 
-  raiz.querySelectorAll(".barra__btn-merma").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
+  raiz.querySelectorAll(".kb-barra__wastebtn").forEach((boton) => {
+    boton.addEventListener("click", (e) => {
       e.stopPropagation();
-      const subpedidoId = btn.closest(".barra__tarjeta").dataset.subpedidoId;
+      const subpedidoId = boton.closest(".kb-barra__card").dataset.subpedidoId;
       abrirModalMerma(subpedidoId);
     });
   });
@@ -167,17 +167,17 @@ function pintar() {
 function tarjetaBarraHTML(sub, productos, categorias, limiteMin, indice = 0) {
   const minutos = transcurridoMinutos(sub.creadoEn);
   const excede = minutos >= limiteMin;
-  const estadoClase = `barra__tarjeta--${sub.estado}`;
+  const estadoClase = `kb-barra__card--${sub.estado}`;
   const pedido = obtener("pedidos").find((p) => p.id === sub.pedidoId);
 
   const itemsHtml = (sub.items || []).map((item) => {
     const prod = productos.find((p) => p.id === item.productoId) || {};
     const cat = categorias.find((c) => c.id === item.categoriaId) || {};
     return `
-      <div class="barra__item">
-        <span class="barra__item-nombre">${item.nombre || prod.nombre || item.productoId}</span>
-        <span class="barra__item-cant">${item.cantidad} x ${formatearMoneda(item.precio)}</span>
-        <span class="barra__item-subtotal">${formatearMoneda(item.subtotal)}</span>
+      <div class="kb-barra__item">
+        <span class="kb-barra__item-name">${item.nombre || prod.nombre || item.productoId}</span>
+        <span class="kb-barra__item-qty">${item.cantidad} x ${formatearMoneda(item.precio)}</span>
+        <span class="kb-barra__item-total">${formatearMoneda(item.subtotal)}</span>
       </div>`;
   }).join("");
 
@@ -187,23 +187,23 @@ function tarjetaBarraHTML(sub, productos, categorias, limiteMin, indice = 0) {
   const sector = sectorId ? obtener("sectores").find((s) => s.id === sectorId) : null;
 
   return `
-    <article class="barra__tarjeta kb-card kb-reveal ${estadoClase} ${excede ? "barra__tarjeta--alerta" : ""}" data-subpedido-id="${sub.id}" style="--i:${indice}">
-      <header class="barra__cabecera">
+    <article class="kb-barra__card kb-card kb-reveal ${estadoClase} ${excede ? "kb-barra__card--alerta" : ""}" data-subpedido-id="${sub.id}" style="--i:${indice}">
+      <header class="kb-barra__header">
         <div class="fila">
-          <span class="barra__mesa">${icono("capas")} Mesa ${escaparHtml(String(mesa?.numero || mesa?.nombre || mesaId || "—"))}</span>
-          <span class="barra__sector">${escaparHtml(sector?.nombre || sectorId || "")}</span>
+          <span class="kb-barra__table">${icono("capas")} Mesa ${escaparHtml(String(mesa?.numero || mesa?.nombre || mesaId || "—"))}</span>
+          <span class="kb-barra__sector">${escaparHtml(sector?.nombre || sectorId || "")}</span>
         </div>
         <div class="fila">
-          <span class="barra__estado etiqueta etiqueta--${sub.estado}">${capitalizar(sub.estado)}</span>
-          ${excede ? `<span class="barra__chip-alerta">${icono("alerta")} ${minutos}m (límite ${limiteMin}m)</span>` : ""}
+          <span class="kb-barra__state etiqueta etiqueta--${sub.estado}">${capitalizar(sub.estado)}</span>
+          ${excede ? `<span class="kb-barra__alert">${icono("alerta")} ${minutos}m (límite ${limiteMin}m)</span>` : ""}
         </div>
       </header>
-      <div class="barra__items">${itemsHtml}</div>
-      <footer class="barra__pie">
-        <span class="barra__hora">Creado: ${formatearHora(sub.creadoEn)}</span>
-        <span class="barra__cronometro" data-inicio="${sub.creadoEn}">${formatoTiempo(minutos)}</span>
-        <span class="barra__monto">${formatearMoneda(sub.monto)}</span>
-        <button class="barra__btn-merma" type="button" aria-label="Registrar merma">${icono("merma")}</button>
+      <div class="kb-barra__items">${itemsHtml}</div>
+      <footer class="kb-barra__footer">
+        <span class="kb-barra__time">Creado: ${formatearHora(sub.creadoEn)}</span>
+        <span class="kb-barra__timer" data-inicio="${sub.creadoEn}">${formatoTiempo(minutos)}</span>
+        <span class="kb-barra__amount">${formatearMoneda(sub.monto)}</span>
+        <button class="kb-barra__wastebtn" type="button" aria-label="Registrar merma">${icono("merma")}</button>
       </footer>
     </article>`;
 }
