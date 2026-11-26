@@ -212,7 +212,7 @@ h1[tabindex="-1"]:focus-visible {
 .etiqueta--pendiente-cobro { background: var(--orange-suave); color: var(--orange-fuerte); border-color: color-mix(in srgb, var(--orange) 30%, transparent); }
 .etiqueta--cobrado         { background: var(--success-suave); color: var(--success-fuerte); border-color: color-mix(in srgb, var(--success) 30%, transparent); }
 .etiqueta--pendiente       { background: var(--gold-suave); color: var(--gold-fuerte); border-color: color-mix(in srgb, var(--gold) 32%, transparent); }
-.etiqueta--en-proceso      { background: var(--info-suave); color: var(--info); border-color: color-mix(in srgb, var(--info) 30%, transparent); }
+.etiqueta--en-proceso      { background: var(--gold-suave); color: var(--gold-fuerte); border-color: color-mix(in srgb, var(--gold) 32%, transparent); }
 .etiqueta--por-entregar    { background: var(--secondary-suave); color: var(--secondary-fuerte); border-color: color-mix(in srgb, var(--secondary) 32%, transparent); }
 .etiqueta--entregado       { background: var(--surface-2); color: var(--estado-entregado); border-color: color-mix(in srgb, var(--estado-entregado) 25%, transparent); }
 .etiqueta--cancelado       { background: var(--danger-suave); color: var(--danger-fuerte); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }

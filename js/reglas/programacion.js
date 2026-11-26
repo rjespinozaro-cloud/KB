@@ -89,8 +89,7 @@ export function activosDeFecha({
   fecha,
   usuarios = [],
   sectores = [],
-  cajas = [],
-  grupos = [],
+  barras = [],
   config = null,
 } = {}) {
   const dia = fechaISO(fecha);
@@ -105,8 +104,7 @@ export function activosDeFecha({
       programada: Boolean(entrada),
       entrada,
       mozos: [],
-      cajas: [],
-      grupos: [],
+      barras: [],
       sectores: [],
       asignacionesMozos: {},
     };
@@ -123,8 +121,7 @@ export function activosDeFecha({
     programada: true,
     entrada,
     mozos,
-    cajas: porIds(entrada.cajas, cajas),
-    grupos: porIds(entrada.grupos, grupos),
+    barras: porIds(entrada.barras, barras),
     sectores: porIds(entrada.sectores, sectores),
     asignacionesMozos: entrada.asignacionesMozos || {},
   };

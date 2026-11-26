@@ -8,7 +8,9 @@
  *   como respaldo, con el evento "storage".
  */
 
-export const ESQUEMA_DATOS = 2;
+// Sube de versión cuando cambia la forma de los datos: así se descarta el
+// guardado viejo del navegador en lugar de romper las vistas.
+export const ESQUEMA_DATOS = 3;
 const CLAVE = "kokobombo:datos";
 const CANAL = "kokobombo:datos";
 
@@ -20,7 +22,7 @@ export const COLECCIONES = [
   "categorias",
   "productos",
   "cajas",
-  "grupos",
+  "barras",
   "programacion",
   "turnos",
   "inventario",
@@ -30,6 +32,7 @@ export const COLECCIONES = [
   "ajustes",
   "mermas",
   "movimientosAlmacen",
+  "solicitudesAlmacen",
 ];
 
 let datos = null;

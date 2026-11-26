@@ -6,7 +6,7 @@
     "categoriaIds": [
       "cerveza"
     ],
-    "grupoId": "grupo-barra",
+    "barraId": "barra-cerveza",
     "items": [
       {
         "productoId": "cerveza-pilsen",
@@ -29,7 +29,7 @@
     "categoriaIds": [
       "trago"
     ],
-    "grupoId": "grupo-bartender",
+    "barraId": "barra-bartender",
     "items": [
       {
         "productoId": "trago-daiquiri-uva",
@@ -53,7 +53,7 @@
       "bebida",
       "cerveza"
     ],
-    "grupoId": "grupo-barra",
+    "barraId": "barra-cerveza",
     "items": [
       {
         "productoId": "cerveza-cristal",
@@ -85,7 +85,7 @@
     "categoriaIds": [
       "trago"
     ],
-    "grupoId": "grupo-bartender",
+    "barraId": "barra-bartender",
     "items": [
       {
         "productoId": "trago-pisco-sour",
@@ -109,7 +109,7 @@
     "categoriaIds": [
       "bebida"
     ],
-    "grupoId": "grupo-barra",
+    "barraId": "barra-cerveza",
     "items": [
       {
         "productoId": "bebida-vino",
@@ -133,7 +133,7 @@
     "categoriaIds": [
       "trago"
     ],
-    "grupoId": "grupo-bartender",
+    "barraId": "barra-bartender",
     "items": [
       {
         "productoId": "trago-cuba-libre",
@@ -157,7 +157,7 @@
     "categoriaIds": [
       "cerveza"
     ],
-    "grupoId": "grupo-barra",
+    "barraId": "barra-cerveza",
     "items": [
       {
         "productoId": "cerveza-artesanal",
@@ -181,7 +181,7 @@
     "categoriaIds": [
       "bebida"
     ],
-    "grupoId": "grupo-barra",
+    "barraId": "barra-cerveza",
     "items": [
       {
         "productoId": "bebida-agua",
@@ -206,7 +206,7 @@
       "bebida",
       "cerveza"
     ],
-    "grupoId": "grupo-barra",
+    "barraId": "barra-cerveza",
     "items": [
       {
         "productoId": "cerveza-corona",

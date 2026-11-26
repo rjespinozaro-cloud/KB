@@ -1,0 +1,44 @@
+[
+  {
+    "id": "barra-bartender",
+    "nombre": "Barra de tragos",
+    "tipo": "bartender",
+    "miembros": [
+      "u-bart1",
+      "u-bart2"
+    ],
+    "cajaId": "caja-tragos",
+    "categoriaIds": [
+      "trago"
+    ],
+    "sectorIds": [
+      "sec-segundo",
+      "sec-entrada",
+      "sec-promos"
+    ],
+    "personalAtencion": 2,
+    "personalBarra": 2
+  },
+  {
+    "id": "barra-cerveza",
+    "nombre": "Barra de cerveza y bebidas",
+    "tipo": "atencion_barra",
+    "miembros": [
+      "u-atencion1",
+      "u-atencion2"
+    ],
+    "cajaId": "caja-cerveza",
+    "categoriaIds": [
+      "cerveza",
+      "bebida"
+    ],
+    "sectorIds": [
+      "sec-segundo",
+      "sec-entrada",
+      "sec-promos",
+      "sec-barra"
+    ],
+    "personalAtencion": 2,
+    "personalBarra": 2
+  }
+]

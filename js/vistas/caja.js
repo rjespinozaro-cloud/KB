@@ -3,7 +3,7 @@
  *
  * Flujo:
  *   Cola de cobros pendientes de SU caja -> detalle del subpedido ->
- *   confirmar cobro (POS o efectivo) -> pasa al grupo de barra vinculado.
+ *   confirmar cobro (POS o efectivo) -> pasa a la barra vinculada.
  *
  * Además gestiona: ajustes (diferencias por modificación tras el cobro),
  * mermas de la caja, reporte de caja y apertura/cierre de turno.
@@ -38,7 +38,7 @@ export function render() {
   const turnos = obtener("turnos");
   const mermas = obtener("mermas");
   const inventario = obtener("inventario");
-  const grupos = obtener("grupos");
+  const barras = obtener("barras");
   const movimientos = obtener("movimientosAlmacen");
 
   const subPendientes = subpedidos.filter((s) => s.cajaId === cajaId && s.estado === "pendiente-cobro");
@@ -54,7 +54,7 @@ export function render() {
     cobros,
     mermas,
     turnos,
-    grupos,
+    barras,
   });
 
   return `
@@ -127,22 +127,24 @@ export function render() {
         </div>
         <div class="modal__cuerpo">
           <p class="kb-sub" id="modal-cobro-subpedido"></p>
+          <p id="modal-cobro-monto-total" class="kb-total" data-monto="0" style="font-size: clamp(1.75rem, 5vw, 2.5rem); margin: var(--e-2) 0;"></p>
           <div class="kb-field">
-            <span class="kb-label">Método de pago</span>
-            <div class="kb-chips" id="modal-cobro-metodo-chips" role="radiogroup" aria-label="Método de pago">
-              <label class="kb-chipcheck">
-                <input type="radio" name="cobro-metodo" value="POS" data-valor="POS" checked>
-                <span>POS</span>
-              </label>
-              <label class="kb-chipcheck">
-                <input type="radio" name="cobro-metodo" value="efectivo" data-valor="efectivo">
-                <span>Efectivo</span>
-              </label>
-            </div>
-            <input type="hidden" id="modal-cobro-metodo" value="POS">
-            <input type="hidden" id="modal-cobro-subpedido-id" value="">
+            <span class="kb-label">POS (tarjeta)</span>
+            <input type="number" class="kb-input" id="modal-cobro-monto-pos" min="0" step="0.01" value="0">
+            <span class="kb-sub" id="modal-cobro-pos-restante"></span>
           </div>
-          <p id="modal-cobro-monto" class="kb-total" style="margin-top:12px;"></p>
+          <div class="kb-field">
+            <span class="kb-label">Efectivo</span>
+            <input type="number" class="kb-input" id="modal-cobro-monto-efectivo" min="0" step="0.01" value="0">
+            <span class="kb-sub" id="modal-cobro-efectivo-restante"></span>
+          </div>
+          <div class="kb-field kb-field--wide">
+            <span class="kb-label">Efectivo recibido del cliente (contado)</span>
+            <input type="number" class="kb-input" id="modal-cobro-efectivo-contado" min="0" step="0.01" value="0">
+            <span class="kb-sub kb-caja__cambio" id="modal-cobro-cambio">Cambio: S/ 0.00</span>
+          </div>
+          <p id="modal-cobro-error" class="kb-sub" style="color: var(--danger); min-height: 1.2em;"></p>
+          <input type="hidden" id="modal-cobro-subpedido-id" value="">
         </div>
         <div class="modal__pie">
           <button class="kb-btn kb-btn--ghost" data-cerrar-modal type="button">Cancelar</button>
@@ -362,13 +364,47 @@ export function montar(contenedor) {
 
   contenedor.addEventListener("click", manejarClickPrincipal);
 
-  // Chips de método de pago.
-  const metodoChips = contenedor.querySelector("#modal-cobro-metodo-chips");
-  if (metodoChips) {
-    metodoChips.addEventListener("change", (evento) => {
-      const input = evento.target.closest("input[data-valor]");
-      if (!input) return;
-      contenedor.querySelector("#modal-cobro-metodo").value = input.dataset.valor;
+  // Campos de cobro dividido: POS y efectivo por separado.
+  const inputPos = contenedor.querySelector("#modal-cobro-monto-pos");
+  const inputEfectivo = contenedor.querySelector("#modal-cobro-monto-efectivo");
+  const inputContado = contenedor.querySelector("#modal-cobro-efectivo-contado");
+  const spanCambio = contenedor.querySelector("#modal-cobro-cambio");
+  const spanError = contenedor.querySelector("#modal-cobro-error");
+  const spanTotal = contenedor.querySelector("#modal-cobro-monto-total");
+
+  function calcularCambio() {
+    const efectivo = Number(inputEfectivo?.value || 0);
+    const contado = Number(inputContado?.value || 0);
+    const cambio = contado - efectivo;
+    if (spanCambio) {
+      spanCambio.textContent = cambio >= 0
+        ? `Cambio: ${formatearMoneda(cambio)}`
+        : `Falta: ${formatearMoneda(-cambio)}`;
+      spanCambio.classList.toggle("kb-caja__cambio--falta", cambio < 0);
+    }
+    return { efectivo, contado, cambio };
+  }
+
+  function validarCuadre(total) {
+    const pos = Number(inputPos?.value || 0);
+    const efectivo = Number(inputEfectivo?.value || 0);
+    const diferencia = pos + efectivo - total;
+    if (spanError) {
+      if (Math.abs(diferencia) > 0.004) {
+        spanError.textContent = diferencia > 0
+          ? `Sobran ${formatearMoneda(diferencia)} respecto al total.`
+          : `Faltan ${formatearMoneda(-diferencia)} para completar el total de ${formatearMoneda(total)}.`;
+        return false;
+      }
+      spanError.textContent = "";
+    }
+    return true;
+  }
+
+  for (const input of [inputPos, inputEfectivo, inputContado].filter(Boolean)) {
+    input.addEventListener("input", () => {
+      calcularCambio();
+      if (spanTotal) validarCuadre(Number(spanTotal.dataset.monto || 0));
     });
   }
 
@@ -377,9 +413,18 @@ export function montar(contenedor) {
   if (confirmar) {
     confirmar.addEventListener("click", () => {
       const subpedidoId = contenedor.querySelector("#modal-cobro-subpedido-id").value;
-      const metodo = contenedor.querySelector("#modal-cobro-metodo").value;
       if (!subpedidoId) return;
-      confirmarCobro(contenedor, cajaId, subpedidoId, metodo);
+      const total = Number(spanTotal?.dataset.monto || 0);
+      const montoPos = Number(inputPos?.value || 0);
+      const montoEfectivo = Number(inputEfectivo?.value || 0);
+      const efectivoContado = Number(inputContado?.value || 0);
+      if (!validarCuadre(total)) return;
+      if (montoEfectivo > 0 && efectivoContado < montoEfectivo - 0.004) {
+        spanError.textContent = "El efectivo recibido es menor al monto a pagar en efectivo.";
+        return;
+      }
+      spanError.textContent = "";
+      confirmarCobro(contenedor, cajaId, subpedidoId, { montoPos, montoEfectivo, efectivoContado });
       const modal = contenedor.querySelector("#modal-cobro");
       if (modal) modal.close();
     });
@@ -418,7 +463,7 @@ export function montar(contenedor) {
 
       try {
         transaccion((datos) => {
-          const resultado = aplicarMerma(datos.inventario, merma, { grupos: datos.grupos });
+          const resultado = aplicarMerma(datos.inventario, merma, { barras: datos.barras });
           if (!resultado.ok) throw new Error(resultado.motivo);
           datos.inventario = resultado.inventario;
           datos.mermas.push(merma);
@@ -482,7 +527,22 @@ function mostrarDetalle(contenedor, subpedidoId) {
 
   contenedor.querySelector("#modal-cobro-subpedido").textContent = `${sub.pedidoId} — ${formatearMoneda(sub.monto)}`;
   contenedor.querySelector("#modal-cobro-subpedido-id").value = sub.id;
-  contenedor.querySelector("#modal-cobro-monto").textContent = formatearMoneda(sub.monto);
+  const totalEl = contenedor.querySelector("#modal-cobro-monto-total");
+  totalEl.textContent = formatearMoneda(sub.monto);
+  totalEl.dataset.monto = sub.monto;
+  const iPos = contenedor.querySelector("#modal-cobro-monto-pos");
+  const iEfectivo = contenedor.querySelector("#modal-cobro-monto-efectivo");
+  const iContado = contenedor.querySelector("#modal-cobro-efectivo-contado");
+  if (iPos) iPos.value = 0;
+  if (iEfectivo) iEfectivo.value = sub.monto;
+  if (iContado) iContado.value = sub.monto;
+  const eCambio = contenedor.querySelector("#modal-cobro-cambio");
+  const eError = contenedor.querySelector("#modal-cobro-error");
+  if (eCambio) {
+    eCambio.textContent = `Cambio: ${formatearMoneda(0)}`;
+    eCambio.classList.remove("kb-caja__cambio--falta");
+  }
+  if (eError) eError.textContent = "";
 
   const btnCobrar = contenedor.querySelector("#caja-btn-cobrar");
   if (btnCobrar && !btnCobrar.disabled) {
@@ -503,10 +563,14 @@ function cobroExistente(subpedidoId) {
   return cobros.find((c) => c.subpedidoId === subpedidoId);
 }
 
-function confirmarCobro(contenedor, cajaId, subpedidoId, metodo) {
+function confirmarCobro(contenedor, cajaId, subpedidoId, { montoPos = 0, montoEfectivo = 0, efectivoContado = 0 } = {}) {
   const usuario = usuarioActual();
   if (!usuario) return;
   const op = contextoOperacion();
+
+  const mPos = Number(montoPos) || 0;
+  const mEfectivo = Number(montoEfectivo) || 0;
+  const mContado = Number(efectivoContado) || 0;
 
   // Validación dentro de la transacción para evitar race condition
   try {
@@ -523,13 +587,24 @@ function confirmarCobro(contenedor, cajaId, subpedidoId, metodo) {
         throw new Error("Solo se pueden cobrar subpedidos en estado 'pendiente-cobro'");
       }
 
+      // El cobro debe cuadrar exactamente con el monto del subpedido.
+      if (Math.abs((mPos + mEfectivo) - Number(sub.monto)) > 0.004) {
+        throw new Error("Los montos de POS y efectivo no completan el total del subpedido.");
+      }
+
       const cobroId = nuevoId("cob");
+      // POS si solo hay monto POS, efectivo si solo hay monto efectivo, mixto si hay ambos.
+      const metodo = mPos > 0 && mEfectivo > 0 ? "mixto" : mPos > 0 ? "POS" : "efectivo";
       const cobro = {
         id: cobroId,
         subpedidoId: sub.id,
         cajaId,
         metodo,
         monto: sub.monto,
+        montoPos: mPos,
+        montoEfectivo: mEfectivo,
+        efectivoContado: mContado,
+        efectivoCambio: mContado - mEfectivo,
         cajeroId: usuario.id,
         hora: timestampEnFecha(op.fecha),
       };
@@ -634,7 +709,7 @@ function abrirModalCierre(contenedor) {
     cobros: obtener("cobros"),
     mermas: obtener("mermas"),
     turnos,
-    grupos: obtener("grupos"),
+    barras: obtener("barras"),
   });
 
   campos.innerHTML = `
@@ -711,7 +786,7 @@ function imprimirReporteCaja(contenedor) {
     cobros: obtener("cobros"),
     mermas: obtener("mermas"),
     turnos: obtener("turnos"),
-    grupos: obtener("grupos"),
+    barras: obtener("barras"),
   });
 
   const printWindow = window.open("", "_blank");

@@ -37,7 +37,7 @@ export function reporteCaja({
   cobros = [],
   mermas = [],
   turnos = [],
-  grupos = [],
+  barras = [],
 } = {}) {
   const turno = turnos.find(
     (t) => t.cajaId === cajaId && (!fecha || t.fecha === fecha),
@@ -68,7 +68,7 @@ export function reporteCaja({
         continue;
       }
       try {
-        if (ubicacionDeMerma(m, { grupos }) === cajaId) merma += numero(m.cantidad);
+        if (ubicacionDeMerma(m, { barras }) === cajaId) merma += numero(m.cantidad);
       } catch {
         // Una merma antigua sin ubicación válida no debe romper el reporte.
       }
@@ -114,8 +114,13 @@ export function reporteCaja({
   const porCategoria = {};
   let totalVendido = 0;
   for (const cobro of cobrosDeCaja) {
-    porMetodo[cobro.metodo] = (porMetodo[cobro.metodo] || 0) + numero(cobro.monto);
-    totalVendido += numero(cobro.monto);
+    // Los cobros nuevos traen montoPos y montoEfectivo; los antiguos se leen desde metodo/monto.
+    const montoCobro = numero(cobro.monto);
+    const porPos = numero(cobro.montoPos ?? (cobro.metodo === "POS" ? montoCobro : 0));
+    const porEfectivo = numero(cobro.montoEfectivo ?? (cobro.metodo === "efectivo" ? montoCobro : 0));
+    porMetodo.POS += porPos;
+    porMetodo.efectivo += porEfectivo;
+    totalVendido += montoCobro;
     const sub = subpedidos.find((s) => s.id === cobro.subpedidoId);
     for (const item of sub?.items || []) {
       porCategoria[item.categoriaId] =

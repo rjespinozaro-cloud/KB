@@ -20,6 +20,7 @@ import {
   obtener, transaccion, nuevoId,
 } from "../core/datos.js";
 import { usuarioActual, cerrarSesion } from "../core/sesion.js";
+import { puede } from "../core/permisos.js";
 import { contextoOperacion } from "../core/operacion.js";
 import { alCambiarDatos } from "../core/datos.js";
 import {
@@ -37,6 +38,8 @@ const PESTAÑAS = [
   { id: "entregas", titulo: "Entregas a caja", icono: "llama" },
   { id: "mermas", titulo: "Mermas", icono: "alerta" },
   { id: "conciliacion", titulo: "Conciliación", icono: "doble-check" },
+  { id: "alertas", titulo: "Alertas de stock", icono: "campana" },
+  { id: "solicitudes", titulo: "Solicitudes al almacén", icono: "pedido" },
 ];
 
 export function render() {
@@ -367,7 +370,7 @@ function filasConciliacion() {
   const inventario = obtener("inventario");
   const movimientos = obtener("movimientosAlmacen");
   const cajas = obtener("cajas");
-  const grupos = obtener("grupos");
+  const barras = obtener("barras");
   const turnos = obtener("turnos");
 
   return productos.map((producto) => {
@@ -387,12 +390,12 @@ function filasConciliacion() {
       movimientos,
       subpedidos,
       mermas,
-      grupos,
+      barras,
       actual: { almacen: actualAlmacen },
     });
     const almacen = conciliacion.almacen;
-    const iniciarAlmacen = actualAlmacen + almacen.entregado - almacen.devuelto + almacen.merma;
-    const esperado = iniciarAlmacen - almacen.entregado + almacen.devuelto - almacen.merma;
+    const iniciarAlmacen = actualAlmacen + almacen.entregado - almacen.devuelto + almacen.merma - almacen.ingreso;
+    const esperado = iniciarAlmacen - almacen.entregado + almacen.devuelto - almacen.merma + almacen.ingreso;
 
     return {
       producto,
@@ -480,6 +483,200 @@ function seccionConciliacion() {
     </section>`;
 }
 
+/* ---------- Alertas de stock bajo mínimo ---------- */
+
+function productosConAlerta() {
+  const productos = obtener("productos");
+  const inventario = obtener("inventario");
+  return productos
+    .filter((p) => p.activo)
+    .map((p) => {
+      const stockAlmacen = stockDe(inventario, p.id, "almacen");
+      const minStock = Number(p.minStock || 0);
+      const maxStock = Number(p.maxStock || 0);
+      const tieneMinimo = minStock > 0;
+      const tieneMaximo = maxStock > 0;
+      const debajoMinimo = tieneMinimo && stockAlmacen < minStock;
+      const sobreMaximo = tieneMaximo && stockAlmacen > maxStock;
+      return {
+        producto: p,
+        stockAlmacen,
+        minStock,
+        maxStock,
+        debajoMinimo,
+        sobreMaximo,
+        necesitaReposicion: debajoMinimo,
+      };
+    })
+    .filter((a) => a.debajoMinimo || a.sobreMaximo)
+    .sort((a, b) => {
+      if (a.debajoMinimo && !b.debajoMinimo) return -1;
+      if (!a.debajoMinimo && b.debajoMinimo) return 1;
+      return a.stockAlmacen - b.stockAlmacen;
+    });
+}
+
+function seccionAlertas() {
+  const alertas = productosConAlerta();
+  const productos = obtener("productos");
+  const usuario = usuarioActual();
+
+  return `
+    <section class="kb-admin__section" id="seccion-alertas">
+      <h2 class="kb-title">Alertas de stock</h2>
+      <p class="kb-sub">Productos del almacén por debajo del mínimo de relleno o por encima del máximo.</p>
+
+      <div class="kb-toolbar">
+        <label class="kb-search" for="buscar-alertas">
+          ${icono("buscar")}
+          <input class="kb-input" type="search" id="buscar-alertas" data-filtro-tabla="#tabla-alertas" placeholder="Buscar producto…">
+        </label>
+        ${alertas.length ? `
+        <div class="kb-actions">
+          <button class="kb-btn kb-btn--primary" type="button" data-accion="solicitar-reposicion-todos">Solicitar reposición de todos</button>
+        </div>` : ""}
+      </div>
+
+      ${alertas.length ? `
+      <div class="kb-tablewrap"><table class="kb-table kb-table--stack kb-table--compact" id="tabla-alertas">
+        <thead>
+          <tr>
+            <th>Producto</th><th class="num">Stock almacén</th><th class="num">Mínimo</th><th class="num">Máximo</th><th>Estado</th><th class="num">A sugerir</th><th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${alertas.map((a) => {
+            const sugerir = Math.max(0, a.maxStock - a.stockAlmacen);
+            const estadoHtml = a.debajoMinimo
+              ? `<span class="etiqueta etiqueta--pendiente-cobro">${icono("campana")} Por debajo del mínimo</span>`
+              : `<span class="etiqueta etiqueta--creado">${icono("capas")} Por encima del máximo</span>`;
+            return `
+              <tr>
+                <td data-label="Producto">${escaparHtml(a.producto.nombre)}</td>
+                <td class="num" data-label="Stock almacén">${a.stockAlmacen}</td>
+                <td class="num" data-label="Mínimo">${a.minStock}</td>
+                <td class="num" data-label="Máximo">${a.maxStock}</td>
+                <td data-label="Estado">${estadoHtml}</td>
+                <td class="num" data-label="A sugerir">
+                  <input type="number" class="kb-input kb-input--small" data-producto-id="${a.producto.id}" min="0" value="${sugerir}">
+                </td>
+                <td data-label="Acción">
+                  ${a.debajoMinimo ? `
+                    <button class="kb-btn kb-btn--ghost kb-btn--sm" type="button" data-accion="solicitar-reposicion" data-producto-id="${a.producto.id}" data-stock="${a.stockAlmacen}" data-min="${a.minStock}" data-max="${a.maxStock}">
+                      ${icono("pedido")} Solicitar
+                    </button>` : `
+                    <button class="kb-btn kb-btn--ghost kb-btn--sm" type="button" disabled>
+                      ${icono("equis")} Sin acción
+                    </button>`}
+                </td>
+              </tr>`;
+          }).join("")}
+        </tbody>
+      </table></div>` : `
+      <div class="kb-empty">${icono("capas")}<strong>Sin alertas</strong><span>Todos los productos del almacén están dentro de sus mínimos y máximos.</span></div>`}
+
+      <div class="kb-admin__note">
+        ${icono("alerta")} Un producto genera alerta cuando su stock en almacén está por debajo de su <strong>mínimo de relleno</strong> o por encima de su <strong>máximo</strong>. Configura los mínimos en cada producto para activar las notificaciones.
+      </div>
+    </section>`;
+}
+
+/* ---------- Solicitudes al almacén (flujo de reposición) ---------- */
+
+function solicitudesAlmacen() {
+  return obtener("solicitudesAlmacen");
+}
+
+function seccionSolicitudes() {
+  const solicitudes = solicitudesAlmacen();
+  const productos = obtener("productos");
+  const cajas = obtener("cajas");
+  const barras = obtener("barras");
+  const usuario = usuarioActual();
+  const puedeGestionar = puede(usuario, "gestionar-solicitudes");
+
+  return `
+    <section class="kb-admin__section" id="seccion-solicitudes">
+      <h2 class="kb-title">Solicitudes al almacén</h2>
+      <p class="kb-sub">Flujo de reposición: una caja o barra solicita productos y el almacén aprueba o rechaza.</p>
+
+      <div class="kb-card">
+        <p class="kb-panel__title">Nueva solicitud de reposición</p>
+        <div class="kb-form">
+          <div class="kb-field">
+            <label class="kb-label" for="sol-producto">Producto</label>
+            <select class="kb-select" id="sol-producto" required>
+              ${productos.filter((p) => p.activo).map((p) => `<option value="${p.id}">${escaparHtml(p.nombre)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="kb-field">
+            <label class="kb-label" for="sol-cantidad">Cantidad</label>
+            <input type="number" class="kb-input" id="sol-cantidad" min="1" value="1" required>
+          </div>
+          <div class="kb-field">
+            <label class="kb-label" for="sol-destino">Destino (caja o barra)</label>
+            <select class="kb-select" id="sol-destino" required>
+              <option value="">Seleccionar destino…</option>
+              ${cajas.map((c) => `<option value="caja:${c.id}">Caja · ${escaparHtml(c.nombre)}</option>`).join("")}
+              ${barras.map((b) => `<option value="barra:${b.id}">Barra · ${escaparHtml(b.nombre)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="kb-field kb-field--wide">
+            <label class="kb-label" for="sol-observacion">Observación</label>
+            <input type="text" class="kb-input" id="sol-observacion" placeholder="Reposición de stock bajo mínimo">
+          </div>
+          <div class="kb-field kb-field--wide">
+            <div class="kb-actions">
+              <button class="kb-btn kb-btn--primary" type="button" data-accion="crear-solicitud-almacen">Crear solicitud</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="kb-admin__subtitle">Solicitudes registradas</h3>
+      ${solicitudes.length ? `
+      <div class="kb-tablewrap"><table class="kb-table kb-table--stack kb-table--compact" id="tabla-solicitudes">
+        <thead>
+          <tr>
+            <th>Fecha</th><th>Producto</th><th class="num">Cantidad</th><th>Destino</th><th>Solicitado por</th><th>Estado</th><th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${solicitudes.map((s) => {
+            const producto = productos.find((p) => p.id === s.productoId) || {};
+            const solicitante = obtener("usuarios").find((u) => u.id === s.solicitadoPor) || {};
+            const estadoClase = s.estado === "pendiente" ? "etiqueta--pendiente-cobro" : s.estado === "aprobada" ? "etiqueta--confirmada" : "etiqueta--cancelado";
+            const estadoTexto = s.estado === "pendiente" ? "Pendiente" : s.estado === "aprobada" ? "Aprobada" : "Rechazada";
+            let accionHtml = "";
+            if (s.estado === "pendiente" && puedeGestionar) {
+              accionHtml = `
+                <button class="kb-btn kb-btn--ghost kb-btn--sm" type="button" data-accion="aprobar-solicitud" data-solicitud-id="${s.id}">${icono("doble-check")} Aprobar</button>
+                <button class="kb-btn kb-btn--ghost kb-btn--sm" type="button" data-accion="rechazar-solicitud" data-solicitud-id="${s.id}">${icono("equis")} Rechazar</button>`;
+            } else if (s.estado === "pendiente") {
+              accionHtml = `<span class="texto-muted">Esperando aprobación</span>`;
+            } else if (s.estado === "aprobada") {
+              accionHtml = `<span class="texto-muted">Entregada al destino</span>`;
+            } else {
+              accionHtml = `<span class="texto-muted">Rechazada</span>`;
+            }
+            return `
+              <tr>
+                <td data-label="Fecha">${formatearFecha(s.fecha)} ${formatearHora(s.fecha)}</td>
+                <td data-label="Producto">${escaparHtml(producto.nombre || s.productoId)}</td>
+                <td class="num" data-label="Cantidad">${s.cantidad}</td>
+                <td data-label="Destino">${escaparHtml(s.destinoEtiqueta || s.destino)}</td>
+                <td data-label="Solicitado por">${escaparHtml(solicitante.nombre || s.solicitadoPor)}</td>
+                <td data-label="Estado"><span class="etiqueta ${estadoClase}">${estadoTexto}</span></td>
+                <td data-label="Acción">${accionHtml}</td>
+              </tr>`;
+          }).join("")}
+        </tbody>
+      </table></div>` : `
+      <div class="kb-empty">${icono("pedido")}<strong>Sin solicitudes</strong><span>Las solicitudes de reposición aparecerán aquí.</span></div>`}
+      ${puedeGestionar ? "" : `<p class="kb-admin__note">${icono("alerta")} Solo el personal de almacén puede aprobar o rechazar solicitudes.</p>`}
+    </section>`;
+}
+
 /* ---------- montar ---------- */
 
 export function montar(contenedor) {
@@ -496,6 +693,8 @@ export function montar(contenedor) {
       entregas: seccionEntregas(),
       mermas: seccionMermas(),
       conciliacion: seccionConciliacion(),
+      alertas: seccionAlertas(),
+      solicitudes: seccionSolicitudes(),
     }[id];
     seccionContenedor.innerHTML = html;
     contenedor.querySelectorAll(".kb-nav__item").forEach((t) => {
@@ -634,7 +833,7 @@ export function montar(contenedor) {
         confirmadoPor: null,
       });
 
-      const resultado = aplicarMerma(obtener("inventario"), merma, { grupos: obtener("grupos") });
+      const resultado = aplicarMerma(obtener("inventario"), merma, { barras: obtener("barras") });
       if (!resultado.ok) {
         aviso(resultado.motivo, { tipo: "error" });
         return;
@@ -671,6 +870,230 @@ export function montar(contenedor) {
       }
 
       aviso(diferencias === 0 ? "Todo cuadra. Sin diferencias." : `${diferencias} producto(s) con diferencia.`, { tipo: diferencias === 0 ? "exito" : "info" });
+      return;
+    }
+
+    // Solicitar reposición de un producto desde la tabla de alertas.
+    if (evento.target.matches("[data-accion='solicitar-reposicion']")) {
+      const btn = evento.target;
+      const productoId = btn.dataset.productoId;
+      const stock = Number(btn.dataset.stock || 0);
+      const min = Number(btn.dataset.min || 0);
+      const max = Number(btn.dataset.max || 0);
+      const sugerir = Math.max(0, max - stock);
+
+      const contenedorSeccion = contenedor.querySelector("#seccion-alertas");
+      const inputCantidad = contenedorSeccion.querySelector(`input[data-producto-id="${productoId}"]`);
+      const cantidad = inputCantidad ? Number(inputCantidad.value || 0) : sugerir;
+
+      if (!Number.isInteger(cantidad) || cantidad <= 0) {
+        aviso("La cantidad debe ser un entero mayor que cero.", { tipo: "error" });
+        return;
+      }
+
+      const solicitud = {
+        id: nuevoId("sol"),
+        productoId,
+        cantidad,
+        destino: "almacen",
+        destinoEtiqueta: "Almacén · compra",
+        tipo: "compra",
+        solicitadoPor: usuario.id,
+        fecha: new Date().toISOString(),
+        estado: "pendiente",
+        aprobadoPor: null,
+        fechaAprobacion: null,
+        observacion: "Reposición de almacén desde alertas de stock",
+      };
+
+      transaccion((datos) => {
+        datos.solicitudesAlmacen.push(solicitud);
+      });
+
+      aviso("Solicitud de reposición creada.", { tipo: "exito" });
+      renderPestana("alertas");
+      return;
+    }
+
+    // Solicitar reposición de todos los productos con alerta.
+    if (evento.target.matches("[data-accion='solicitar-reposicion-todos']")) {
+      const alertas = productosConAlerta();
+      const pendientes = alertas.filter((a) => a.debajoMinimo);
+      if (!pendientes.length) {
+        aviso("No hay productos que requieran reposición.", { tipo: "info" });
+        return;
+      }
+
+      const solicitudes = pendientes.map((a) => {
+        const sugerir = Math.max(0, a.maxStock - a.stockAlmacen);
+        return {
+          id: nuevoId("sol"),
+          productoId: a.producto.id,
+          cantidad: sugerir,
+          destino: "almacen",
+          destinoEtiqueta: "Almacén · compra",
+          tipo: "compra",
+          solicitadoPor: usuario.id,
+          fecha: new Date().toISOString(),
+          estado: "pendiente",
+          aprobadoPor: null,
+          fechaAprobacion: null,
+          observacion: "Reposición de almacén desde alertas de stock",
+        };
+      });
+
+      transaccion((datos) => {
+        datos.solicitudesAlmacen.push(...solicitudes);
+      });
+
+      aviso(`${solicitudes.length} solicitud(es) de reposición creada(s).`, { tipo: "exito" });
+      renderPestana("alertas");
+      return;
+    }
+
+    // Crear solicitud de reposición desde el formulario.
+    if (evento.target.matches("[data-accion='crear-solicitud-almacen']")) {
+      const formRoot = contenedor.querySelector("#seccion-solicitudes");
+      const productoId = formRoot.querySelector("#sol-producto").value;
+      const cantidad = Number(formRoot.querySelector("#sol-cantidad").value);
+      const destinoRaw = formRoot.querySelector("#sol-destino").value;
+      const observacion = formRoot.querySelector("#sol-observacion").value;
+
+      if (!Number.isInteger(cantidad) || cantidad <= 0) {
+        aviso("La cantidad debe ser un entero mayor que cero.", { tipo: "error" });
+        return;
+      }
+      if (!destinoRaw) {
+        aviso("Selecciona un destino (caja o barra).", { tipo: "error" });
+        return;
+      }
+
+      const [tipo, id] = destinoRaw.split(":");
+      let destinoEtiqueta = "";
+      if (tipo === "caja") {
+        const c = obtener("cajas").find((ca) => ca.id === id);
+        destinoEtiqueta = c ? `Caja · ${c.nombre}` : `Caja · ${id}`;
+      } else if (tipo === "barra") {
+        const b = obtener("barras").find((ba) => ba.id === id);
+        destinoEtiqueta = b ? `Barra · ${b.nombre}` : `Barra · ${id}`;
+      }
+
+      const solicitud = {
+        id: nuevoId("sol"),
+        productoId,
+        cantidad,
+        destino: id,
+        destinoEtiqueta,
+        solicitadoPor: usuario.id,
+        fecha: new Date().toISOString(),
+        estado: "pendiente",
+        aprobadoPor: null,
+        fechaAprobacion: null,
+        observacion,
+      };
+
+      transaccion((datos) => {
+        datos.solicitudesAlmacen.push(solicitud);
+      });
+
+      aviso("Solicitud de reposición creada.", { tipo: "exito" });
+      renderPestana("solicitudes");
+      return;
+    }
+
+    // Aprobar solicitud: repone el almacén (compra) o entrega stock a la caja/barra.
+    if (evento.target.matches("[data-accion='aprobar-solicitud']")) {
+      const solicitudId = evento.target.dataset.solicitudId;
+      let esCompra = false;
+      try {
+        transaccion((datos) => {
+          const solicitud = datos.solicitudesAlmacen.find((s) => s.id === solicitudId);
+          if (!solicitud) throw new Error("Solicitud no encontrada.");
+          if (solicitud.estado !== "pendiente") throw new Error("La solicitud ya fue procesada.");
+
+          esCompra = solicitud.tipo === "compra" || solicitud.destino === "almacen";
+          const ahora = new Date().toISOString();
+          let movimiento;
+
+          if (esCompra) {
+            // Reposición de almacén: entra stock nuevo (compra recibida).
+            const registro = datos.inventario.find(
+              (r) => r.productoId === solicitud.productoId && r.ubicacion === "almacen",
+            );
+            if (registro) {
+              registro.cantidad = Number(registro.cantidad || 0) + Number(solicitud.cantidad);
+            } else {
+              datos.inventario.push({
+                id: nuevoId("inv"),
+                productoId: solicitud.productoId,
+                ubicacion: "almacen",
+                cantidad: Number(solicitud.cantidad),
+              });
+            }
+            movimiento = {
+              id: nuevoId("mov"),
+              tipo: "ingreso",
+              productoId: solicitud.productoId,
+              cantidad: solicitud.cantidad,
+              origen: "proveedor",
+              destino: "almacen",
+              fecha: ahora,
+              usuarioId: usuario.id,
+              turnoId: null,
+              observacion: `Compra recibida de solicitud ${solicitud.id}. ${solicitud.observacion || ""}`.trim(),
+            };
+          } else {
+            const resultado = moverStock(
+              datos.inventario, solicitud.productoId, "almacen", solicitud.destino, solicitud.cantidad,
+            );
+            if (!resultado.ok) throw new Error(resultado.motivo);
+            datos.inventario = resultado.inventario;
+            movimiento = {
+              id: nuevoId("mov"),
+              tipo: "entrega",
+              productoId: solicitud.productoId,
+              cantidad: solicitud.cantidad,
+              origen: "almacen",
+              destino: solicitud.destino,
+              fecha: ahora,
+              usuarioId: usuario.id,
+              turnoId: null,
+              observacion: `Entrega aprobada de solicitud ${solicitud.id}. ${solicitud.observacion || ""}`.trim(),
+            };
+          }
+          datos.movimientosAlmacen.push(movimiento);
+
+          solicitud.estado = "aprobada";
+          solicitud.aprobadoPor = usuario.id;
+          solicitud.fechaAprobacion = ahora;
+        });
+      } catch (error) {
+        aviso(error.message, { tipo: "error" });
+        return;
+      }
+      aviso(
+        esCompra
+          ? "Compra recibida: stock de almacén actualizado."
+          : "Solicitud aprobada y entrega registrada.",
+        { tipo: "exito" },
+      );
+      renderPestana("solicitudes");
+      return;
+    }
+
+    // Rechazar solicitud.
+    if (evento.target.matches("[data-accion='rechazar-solicitud']")) {
+      const solicitudId = evento.target.dataset.solicitudId;
+      transaccion((datos) => {
+        const solicitud = datos.solicitudesAlmacen.find((s) => s.id === solicitudId);
+        if (!solicitud) throw new Error("Solicitud no encontrada.");
+        if (solicitud.estado !== "pendiente") throw new Error("La solicitud ya fue procesada.");
+        solicitud.estado = "rechazada";
+        solicitud.aprobadoPor = usuario.id;
+        solicitud.fechaAprobacion = new Date().toISOString();
+      });
+      aviso("Solicitud rechazada.", { tipo: "exito" });
+      renderPestana("solicitudes");
       return;
     }
   }

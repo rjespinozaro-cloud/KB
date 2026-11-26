@@ -3,21 +3,21 @@
     "id": "cerveza",
     "nombre": "Cerveza",
     "cajaId": "caja-cerveza",
-    "grupoId": "grupo-barra",
+    "barraId": "barra-cerveza",
     "orden": 1
   },
   {
     "id": "bebida",
     "nombre": "Bebida rápida / botella grande",
     "cajaId": "caja-cerveza",
-    "grupoId": "grupo-barra",
+    "barraId": "barra-cerveza",
     "orden": 2
   },
   {
     "id": "trago",
     "nombre": "Trago",
     "cajaId": "caja-tragos",
-    "grupoId": "grupo-bartender",
+    "barraId": "barra-bartender",
     "orden": 3
   }
 ]

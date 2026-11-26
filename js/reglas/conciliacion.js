@@ -17,7 +17,7 @@ function numero(valor) {
  * @param {{productoId: string, cajas?: string[], almacen?: string,
  *   inicial?: Object<string, number>, movimientos?: Array,
  *   subpedidos?: Array, mermas?: Array, actual?: Object<string, number>,
- *   grupos?: Array}} datos
+ *   barras?: Array}} datos
  */
 export function conciliarProducto({
   productoId,
@@ -28,7 +28,7 @@ export function conciliarProducto({
   subpedidos = [],
   mermas = [],
   actual = {},
-  grupos = [],
+  barras = [],
 } = {}) {
   if (!productoId) throw new Error("La conciliación requiere un producto.");
 
@@ -39,8 +39,12 @@ export function conciliarProducto({
 
   for (const movimiento of movimientos) {
     if (movimiento.productoId !== productoId) continue;
-    if (movimiento.origen === almacen) agregarCaja(movimiento.destino);
-    if (movimiento.destino === almacen) agregarCaja(movimiento.origen);
+    if (movimiento.tipo === "entrega" && movimiento.origen === almacen) {
+      agregarCaja(movimiento.destino);
+    }
+    if (movimiento.tipo === "devolucion" && movimiento.destino === almacen) {
+      agregarCaja(movimiento.origen);
+    }
   }
   for (const sub of subpedidos) {
     if (sub.items?.some((item) => item.productoId === productoId)) {
@@ -64,6 +68,7 @@ export function conciliarProducto({
 
   let entregadoTotal = 0;
   let devueltoTotal = 0;
+  let ingresoTotal = 0;
 
   for (const movimiento of movimientos) {
     if (movimiento.productoId !== productoId) continue;
@@ -81,6 +86,11 @@ export function conciliarProducto({
         detalleCajas[movimiento.origen].devuelto += cantidad;
         devueltoTotal += cantidad;
       }
+    }
+
+    // Reposición de almacén (compra recibida): suma stock, no es una entrega.
+    if (movimiento.tipo === "ingreso" && movimiento.destino === almacen) {
+      ingresoTotal += cantidad;
     }
   }
 
@@ -104,7 +114,7 @@ export function conciliarProducto({
     // Las mermas de barra pendientes todavía no afectan el reporte.
     if (merma.estado === "anulada" || merma.estado === "pendiente") continue;
 
-    const ubicacion = ubicacionDeMerma(merma, { grupos });
+    const ubicacion = ubicacionDeMerma(merma, { barras });
     const cantidad = numero(merma.cantidad);
 
     if (ubicacion === almacen) {
@@ -124,13 +134,14 @@ export function conciliarProducto({
   }
 
   const esperadoAlmacen =
-    numero(inicial[almacen]) - entregadoTotal + devueltoTotal - mermaAlmacen;
+    numero(inicial[almacen]) - entregadoTotal + devueltoTotal - mermaAlmacen + ingresoTotal;
   const actualAlmacen = actual[almacen] != null ? numero(actual[almacen]) : null;
 
   return {
     productoId,
     almacen: {
       inicial: numero(inicial[almacen]),
+      ingreso: ingresoTotal,
       entregado: entregadoTotal,
       devuelto: devueltoTotal,
       merma: mermaAlmacen,
@@ -140,6 +151,7 @@ export function conciliarProducto({
     },
     cajas: detalleCajas,
     totales: {
+      ingreso: ingresoTotal,
       entregado: entregadoTotal,
       devuelto: devueltoTotal,
       vendido: vendidoTotal,

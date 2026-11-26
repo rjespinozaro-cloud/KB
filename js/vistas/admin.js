@@ -1,15 +1,16 @@
 /**
  * Vista de Administrador (Fase 6).
  *
- * Menú lateral (escritorio) con 8 secciones:
- *   1. Dashboard      — cifras clave, ventas por hora/sector/caja, ranking.
+ * Menú lateral (escritorio) con 9 secciones:
+ *   1. Dashboard       — cifras clave, ventas por hora/sector/caja, ranking.
  *   2. Sectores y mesas — listado y conteo de mesas por sector.
- *   3. Usuarios       — listado, activar/desactivar.
- *   4. Cajas          — listado con categorías y sectores.
- *   5. Grupos y programación — grupos de atención y programación por fecha.
- *   6. Mermas         — listado y confirmación de mermas pendientes.
- *   7. Reportes       — conciliación por producto (inicial → vendido → merma → sobrante).
- *   8. Configuración  — nombre del negocio, días de operación.
+ *   3. Usuarios        — listado, activar/desactivar.
+ *   4. Cajas           — listado con categorías y sectores.
+ *   5. Barras          — configuración de cada barra (personal, caja, sectores).
+ *   6. Programación    — mozos, barras y sectores por fecha.
+ *   7. Mermas          — listado y confirmación de mermas pendientes.
+ *   8. Reportes        — conciliación por producto (inicial → vendido → merma → sobrante).
+ *   9. Configuración   — nombre del negocio, días de operación.
  *
  * Toda la regla vive en /js/reglas; esta vista solo pinta y llama a datos.js.
  * Respeta diseno.md: modo claro/oscuro, estados con color+icono+texto, sin
@@ -67,7 +68,8 @@ const SECCIONES = [
   { id: "sectores", titulo: "Sectores y mesas", icono: "cuadricula" },
   { id: "usuarios", titulo: "Usuarios", icono: "usuario" },
   { id: "cajas", titulo: "Cajas", icono: "moneda" },
-  { id: "programacion", titulo: "Grupos y programación", icono: "reloj" },
+  { id: "barras", titulo: "Barras", icono: "copa" },
+  { id: "programacion", titulo: "Programación", icono: "reloj" },
   { id: "mermas", titulo: "Mermas", icono: "alerta" },
   { id: "reportes", titulo: "Reportes", icono: "doble-check" },
   { id: "configuracion", titulo: "Configuración", icono: "paleta" },
@@ -323,7 +325,7 @@ function seccionUsuarios() {
   const usuarios = obtener("usuarios");
   const sectores = obtener("sectores");
   const cajas = obtener("cajas");
-  const grupos = obtener("grupos");
+  const barras = obtener("barras");
   return `
     <section class="kb-admin__section" id="seccion-usuarios">
       <h2 class="kb-title">Usuarios</h2>
@@ -367,10 +369,10 @@ function seccionUsuarios() {
             </select>
           </div>
           <div class="kb-field">
-            <label class="kb-label" for="usr-grupo">Grupo (barra)</label>
-            <select class="kb-select" id="usr-grupo">
+            <label class="kb-label" for="usr-barra">Barra</label>
+            <select class="kb-select" id="usr-barra">
               <option value="">— Sin asignar —</option>
-              ${opcionesHtml(grupos)}
+              ${opcionesHtml(barras)}
             </select>
           </div>
           <div class="kb-field kb-field--wide">
@@ -398,8 +400,8 @@ function seccionUsuarios() {
           ${usuarios.map((u) => {
             const asignacion = u.cajaId
               ? (cajas.find((c) => c.id === u.cajaId)?.nombre || u.cajaId)
-              : u.grupoId
-                ? (grupos.find((g) => g.id === u.grupoId)?.nombre || u.grupoId)
+              : u.barraId
+                ? (barras.find((b) => b.id === u.barraId)?.nombre || u.barraId)
                 : (u.sectorIds || []).map((id) => sectores.find((s) => s.id === id)?.nombre || id).join(", ");
             return `
               <tr>
@@ -433,7 +435,7 @@ function seccionUsuarios() {
 function seccionCajas() {
   const cajas = obtener("cajas");
   const categorias = obtener("categorias");
-  const grupos = obtener("grupos");
+  const barras = obtener("barras");
   const sectores = obtener("sectores");
   const cobros = obtener("cobros");
   const turnos = obtener("turnos");
@@ -441,7 +443,7 @@ function seccionCajas() {
   return `
     <section class="kb-admin__section" id="seccion-cajas">
       <h2 class="kb-title">Cajas</h2>
-      <p class="kb-sub">Cajas de cobro, categorías que atienden, sectores y grupo de barra destino.</p>
+      <p class="kb-sub">Cajas de cobro, categorías que atienden, sectores y barra destino.</p>
 
       <input type="hidden" id="caja-id" value="">
       <div class="kb-card">
@@ -452,10 +454,10 @@ function seccionCajas() {
             <input type="text" class="kb-input" id="caja-nombre" placeholder="Ej. Caja 3 · Cerveza">
           </div>
           <div class="kb-field">
-            <label class="kb-label" for="caja-grupo">Grupo de barra destino</label>
-            <select class="kb-select" id="caja-grupo">
-              <option value="">— Sin grupo —</option>
-              ${opcionesHtml(grupos)}
+            <label class="kb-label" for="caja-barra">Barra destino</label>
+            <select class="kb-select" id="caja-barra">
+              <option value="">— Sin barra —</option>
+              ${opcionesHtml(barras)}
             </select>
           </div>
           <fieldset class="kb-field kb-field--wide">
@@ -484,7 +486,7 @@ function seccionCajas() {
       <div class="kb-tablewrap"><table class="kb-table kb-table--stack" id="tabla-cajas">
         <thead>
           <tr>
-            <th>Caja</th><th>Categorías</th><th>Sectores</th><th>Grupo de barra</th><th>Acciones</th>
+            <th>Caja</th><th>Categorías</th><th>Sectores</th><th>Barra</th><th>Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -497,13 +499,13 @@ function seccionCajas() {
               const s = sectores.find((x) => x.id === sid);
               return s ? s.nombre : sid;
             });
-            const grupo = grupos.find((g) => g.id === caja.grupoId);
+            const barra = barras.find((b) => b.id === caja.barraId);
             return `
               <tr>
                 <td data-label="Caja">${escaparHtml(caja.nombre)}</td>
                 <td data-label="Categorías"><div class="kb-tags">${cats.map((nombre) => `<span class="kb-tag" data-tono="secondary">${escaparHtml(nombre)}</span>`).join("") || "—"}</div></td>
                 <td data-label="Sectores"><div class="kb-tags">${secs.map((nombre) => `<span class="kb-tag" data-tono="info">${escaparHtml(nombre)}</span>`).join("") || "—"}</div></td>
-                <td data-label="Grupo de barra">${grupo ? escaparHtml(grupo.nombre) : "—"}</td>
+                <td data-label="Barra">${barra ? escaparHtml(barra.nombre) : "—"}</td>
                 <td data-label="Acciones">
                   <div class="kb-rowactions">
                     <button class="kb-iconbtn kb-iconbtn--sm" type="button" title="Editar caja"
@@ -529,8 +531,12 @@ function seccionCajas() {
             const cobrosCaja = cobros.filter(
               (c) => c.cajaId === caja.id && c.hora?.startsWith(op.fecha),
             );
-            const pos = cobrosCaja.filter((c) => c.metodo === "POS").reduce((s, c) => s + Number(c.monto || 0), 0);
-            const efectivo = cobrosCaja.filter((c) => c.metodo === "efectivo").reduce((s, c) => s + Number(c.monto || 0), 0);
+            const pos = cobrosCaja.reduce((s, c) => s + (
+              c.montoPos != null ? Number(c.montoPos) : (c.metodo === "POS" ? Number(c.monto || 0) : 0)
+            ), 0);
+            const efectivo = cobrosCaja.reduce((s, c) => s + (
+              c.montoEfectivo != null ? Number(c.montoEfectivo) : (c.metodo === "efectivo" ? Number(c.monto || 0) : 0)
+            ), 0);
             const turno = turnos.find((t) => t.cajaId === caja.id && t.fecha === op.fecha);
             return `<tr>
               <td data-label="Caja">${escaparHtml(caja.nombre)}</td>
@@ -546,91 +552,121 @@ function seccionCajas() {
     </section>`;
 }
 
-function seccionProgramacion() {
-  const programacion = obtener("programacion");
-  const usuarios = obtener("usuarios");
+function seccionBarras() {
+  const barras = obtener("barras");
   const cajas = obtener("cajas");
-  const grupos = obtener("grupos");
   const sectores = obtener("sectores");
-  const op = contextoOperacion();
-  const mozos = usuarios.filter((u) => u.rol === "mozo" && u.activo);
-
+  const usuarios = obtener("usuarios");
   return `
-    <section class="kb-admin__section" id="seccion-programacion">
-      <h2 class="kb-title">Grupos y programación</h2>
-      <p class="kb-sub">Agrupa al personal de barra y asigna grupos, mozos, cajas y sectores por fecha.</p>
+    <section class="kb-admin__section" id="seccion-barras">
+      <h2 class="kb-title">Barras</h2>
+      <p class="kb-sub">Configura cada barra del local: nombre, personal de atención y de barra, caja vinculada y sectores a los que atiende.</p>
 
-      <h3 class="kb-admin__subtitle">Grupos de atención</h3>
-      <input type="hidden" id="grupo-id" value="">
+      <input type="hidden" id="barra-id" value="">
       <div class="kb-card">
-        <p class="kb-panel__title">Datos del grupo</p>
+        <p class="kb-panel__title">Datos de la barra</p>
         <div class="kb-form">
           <div class="kb-field">
-            <label class="kb-label" for="grupo-nombre">Nombre del grupo</label>
-            <input type="text" class="kb-input" id="grupo-nombre" placeholder="Ej. Bartenders noche">
+            <label class="kb-label" for="barra-nombre">Nombre de la barra</label>
+            <input type="text" class="kb-input" id="barra-nombre" placeholder="Ej. Barra de tragos">
           </div>
-          <fieldset class="kb-field">
-            <legend class="kb-label">Tipo</legend>
-            <div class="kb-chips" id="grupo-tipo">
-              <label class="kb-chipcheck">
-                <input type="radio" name="grupo-tipo" value="bartender" checked>
-                <span>Bartender</span>
-              </label>
-              <label class="kb-chipcheck">
-                <input type="radio" name="grupo-tipo" value="atencion_barra">
-                <span>Atención en barra</span>
-              </label>
-            </div>
-          </fieldset>
           <div class="kb-field">
-            <label class="kb-label" for="grupo-caja">Caja vinculada</label>
-            <select class="kb-select" id="grupo-caja">
+            <label class="kb-label" for="barra-tipo">Tipo de barra</label>
+            <select class="kb-select" id="barra-tipo">
+              <option value="bartender">Bartender (preparación)</option>
+              <option value="atencion_barra">Atención en barra</option>
+            </select>
+          </div>
+          <div class="kb-field">
+            <label class="kb-label" for="barra-caja">Caja vinculada</label>
+            <select class="kb-select" id="barra-caja">
               <option value="">— Sin caja —</option>
               ${opcionesHtml(cajas)}
             </select>
           </div>
+          <div class="kb-field">
+            <label class="kb-label" for="barra-personal-atencion">Personal de atención</label>
+            <input type="number" class="kb-input" id="barra-personal-atencion" min="0" max="20" value="2">
+            <p class="kb-hint">Límite de personas que atienden mesas desde esta barra.</p>
+          </div>
+          <div class="kb-field">
+            <label class="kb-label" for="barra-personal-barra">Personal de barra</label>
+            <input type="number" class="kb-input" id="barra-personal-barra" min="0" max="20" value="2">
+            <p class="kb-hint">Límite de personas que preparan detrás de la barra.</p>
+          </div>
           <fieldset class="kb-field kb-field--wide">
-            <legend class="kb-label">Categorías</legend>
-            <div class="kb-chips" id="grupo-categorias">${chipsHtml(obtener("categorias"))}</div>
+            <legend class="kb-label">Sectores atendidos</legend>
+            <div class="kb-chips" id="barra-sectores">${chipsHtml(sectores)}</div>
           </fieldset>
           <fieldset class="kb-field kb-field--wide">
-            <legend class="kb-label">Miembros</legend>
-            <div class="kb-chips" id="grupo-miembros">${chipsHtml(usuarios.filter((u) => ["bartender", "atencion_barra"].includes(u.rol)))}</div>
+            <legend class="kb-label">Miembros (usuarios de barra)</legend>
+            <div class="kb-chips" id="barra-miembros">${chipsHtml(usuarios.filter((u) => ["bartender", "atencion_barra"].includes(u.rol)))}</div>
           </fieldset>
           <div class="kb-field kb-field--wide">
             <div class="kb-actions">
-              <button class="kb-btn kb-btn--primary" type="button" data-accion="guardar-grupo">Guardar grupo</button>
-              <button class="kb-btn kb-btn--ghost" type="button" data-accion="limpiar-grupo">Limpiar formulario</button>
+              <button class="kb-btn kb-btn--primary" type="button" data-accion="guardar-barra">Guardar barra</button>
+              <button class="kb-btn kb-btn--ghost" type="button" data-accion="limpiar-barra">Limpiar formulario</button>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="kb-tablewrap"><table class="kb-table kb-table--stack" id="tabla-grupos">
+      <div class="kb-toolbar">
+        <label class="kb-search" for="buscar-barras">
+          ${icono("buscar")}
+          <input class="kb-input" type="search" id="buscar-barras" data-filtro-tabla="#tabla-barras" placeholder="Buscar barra, tipo o sector…">
+        </label>
+      </div>
+      <div class="kb-tablewrap"><table class="kb-table kb-table--stack" id="tabla-barras">
         <thead>
-          <tr><th>Grupo</th><th>Tipo</th><th>Caja</th><th>Miembros</th><th>Acciones</th></tr>
+          <tr>
+            <th>Barra</th><th>Tipo</th><th>Caja</th><th>Personal atención</th><th>Personal barra</th><th>Sectores</th><th>Acciones</th>
+          </tr>
         </thead>
         <tbody>
-          ${grupos.map((g) => {
-            const caja = cajas.find((c) => c.id === g.cajaId);
-            const miembros = (g.miembros || []).map((id) => usuarios.find((u) => u.id === id)?.nombre || id);
+          ${barras.map((b) => {
+            const caja = cajas.find((c) => c.id === b.cajaId);
+            const secs = (b.sectorIds || []).map((sid) => {
+              const s = sectores.find((x) => x.id === sid);
+              return s ? s.nombre : sid;
+            });
+            const miembros = (b.miembros || []).map((id) => usuarios.find((u) => u.id === id)?.nombre || id);
             return `<tr>
-              <td data-label="Grupo">${escaparHtml(g.nombre)}</td>
-              <td data-label="Tipo">${escaparHtml(NOMBRE_ROL[g.tipo] || g.tipo)}</td>
+              <td data-label="Barra">${escaparHtml(b.nombre)}</td>
+              <td data-label="Tipo">${b.tipo === "bartender" ? "Bartender" : "Atención en barra"}</td>
               <td data-label="Caja">${escaparHtml(caja?.nombre || "—")}</td>
-              <td data-label="Miembros"><div class="kb-tags">${miembros.map((nombre) => `<span class="kb-tag" data-tono="info">${escaparHtml(nombre)}</span>`).join("") || "—"}</div></td>
+              <td class="num" data-label="Personal atención">${b.personalAtencion || "—"}</td>
+              <td class="num" data-label="Personal barra">${b.personalBarra || "—"}</td>
+              <td data-label="Sectores"><div class="kb-tags">${secs.map((nombre) => `<span class="kb-tag" data-tono="info">${escaparHtml(nombre)}</span>`).join("") || "—"}</div></td>
               <td data-label="Acciones">
                 <div class="kb-rowactions">
-                  <button class="kb-iconbtn kb-iconbtn--sm" type="button" title="Editar grupo"
-                          aria-label="Editar ${escaparHtml(g.nombre)}"
-                          data-accion="editar-grupo" data-grupo-id="${g.id}">${icono("editar")}</button>
+                  <button class="kb-iconbtn kb-iconbtn--sm" type="button" title="Editar barra"
+                          aria-label="Editar ${escaparHtml(b.nombre)}"
+                          data-accion="editar-barra" data-barra-id="${b.id}">${icono("editar")}</button>
                 </div>
               </td>
             </tr>`;
           }).join("")}
         </tbody>
       </table></div>
-      ${grupos.length ? "" : `<div class="kb-empty">${icono("usuario")}<strong>Sin grupos</strong><span>Crea el primer grupo de atención.</span></div>`}
+      ${barras.length ? "" : `<div class="kb-empty">${icono("copa")}<strong>Sin barras</strong><span>Crea la primera barra para organizar la atención y el cobro.</span></div>`}
+      <div class="kb-empty" data-sin-resultados hidden>${icono("buscar")}<strong>Sin coincidencias</strong><span>Prueba con otro nombre de barra.</span></div>
+    </section>`;
+}
+
+function seccionProgramacion() {
+  const programacion = obtener("programacion");
+  const usuarios = obtener("usuarios");
+  const cajas = obtener("cajas");
+  const barras = obtener("barras");
+  const sectores = obtener("sectores");
+  const op = contextoOperacion();
+  const mozos = usuarios.filter((u) => u.rol === "mozo" && u.activo);
+
+  return `
+    <section class="kb-admin__section" id="seccion-programacion">
+      <h2 class="kb-title">Programación</h2>
+      <p class="kb-sub">Asigna mozos, barras y sectores por fecha.</p>
 
       <h3 class="kb-admin__subtitle">Programación por fecha</h3>
       <div class="kb-card">
@@ -646,12 +682,8 @@ function seccionProgramacion() {
             <div class="kb-chips" id="prog-mozos">${chipsHtml(mozos)}</div>
           </fieldset>
           <fieldset class="kb-field">
-            <legend class="kb-label">Cajas</legend>
-            <div class="kb-chips" id="prog-cajas">${chipsHtml(cajas)}</div>
-          </fieldset>
-          <fieldset class="kb-field">
-            <legend class="kb-label">Grupos</legend>
-            <div class="kb-chips" id="prog-grupos">${chipsHtml(grupos)}</div>
+            <legend class="kb-label">Barras</legend>
+            <div class="kb-chips" id="prog-barras">${chipsHtml(barras)}</div>
           </fieldset>
           <fieldset class="kb-field kb-field--wide">
             <legend class="kb-label">Sectores</legend>
@@ -674,7 +706,7 @@ function seccionProgramacion() {
       <div class="kb-tablewrap"><table class="kb-table kb-table--stack" id="tabla-programacion">
         <thead>
           <tr>
-            <th>Fecha</th><th>Día</th><th>Mozos</th><th>Cajas</th><th>Grupos</th><th>Sectores</th><th>Acciones</th>
+            <th>Fecha</th><th>Día</th><th>Mozos</th><th>Barras</th><th>Sectores</th><th>Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -684,13 +716,9 @@ function seccionProgramacion() {
               const u = usuarios.find((x) => x.id === id);
               return u ? u.nombre : id;
             });
-            const c = (entrada.cajas || []).map((id) => {
-              const caja = cajas.find((x) => x.id === id);
-              return caja ? caja.nombre : id;
-            });
-            const g = (entrada.grupos || []).map((id) => {
-              const grupo = grupos.find((x) => x.id === id);
-              return grupo ? grupo.nombre : id;
+            const bs = (entrada.barras || []).map((id) => {
+              const barra = barras.find((x) => x.id === id);
+              return barra ? barra.nombre : id;
             });
             const s = (entrada.sectores || []).map((id) => {
               const sec = sectores.find((x) => x.id === id);
@@ -701,8 +729,7 @@ function seccionProgramacion() {
                 <td data-label="Fecha">${entrada.fecha}</td>
                 <td data-label="Día">${diaNombre}</td>
                 <td data-label="Mozos"><div class="kb-tags">${mozosNombres.map((nombre) => `<span class="kb-tag" data-tono="secondary">${escaparHtml(nombre)}</span>`).join("") || "—"}</div></td>
-                <td data-label="Cajas"><div class="kb-tags">${c.map((nombre) => `<span class="kb-tag" data-tono="info">${escaparHtml(nombre)}</span>`).join("") || "—"}</div></td>
-                <td data-label="Grupos"><div class="kb-tags">${g.map((nombre) => `<span class="kb-tag" data-tono="gold">${escaparHtml(nombre)}</span>`).join("") || "—"}</div></td>
+                <td data-label="Barras"><div class="kb-tags">${bs.map((nombre) => `<span class="kb-tag" data-tono="info">${escaparHtml(nombre)}</span>`).join("") || "—"}</div></td>
                 <td data-label="Sectores"><div class="kb-tags">${s.map((nombre) => `<span class="kb-tag" data-tono="orange">${escaparHtml(nombre)}</span>`).join("") || "—"}</div></td>
                 <td data-label="Acciones">
                   <div class="kb-rowactions">
@@ -715,7 +742,7 @@ function seccionProgramacion() {
           }).join("")}
         </tbody>
       </table></div>
-      ${programacion.length ? "" : `<div class="kb-empty">${icono("reloj")}<strong>Sin programación</strong><span>Asigna mozos, cajas y sectores para una fecha.</span></div>`}
+      ${programacion.length ? "" : `<div class="kb-empty">${icono("reloj")}<strong>Sin programación</strong><span>Asigna mozos, barras y sectores para una fecha.</span></div>`}
       <div class="kb-empty" data-sin-resultados hidden>${icono("buscar")}<strong>Sin coincidencias</strong><span>Prueba con otra fecha o nombre.</span></div>
     </section>`;
 }
@@ -793,7 +820,7 @@ function seccionReportes() {
   const mermas = obtener("mermas");
   const inventario = obtener("inventario");
   const movimientos = obtener("movimientosAlmacen");
-  const grupos = obtener("grupos");
+  const barras = obtener("barras");
   const cajas = obtener("cajas").map((c) => c.id);
 
   const filas = [];
@@ -806,7 +833,7 @@ function seccionReportes() {
       movimientos,
       subpedidos,
       mermas,
-      grupos,
+      barras,
       actual: { almacen: actualAlmacen },
     });
     const almacen = conciliacion.almacen;
@@ -957,6 +984,7 @@ export function montar(contenedor) {
       sectores: seccionSectores(),
       usuarios: seccionUsuarios(),
       cajas: seccionCajas(),
+      barras: seccionBarras(),
       programacion: seccionProgramacion(),
       mermas: seccionMermas(),
       reportes: seccionReportes(),
@@ -1025,7 +1053,7 @@ export function montar(contenedor) {
       contenedor.querySelector("#usr-rol").value = u.rol;
       contenedor.querySelector("#usr-sector").value = (u.sectorIds || [])[0] || "";
       contenedor.querySelector("#usr-caja").value = u.cajaId || "";
-      contenedor.querySelector("#usr-grupo").value = u.grupoId || "";
+      contenedor.querySelector("#usr-barra").value = u.barraId || "";
       contenedor.querySelector("#usr-nombre").focus();
       return;
     }
@@ -1043,7 +1071,7 @@ export function montar(contenedor) {
       const rol = contenedor.querySelector("#usr-rol").value;
       const sectorId = contenedor.querySelector("#usr-sector").value;
       const cajaId = contenedor.querySelector("#usr-caja").value;
-      const grupoId = contenedor.querySelector("#usr-grupo").value;
+      const barraId = contenedor.querySelector("#usr-barra").value;
 
       if (!nombre || !usuarioNombre || !clave) {
         aviso("Nombre, usuario y contraseña son obligatorios.", { tipo: "error" });
@@ -1067,20 +1095,20 @@ export function montar(contenedor) {
         };
         delete nuevo.sectorIds;
         delete nuevo.cajaId;
-        delete nuevo.grupoId;
+        delete nuevo.barraId;
         if (rol === "mozo" && sectorId) nuevo.sectorIds = [sectorId];
         if (rol === "cajero" && cajaId) nuevo.cajaId = cajaId;
-        if (["bartender", "atencion_barra"].includes(rol) && grupoId) nuevo.grupoId = grupoId;
+        if (["bartender", "atencion_barra"].includes(rol) && barraId) nuevo.barraId = barraId;
 
         if (idx >= 0) datos.usuarios[idx] = nuevo;
         else datos.usuarios.push(nuevo);
 
-        // Mantiene sincronizados los miembros de los grupos de barra.
-        for (const grupo of datos.grupos) {
-          const miembros = new Set(grupo.miembros || []);
+        // Mantiene sincronizados los miembros de las barras.
+        for (const barra of datos.barras) {
+          const miembros = new Set(barra.miembros || []);
           miembros.delete(nuevo.id);
-          if (nuevo.grupoId === grupo.id) miembros.add(nuevo.id);
-          grupo.miembros = [...miembros];
+          if (nuevo.barraId === barra.id) miembros.add(nuevo.id);
+          barra.miembros = [...miembros];
         }
       });
       limpiarFormularioUsuario(contenedor);
@@ -1094,7 +1122,7 @@ export function montar(contenedor) {
       if (!caja) return;
       contenedor.querySelector("#caja-id").value = caja.id;
       contenedor.querySelector("#caja-nombre").value = caja.nombre;
-      contenedor.querySelector("#caja-grupo").value = caja.grupoId || "";
+      contenedor.querySelector("#caja-barra").value = caja.barraId || "";
       marcarSeleccion(contenedor.querySelector("#caja-categorias"), caja.categoriaIds || []);
       marcarSeleccion(contenedor.querySelector("#caja-sectores"), caja.sectorIds || []);
       contenedor.querySelector("#caja-nombre").focus();
@@ -1111,7 +1139,7 @@ export function montar(contenedor) {
       const nombre = contenedor.querySelector("#caja-nombre").value.trim();
       const categoriaIds = listaIds(contenedor.querySelector("#caja-categorias"));
       const sectorIds = listaIds(contenedor.querySelector("#caja-sectores"));
-      const grupoId = contenedor.querySelector("#caja-grupo").value;
+      const barraId = contenedor.querySelector("#caja-barra").value;
       if (!nombre || !categoriaIds.length) {
         aviso("La caja necesita nombre y al menos una categoría.", { tipo: "error" });
         return;
@@ -1119,7 +1147,7 @@ export function montar(contenedor) {
       transaccion((datos) => {
         const idx = datos.cajas.findIndex((c) => c.id === id);
         const base = idx >= 0 ? datos.cajas[idx] : { id: nuevoId("caja") };
-        const nuevo = { ...base, nombre, categoriaIds, sectorIds, grupoId };
+        const nuevo = { ...base, nombre, categoriaIds, sectorIds, barraId };
         if (idx >= 0) datos.cajas[idx] = nuevo;
         else datos.cajas.push(nuevo);
       });
@@ -1129,45 +1157,49 @@ export function montar(contenedor) {
       return;
     }
 
-    if (evento.target.matches("[data-accion='editar-grupo']")) {
-      const grupo = obtener("grupos").find((g) => g.id === evento.target.dataset.grupoId);
-      if (!grupo) return;
-      contenedor.querySelector("#grupo-id").value = grupo.id;
-      contenedor.querySelector("#grupo-nombre").value = grupo.nombre;
-      marcarSeleccion(contenedor.querySelector("#grupo-tipo"), [grupo.tipo]);
-      contenedor.querySelector("#grupo-caja").value = grupo.cajaId || "";
-      marcarSeleccion(contenedor.querySelector("#grupo-categorias"), grupo.categoriaIds || []);
-      marcarSeleccion(contenedor.querySelector("#grupo-miembros"), grupo.miembros || []);
-      contenedor.querySelector("#grupo-nombre").focus();
+    if (evento.target.matches("[data-accion='editar-barra']")) {
+      const barra = obtener("barras").find((b) => b.id === evento.target.dataset.barraId);
+      if (!barra) return;
+      contenedor.querySelector("#barra-id").value = barra.id;
+      contenedor.querySelector("#barra-nombre").value = barra.nombre;
+      contenedor.querySelector("#barra-tipo").value = barra.tipo;
+      contenedor.querySelector("#barra-caja").value = barra.cajaId || "";
+      contenedor.querySelector("#barra-personal-atencion").value = barra.personalAtencion || 2;
+      contenedor.querySelector("#barra-personal-barra").value = barra.personalBarra || 2;
+      marcarSeleccion(contenedor.querySelector("#barra-sectores"), barra.sectorIds || []);
+      marcarSeleccion(contenedor.querySelector("#barra-miembros"), barra.miembros || []);
+      contenedor.querySelector("#barra-nombre").focus();
       return;
     }
 
-    if (evento.target.matches("[data-accion='limpiar-grupo']")) {
-      limpiarFormularioGrupo(contenedor);
+    if (evento.target.matches("[data-accion='limpiar-barra']")) {
+      limpiarFormularioBarra(contenedor);
       return;
     }
 
-    if (evento.target.matches("[data-accion='guardar-grupo']")) {
-      const id = contenedor.querySelector("#grupo-id").value;
-      const nombre = contenedor.querySelector("#grupo-nombre").value.trim();
-      const tipo = contenedor.querySelector("#grupo-tipo input:checked")?.value || "bartender";
-      const cajaId = contenedor.querySelector("#grupo-caja").value;
-      const categoriaIds = listaIds(contenedor.querySelector("#grupo-categorias"));
-      const miembros = listaIds(contenedor.querySelector("#grupo-miembros"));
+    if (evento.target.matches("[data-accion='guardar-barra']")) {
+      const id = contenedor.querySelector("#barra-id").value;
+      const nombre = contenedor.querySelector("#barra-nombre").value.trim();
+      const tipo = contenedor.querySelector("#barra-tipo").value;
+      const cajaId = contenedor.querySelector("#barra-caja").value;
+      const personalAtencion = Number(contenedor.querySelector("#barra-personal-atencion").value) || 2;
+      const personalBarra = Number(contenedor.querySelector("#barra-personal-barra").value) || 2;
+      const sectorIds = listaIds(contenedor.querySelector("#barra-sectores"));
+      const miembros = listaIds(contenedor.querySelector("#barra-miembros"));
       if (!nombre) {
-        aviso("El grupo necesita un nombre.", { tipo: "error" });
+        aviso("La barra necesita un nombre.", { tipo: "error" });
         return;
       }
       transaccion((datos) => {
-        const idx = datos.grupos.findIndex((g) => g.id === id);
-        const base = idx >= 0 ? datos.grupos[idx] : { id: nuevoId("grupo") };
-        const nuevo = { ...base, nombre, tipo, cajaId, categoriaIds, miembros };
-        if (idx >= 0) datos.grupos[idx] = nuevo;
-        else datos.grupos.push(nuevo);
+        const idx = datos.barras.findIndex((b) => b.id === id);
+        const base = idx >= 0 ? datos.barras[idx] : { id: nuevoId("barra") };
+        const nuevo = { ...base, nombre, tipo, cajaId, personalAtencion, personalBarra, sectorIds, miembros };
+        if (idx >= 0) datos.barras[idx] = nuevo;
+        else datos.barras.push(nuevo);
       });
-      limpiarFormularioGrupo(contenedor);
+      limpiarFormularioBarra(contenedor);
       renderSeccion(seccionActiva);
-      aviso("Grupo guardado.", { tipo: "exito" });
+      aviso("Barra guardada.", { tipo: "exito" });
       return;
     }
 
@@ -1177,8 +1209,7 @@ export function montar(contenedor) {
       if (!entrada) return;
       contenedor.querySelector("#prog-fecha").value = entrada.fecha;
       marcarSeleccion(contenedor.querySelector("#prog-mozos"), entrada.mozos || []);
-      marcarSeleccion(contenedor.querySelector("#prog-cajas"), entrada.cajas || []);
-      marcarSeleccion(contenedor.querySelector("#prog-grupos"), entrada.grupos || []);
+      marcarSeleccion(contenedor.querySelector("#prog-barras"), entrada.barras || []);
       marcarSeleccion(contenedor.querySelector("#prog-sectores"), entrada.sectores || []);
       contenedor.querySelector("#prog-fecha").focus();
       return;
@@ -1193,8 +1224,7 @@ export function montar(contenedor) {
       const programacion = obtener("programacion");
       const existente = programacion.find((p) => p.fecha === fecha);
       const mozos = listaIds(contenedor.querySelector("#prog-mozos"));
-      const cajas = listaIds(contenedor.querySelector("#prog-cajas"));
-      const grupos = listaIds(contenedor.querySelector("#prog-grupos"));
+      const barras = listaIds(contenedor.querySelector("#prog-barras"));
       const sectores = listaIds(contenedor.querySelector("#prog-sectores"));
 
       transaccion((datos) => {
@@ -1216,8 +1246,7 @@ export function montar(contenedor) {
         const nueva = {
           ...base,
           mozos,
-          cajas,
-          grupos,
+          barras,
           sectores,
           asignacionesMozos,
         };
@@ -1365,22 +1394,24 @@ function limpiarFormularioUsuario(contenedor) {
   contenedor.querySelector("#usr-rol").value = "mozo";
   contenedor.querySelector("#usr-sector").value = "";
   contenedor.querySelector("#usr-caja").value = "";
-  contenedor.querySelector("#usr-grupo").value = "";
+  contenedor.querySelector("#usr-barra").value = "";
 }
 
 function limpiarFormularioCaja(contenedor) {
   contenedor.querySelector("#caja-id").value = "";
   contenedor.querySelector("#caja-nombre").value = "";
-  contenedor.querySelector("#caja-grupo").value = "";
+  contenedor.querySelector("#caja-barra").value = "";
   marcarSeleccion(contenedor.querySelector("#caja-categorias"), []);
   marcarSeleccion(contenedor.querySelector("#caja-sectores"), []);
 }
 
-function limpiarFormularioGrupo(contenedor) {
-  contenedor.querySelector("#grupo-id").value = "";
-  contenedor.querySelector("#grupo-nombre").value = "";
-  marcarSeleccion(contenedor.querySelector("#grupo-tipo"), ["bartender"]);
-  contenedor.querySelector("#grupo-caja").value = "";
-  marcarSeleccion(contenedor.querySelector("#grupo-categorias"), []);
-  marcarSeleccion(contenedor.querySelector("#grupo-miembros"), []);
+function limpiarFormularioBarra(contenedor) {
+  contenedor.querySelector("#barra-id").value = "";
+  contenedor.querySelector("#barra-nombre").value = "";
+  contenedor.querySelector("#barra-tipo").value = "bartender";
+  contenedor.querySelector("#barra-caja").value = "";
+  contenedor.querySelector("#barra-personal-atencion").value = 2;
+  contenedor.querySelector("#barra-personal-barra").value = 2;
+  marcarSeleccion(contenedor.querySelector("#barra-sectores"), []);
+  marcarSeleccion(contenedor.querySelector("#barra-miembros"), []);
 }

@@ -4,6 +4,8 @@
     "nombre": "Pilsen Callao",
     "categoriaId": "cerveza",
     "precio": 10.0,
+    "minStock": 20,
+    "maxStock": 120,
     "activo": true
   },
   {
@@ -11,6 +13,8 @@
     "nombre": "Cusqueña",
     "categoriaId": "cerveza",
     "precio": 12.0,
+    "minStock": 20,
+    "maxStock": 120,
     "activo": true
   },
   {
@@ -18,6 +22,8 @@
     "nombre": "Cristal",
     "categoriaId": "cerveza",
     "precio": 10.0,
+    "minStock": 20,
+    "maxStock": 120,
     "activo": true
   },
   {
@@ -25,6 +31,8 @@
     "nombre": "Corona",
     "categoriaId": "cerveza",
     "precio": 15.0,
+    "minStock": 12,
+    "maxStock": 80,
     "activo": true
   },
   {
@@ -32,6 +40,8 @@
     "nombre": "Heineken",
     "categoriaId": "cerveza",
     "precio": 16.0,
+    "minStock": 12,
+    "maxStock": 80,
     "activo": true
   },
   {
@@ -39,6 +49,8 @@
     "nombre": "Cerveza artesanal de la casa",
     "categoriaId": "cerveza",
     "precio": 18.0,
+    "minStock": 8,
+    "maxStock": 60,
     "activo": true
   },
   {
@@ -46,6 +58,8 @@
     "nombre": "Cerveza negra",
     "categoriaId": "cerveza",
     "precio": 14.0,
+    "minStock": 10,
+    "maxStock": 60,
     "activo": true
   },
   {
@@ -53,6 +67,8 @@
     "nombre": "Cerveza de trigo",
     "categoriaId": "cerveza",
     "precio": 15.0,
+    "minStock": 10,
+    "maxStock": 60,
     "activo": true
   },
   {
@@ -60,6 +76,8 @@
     "nombre": "Agua mineral",
     "categoriaId": "bebida",
     "precio": 5.0,
+    "minStock": 24,
+    "maxStock": 120,
     "activo": true
   },
   {
@@ -67,6 +85,8 @@
     "nombre": "Coca-Cola",
     "categoriaId": "bebida",
     "precio": 7.0,
+    "minStock": 24,
+    "maxStock": 120,
     "activo": true
   },
   {
@@ -74,6 +94,8 @@
     "nombre": "Inca Kola",
     "categoriaId": "bebida",
     "precio": 7.0,
+    "minStock": 24,
+    "maxStock": 120,
     "activo": true
   },
   {
@@ -81,6 +103,8 @@
     "nombre": "Fanta",
     "categoriaId": "bebida",
     "precio": 7.0,
+    "minStock": 12,
+    "maxStock": 80,
     "activo": true
   },
   {
@@ -88,6 +112,8 @@
     "nombre": "Sprite",
     "categoriaId": "bebida",
     "precio": 7.0,
+    "minStock": 12,
+    "maxStock": 80,
     "activo": true
   },
   {
@@ -95,6 +121,8 @@
     "nombre": "Red Bull",
     "categoriaId": "bebida",
     "precio": 12.0,
+    "minStock": 10,
+    "maxStock": 60,
     "activo": true
   },
   {
@@ -102,6 +130,8 @@
     "nombre": "Electrolight",
     "categoriaId": "bebida",
     "precio": 8.0,
+    "minStock": 10,
+    "maxStock": 60,
     "activo": true
   },
   {
@@ -109,6 +139,8 @@
     "nombre": "Jugo de maracuyá",
     "categoriaId": "bebida",
     "precio": 9.0,
+    "minStock": 10,
+    "maxStock": 60,
     "activo": true
   },
   {
@@ -116,6 +148,8 @@
     "nombre": "Jarra de chicha morada",
     "categoriaId": "bebida",
     "precio": 12.0,
+    "minStock": 8,
+    "maxStock": 40,
     "activo": true
   },
   {
@@ -123,6 +157,8 @@
     "nombre": "Botella de vino tinto",
     "categoriaId": "bebida",
     "precio": 45.0,
+    "minStock": 6,
+    "maxStock": 30,
     "activo": true
   },
   {
@@ -130,6 +166,8 @@
     "nombre": "Daiquiri de uva",
     "categoriaId": "trago",
     "precio": 22.0,
+    "minStock": 15,
+    "maxStock": 60,
     "activo": true
   },
   {
@@ -137,6 +175,8 @@
     "nombre": "Michelada",
     "categoriaId": "trago",
     "precio": 18.0,
+    "minStock": 15,
+    "maxStock": 60,
     "activo": true
   },
   {
@@ -144,6 +184,8 @@
     "nombre": "Mojito",
     "categoriaId": "trago",
     "precio": 24.0,
+    "minStock": 15,
+    "maxStock": 60,
     "activo": true
   },
   {
@@ -151,6 +193,8 @@
     "nombre": "Pisco sour",
     "categoriaId": "trago",
     "precio": 25.0,
+    "minStock": 15,
+    "maxStock": 60,
     "activo": true
   },
   {
@@ -158,6 +202,8 @@
     "nombre": "Cuba libre",
     "categoriaId": "trago",
     "precio": 24.0,
+    "minStock": 15,
+    "maxStock": 60,
     "activo": true
   },
   {
@@ -165,6 +211,8 @@
     "nombre": "Gin tonic",
     "categoriaId": "trago",
     "precio": 26.0,
+    "minStock": 12,
+    "maxStock": 50,
     "activo": true
   },
   {
@@ -172,6 +220,8 @@
     "nombre": "Tequila shot",
     "categoriaId": "trago",
     "precio": 15.0,
+    "minStock": 12,
+    "maxStock": 50,
     "activo": true
   },
   {
@@ -179,6 +229,8 @@
     "nombre": "Whisky doble",
     "categoriaId": "trago",
     "precio": 30.0,
+    "minStock": 8,
+    "maxStock": 40,
     "activo": true
   },
   {
@@ -186,6 +238,8 @@
     "nombre": "Piña colada",
     "categoriaId": "trago",
     "precio": 26.0,
+    "minStock": 10,
+    "maxStock": 40,
     "activo": true
   },
   {
@@ -193,6 +247,8 @@
     "nombre": "Caipirinha",
     "categoriaId": "trago",
     "precio": 24.0,
+    "minStock": 10,
+    "maxStock": 40,
     "activo": true
   }
 ]

@@ -83,7 +83,7 @@ export function ejecutarPruebas() {
   const productos = obtener("productos");
   const categorias = obtener("categorias");
   const cajas = obtener("cajas");
-  const grupos = obtener("grupos");
+  const barras = obtener("barras");
   const usuarios = obtener("usuarios");
   const sectores = obtener("sectores");
   const programacion = obtener("programacion");
@@ -108,12 +108,12 @@ export function ejecutarPruebas() {
     const resumen = subpedidos.map((sub) => ({
       caja: sub.cajaId,
       monto: sub.monto,
-      grupo: sub.grupoId,
+      barra: sub.barraId,
     }));
     return comparar(
       [
-        { caja: "caja-cerveza", monto: 60, grupo: "grupo-barra" },
-        { caja: "caja-tragos", monto: 110, grupo: "grupo-bartender" },
+        { caja: "caja-cerveza", monto: 60, barra: "barra-cerveza" },
+        { caja: "caja-tragos", monto: 110, barra: "barra-bartender" },
       ],
       resumen,
     );
@@ -413,23 +413,21 @@ export function ejecutarPruebas() {
   /* ---------------- Programación ---------------- */
   suite("Programación y sectorización");
 
-  caso("El viernes 13 hay personal y cajas programadas", () => {
+  caso("El viernes 13 hay personal y barras programadas", () => {
     const activos = activosDeFecha({
       programacion,
       fecha: "2026-11-13",
       usuarios,
       sectores,
-      cajas,
-      grupos,
+      barras,
       config,
     });
     return comparar(
-      { opera: true, mozos: 4, cajas: 2, grupos: 2, sectores: 4 },
+      { opera: true, mozos: 4, barras: 2, sectores: 4 },
       {
         opera: activos.esDiaOperacion,
         mozos: activos.mozos.length,
-        cajas: activos.cajas.length,
-        grupos: activos.grupos.length,
+        barras: activos.barras.length,
         sectores: activos.sectores.length,
       },
     );
@@ -445,8 +443,7 @@ export function ejecutarPruebas() {
           fecha: "2026-11-12",
           usuarios,
           sectores,
-          cajas,
-          grupos,
+          barras,
           config,
         }).mozos.length,
       },
@@ -461,7 +458,7 @@ export function ejecutarPruebas() {
         dias: ["domingo"],
         mozos: ["u-mozo1"],
         cajas: ["caja-cerveza"],
-        grupos: ["grupo-barra"],
+        barras: ["barra-cerveza"],
         sectores: ["sec-segundo"],
         asignacionesMozos: { "u-mozo1": ["sec-segundo"] },
       },
@@ -471,8 +468,7 @@ export function ejecutarPruebas() {
       fecha: "2026-11-15",
       usuarios,
       sectores,
-      cajas,
-      grupos,
+      barras,
       config,
     });
     return comparar(
@@ -506,7 +502,7 @@ export function ejecutarPruebas() {
 
   caso("La merma descuenta stock sin tocar la colección original", () => {
     const antes = stockDe(inventario, "cerveza-pilsen", "caja-cerveza");
-    const resultado = aplicarMerma(inventario, mermaCaja, { grupos });
+    const resultado = aplicarMerma(inventario, mermaCaja, { barras });
     return comparar(
       { ok: true, antes: 48, despues: 46, original: 48 },
       {
@@ -524,7 +520,7 @@ export function ejecutarPruebas() {
     const resultado = aplicarMerma(
       inventario,
       { ...mermaCaja, cantidad: 999 },
-      { grupos },
+      { barras },
     );
     return afirmar(
       !resultado.ok && resultado.motivo.includes("Stock insuficiente"),
@@ -533,7 +529,7 @@ export function ejecutarPruebas() {
     );
   });
 
-  caso("La merma de barra descuenta la caja del grupo", () => {
+  caso("La merma de barra descuenta la caja de la barra", () => {
     const resultado = aplicarMerma(
       inventario,
       {
@@ -541,10 +537,10 @@ export function ejecutarPruebas() {
         cantidad: 1,
         motivo: "Derrame",
         ubicacionTipo: "barra",
-        ubicacionId: "grupo-bartender",
+        ubicacionId: "barra-bartender",
         usuarioId: "u-bart1",
       },
-      { grupos },
+      { barras },
     );
     return comparar(
       { ok: true, ubicacion: "caja-tragos", stock: 29 },
@@ -572,7 +568,7 @@ export function ejecutarPruebas() {
       cantidad: 1,
       motivo: "Derrame",
       ubicacionTipo: "barra",
-      ubicacionId: "grupo-bartender",
+      ubicacionId: "barra-bartender",
       usuarioId: "u-bart1",
     });
     return comparar("pendiente", merma.estado);
@@ -666,11 +662,11 @@ export function ejecutarPruebas() {
           productoId: "trago-daiquiri-uva",
           cantidad: 1,
           ubicacionTipo: "barra",
-          ubicacionId: "grupo-bartender",
+          ubicacionId: "barra-bartender",
           estado: "confirmada",
         },
       ],
-      grupos,
+      barras,
     });
     return comparar(1, resultado.cajas["caja-tragos"].merma);
   });
@@ -685,11 +681,11 @@ export function ejecutarPruebas() {
           productoId: "trago-daiquiri-uva",
           cantidad: 1,
           ubicacionTipo: "barra",
-          ubicacionId: "grupo-bartender",
+          ubicacionId: "barra-bartender",
           estado: "pendiente",
         },
       ],
-      grupos,
+      barras,
     });
     return comparar(0, resultado.cajas["caja-tragos"].merma);
   });

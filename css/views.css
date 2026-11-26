@@ -253,6 +253,8 @@
 .kb-caja__report .kb-sub { margin-top: var(--e-3); }
 .kb-caja__close-fields { max-height: 55dvh; overflow: auto; }
 .kb-caja__count { min-width: 0; }
+.kb-caja__cambio { color: var(--success); font-weight: 700; font-variant-numeric: tabular-nums; }
+.kb-caja__cambio--falta { color: var(--danger); }
 
 @media (max-width: 640px) {
   .kb-caja__detail-total { flex-direction: column; align-items: flex-start; }
@@ -624,6 +626,13 @@
   .kb-mesa:hover { transform: none; }
   .kb-btn:active, .kb-btn:hover, .interruptor-tema:hover { transform: none; }
   .carrito-barra { animation: none; }
+}
+
+/* Input compacto para tablas de sugerencia de cantidad */
+.kb-input--small {
+  min-height: 32px;
+  padding: 0 var(--e-2);
+  font-size: var(--texto-xs);
 }
 
 /* ============================================================

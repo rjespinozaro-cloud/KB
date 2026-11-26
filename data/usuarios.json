@@ -76,7 +76,7 @@
     "clave": "1234",
     "rol": "bartender",
     "activo": true,
-    "grupoId": "grupo-bartender"
+    "barraId": "barra-bartender"
   },
   {
     "id": "u-bart2",
@@ -85,7 +85,7 @@
     "clave": "1234",
     "rol": "bartender",
     "activo": true,
-    "grupoId": "grupo-bartender"
+    "barraId": "barra-bartender"
   },
   {
     "id": "u-atencion1",
@@ -94,7 +94,7 @@
     "clave": "1234",
     "rol": "atencion_barra",
     "activo": true,
-    "grupoId": "grupo-barra"
+    "barraId": "barra-cerveza"
   },
   {
     "id": "u-atencion2",
@@ -103,7 +103,7 @@
     "clave": "1234",
     "rol": "atencion_barra",
     "activo": true,
-    "grupoId": "grupo-barra"
+    "barraId": "barra-cerveza"
   },
   {
     "id": "u-almacen",

@@ -11,7 +11,7 @@
       "sec-entrada",
       "sec-promos"
     ],
-    "grupoId": "grupo-barra"
+    "barraId": "barra-cerveza"
   },
   {
     "id": "caja-tragos",
@@ -24,6 +24,6 @@
       "sec-entrada",
       "sec-promos"
     ],
-    "grupoId": "grupo-bartender"
+    "barraId": "barra-bartender"
   }
 ]

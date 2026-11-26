@@ -8,13 +8,9 @@
       "u-mozo3",
       "u-mozo4"
     ],
-    "cajas": [
-      "caja-cerveza",
-      "caja-tragos"
-    ],
-    "grupos": [
-      "grupo-bartender",
-      "grupo-barra"
+    "barras": [
+      "barra-cerveza",
+      "barra-bartender"
     ],
     "sectores": [
       "sec-segundo",
@@ -47,13 +43,9 @@
       "u-mozo3",
       "u-mozo4"
     ],
-    "cajas": [
-      "caja-cerveza",
-      "caja-tragos"
-    ],
-    "grupos": [
-      "grupo-bartender",
-      "grupo-barra"
+    "barras": [
+      "barra-cerveza",
+      "barra-bartender"
     ],
     "sectores": [
       "sec-segundo",
@@ -86,13 +78,9 @@
       "u-mozo3",
       "u-mozo4"
     ],
-    "cajas": [
-      "caja-cerveza",
-      "caja-tragos"
-    ],
-    "grupos": [
-      "grupo-bartender",
-      "grupo-barra"
+    "barras": [
+      "barra-cerveza",
+      "barra-bartender"
     ],
     "sectores": [
       "sec-segundo",

@@ -1,9 +1,9 @@
 /**
  * Enrutamiento por categoría.
  *
- * Cada categoría pertenece a una caja y cada caja tiene un grupo de barra
- * destino. Los ítems de un pedido se agrupan por caja: si dos categorías van
- * a la misma caja, forman un solo subpedido.
+ * Cada categoría pertenece a una caja y cada caja tiene una barra destino.
+ * Los ítems de un pedido se agrupan por caja: si dos categorías van a la
+ * misma caja, forman un solo subpedido.
  */
 
 import { calcularTotales, subtotalItem } from "./montos.js";
@@ -62,7 +62,7 @@ export function resolverItem(item, productos) {
  * Divide un carrito en subpedidos, uno por caja.
  * @param {Array<{productoId: string, cantidad: number}>} items
  * @param {{productos: Array, categorias: Array, cajas: Array}} catalogo
- * @returns {Array<{cajaId: string, grupoId: string, categoriaIds: string[],
+ * @returns {Array<{cajaId: string, barraId: string, categoriaIds: string[],
  *   items: Array, monto: number, totales: {porCategoria: Object, total: number},
  *   estado: string}>}
  */
@@ -70,42 +70,38 @@ export function dividirEnSubpedidos(items, { productos, categorias, cajas }) {
   if (!items?.length) return [];
 
   const resueltos = items.map((item) => resolverItem(item, productos));
-  const grupos = new Map();
+  const porCaja = new Map();
 
   for (const item of resueltos) {
     const categoria = buscarCategoria(categorias, item.categoriaId);
     const caja = buscarCaja(cajas, categoria.cajaId);
 
-    if (!grupos.has(caja.id)) {
-      grupos.set(caja.id, {
+    if (!porCaja.has(caja.id)) {
+      porCaja.set(caja.id, {
         cajaId: caja.id,
-        grupoId: caja.grupoId || null,
+        barraId: caja.barraId || null,
         categoriaIds: [],
         items: [],
       });
     }
 
-    const grupo = grupos.get(caja.id);
-    grupo.items.push(item);
-    if (!grupo.categoriaIds.includes(item.categoriaId)) {
-      grupo.categoriaIds.push(item.categoriaId);
-    }
-    if (!grupo.grupoId) {
-      const grupoBarra = (cajas || []).find((c) => c.id === caja.id)?.grupoId;
-      grupo.grupoId = grupoBarra || null;
+    const subpedido = porCaja.get(caja.id);
+    subpedido.items.push(item);
+    if (!subpedido.categoriaIds.includes(item.categoriaId)) {
+      subpedido.categoriaIds.push(item.categoriaId);
     }
   }
 
   const ordenCajas = (cajas || []).map((caja) => caja.id);
-  const resultado = [...grupos.values()]
+  const resultado = [...porCaja.values()]
     .sort((a, b) => ordenCajas.indexOf(a.cajaId) - ordenCajas.indexOf(b.cajaId))
-    .map((grupo) => {
-      const totales = calcularTotales(grupo.items);
+    .map((subpedido) => {
+      const totales = calcularTotales(subpedido.items);
       return {
-        cajaId: grupo.cajaId,
-        grupoId: grupo.grupoId,
-        categoriaIds: grupo.categoriaIds,
-        items: grupo.items,
+        cajaId: subpedido.cajaId,
+        barraId: subpedido.barraId,
+        categoriaIds: subpedido.categoriaIds,
+        items: subpedido.items,
         monto: totales.total,
         totales,
         estado: "pendiente-cobro",

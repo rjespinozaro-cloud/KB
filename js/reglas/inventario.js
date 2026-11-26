@@ -2,7 +2,7 @@
  * Inventario y mermas.
  *
  * Una merma descuenta stock de su ubicación pero no cuenta como venta.
- * Las mermas de barra descuentan el stock de la caja vinculada al grupo.
+ * Las mermas de barra descuentan el stock de la caja vinculada a la barra.
  */
 
 export const MOTIVOS_MERMA = [
@@ -30,12 +30,15 @@ export function validarMerma(merma = {}) {
   if (!TIPOS_UBICACION.includes(merma.ubicacionTipo)) {
     errores.push("La ubicación no es válida.");
   }
-  if (!merma.usuarioId) errores.push("Falta el usuario que registra la merma.");
+  // `usuarioId` llega en el borrador; `registradoPor` es el campo guardado.
+  if (!merma.usuarioId && !merma.registradoPor) {
+    errores.push("Falta el usuario que registra la merma.");
+  }
   if (
     (merma.ubicacionTipo === "caja" || merma.ubicacionTipo === "barra") &&
     !merma.ubicacionId
   ) {
-    errores.push("Falta la caja o el grupo de la merma.");
+    errores.push("Falta la caja o la barra de la merma.");
   }
 
   return { valida: errores.length === 0, errores };
@@ -43,18 +46,18 @@ export function validarMerma(merma = {}) {
 
 /**
  * Ubicación física del stock que descuenta una merma.
- * Las mermas de barra salen de la caja vinculada al grupo.
+ * Las mermas de barra salen de la caja vinculada a la barra.
  */
-export function ubicacionDeMerma(merma, { grupos = [] } = {}) {
+export function ubicacionDeMerma(merma, { barras = [] } = {}) {
   if (merma.ubicacionTipo === "almacen") return "almacen";
   if (merma.ubicacionTipo === "caja") return merma.ubicacionId;
 
   if (merma.ubicacionTipo === "barra") {
-    const grupo = grupos.find((g) => g.id === merma.ubicacionId);
-    if (!grupo?.cajaId) {
-      throw new Error(`El grupo ${merma.ubicacionId} no tiene caja vinculada.`);
+    const barra = barras.find((b) => b.id === merma.ubicacionId);
+    if (!barra?.cajaId) {
+      throw new Error(`La barra ${merma.ubicacionId} no tiene caja vinculada.`);
     }
-    return grupo.cajaId;
+    return barra.cajaId;
   }
 
   throw new Error(`Ubicación de merma desconocida: ${merma.ubicacionTipo}`);
@@ -75,13 +78,13 @@ export function stockDe(inventario = [], productoId, ubicacion) {
  *   stockAnterior: number, stockNuevo: number} |
  *   {ok: false, motivo: string}}
  */
-export function aplicarMerma(inventario = [], merma, { grupos = [] } = {}) {
+export function aplicarMerma(inventario = [], merma, { barras = [] } = {}) {
   const validacion = validarMerma(merma);
   if (!validacion.valida) {
     return { ok: false, motivo: validacion.errores.join(" ") };
   }
 
-  const ubicacion = ubicacionDeMerma(merma, { grupos });
+  const ubicacion = ubicacionDeMerma(merma, { barras });
   const cantidad = Number(merma.cantidad);
   const stockAnterior = stockDe(inventario, merma.productoId, ubicacion);
 

@@ -439,15 +439,6 @@ function vistaCatalogo(estado, usuario, op) {
       ${estado.edicion ? `<span class="etiqueta etiqueta--pendiente">${icono("editar")} Edición</span>` : ""}
     </div>
 
-    <div class="kb-toolbar">
-      <label class="kb-search" for="mozo-busqueda">
-        ${icono("buscar")}
-        <span class="solo-lectores">Buscar producto</span>
-        <input class="kb-input" type="search" id="mozo-busqueda" placeholder="Buscar en la carta"
-               value="${escaparHtml(estado.busqueda)}" autocomplete="off">
-      </label>
-    </div>
-
     <section class="kb-mozo-bloque kb-card" aria-labelledby="titulo-mas-pedidos">
       <div class="kb-mozo-bloque__header">
         <h2 id="titulo-mas-pedidos">Más pedidos</h2>
@@ -466,6 +457,15 @@ function vistaCatalogo(estado, usuario, op) {
       </div>
       ${rankingHtml(estado, op)}
     </section>
+
+    <div class="kb-toolbar">
+      <label class="kb-search" for="mozo-busqueda">
+        ${icono("buscar")}
+        <span class="solo-lectores">Buscar producto</span>
+        <input class="kb-input" type="search" id="mozo-busqueda" placeholder="Buscar en la carta"
+               value="${escaparHtml(estado.busqueda)}" autocomplete="off">
+      </label>
+    </div>
 
     <div class="kb-chips" role="radiogroup" aria-label="Filtrar por categoría">
       <label class="kb-chipcheck">
@@ -1106,7 +1106,7 @@ export function montar(raiz) {
             const anterior = activos.get(nuevo.cajaId);
             if (anterior) {
               anterior.categoriaIds = nuevo.categoriaIds;
-              anterior.grupoId = nuevo.grupoId;
+              anterior.barraId = nuevo.barraId;
               anterior.items = nuevo.items;
               anterior.monto = nuevo.monto;
               anterior.actualizadoEn = ahora;

@@ -1,7 +1,7 @@
 /**
  * Vista de Barra — Bartender y Atención en barra (Fase 5).
  *
- * Una sola pantalla con la cola de tarjetas grandes del grupo, ordenada por
+ * Una sola pantalla con la cola de tarjetas grandes de la barra, ordenada por
  * antigüedad. Un tap en la tarjeta avanza el estado:
  *   Pendiente → En proceso → Por entregar → Entregado (desaparece).
  * Cada tarjeta tiene un botón "Merma" para registrar una merma de preparación
@@ -111,21 +111,21 @@ function pintar() {
   if (!raiz) return;
   const op = contextoOperacion();
   const usuario = usuarioActual();
-  const grupoId = usuario?.grupoId;
+  const barraId = usuario?.barraId;
   const subpedidos = obtener("subpedidos");
   const productos = obtener("productos");
   const categorias = obtener("categorias");
   const cajas = obtener("cajas");
 
-  if (!grupoId) {
-    raiz.innerHTML = `<p class="texto-centro texto-muted">Usuario sin grupo de barra asignado.</p>`;
+  if (!barraId) {
+    raiz.innerHTML = `<p class="texto-centro texto-muted">Usuario sin barra asignada.</p>`;
     return;
   }
 
-  // Subpedidos de este grupo que están en barra (cobrados en adelante).
+  // Subpedidos de esta barra que están en cola (cobrados en adelante).
   // "entregado" ya no se muestra: el último tap lo retira de la cola.
   const subEnBarra = subpedidos.filter((s) => {
-    if (s.grupoId !== grupoId) return false;
+    if (s.barraId !== barraId) return false;
     return ESTADOS_COLA.includes(s.estado);
   });
 
@@ -286,9 +286,9 @@ function abrirModalMerma(subpedidoId) {
       observacion: `Merma de preparación en subpedido ${subpedidoId}`,
       usuarioId: usuarioActual().id,
       ubicacionTipo: "barra",
-      // La ubicación de una merma de barra es el grupo; el stock se descuenta
+      // La ubicación de una merma de barra es la barra; el stock se descuenta
       // de la caja vinculada (js/reglas/inventario.js).
-      ubicacionId: sub.grupoId,
+      ubicacionId: sub.barraId,
       fecha: timestampEnFecha(op.fecha),
       turnoId: null,
       pedidoId: sub.pedidoId,
@@ -296,7 +296,7 @@ function abrirModalMerma(subpedidoId) {
 
     try {
       await transaccion((datos) => {
-        const resultado = aplicarMerma(datos.inventario, merma, { grupos: datos.grupos });
+        const resultado = aplicarMerma(datos.inventario, merma, { barras: datos.barras });
         if (!resultado.ok) throw new Error(resultado.motivo);
         datos.inventario = resultado.inventario;
         datos.mermas.push(merma);

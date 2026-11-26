@@ -51,6 +51,7 @@ const ACCIONES_POR_ROL = {
     "registrar-merma-almacen",
     "recibir-sobrante",
     "ver-conciliacion",
+    "gestionar-solicitudes",
   ],
 };
 
