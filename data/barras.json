@@ -16,7 +16,9 @@
       "sec-entrada",
       "sec-promos"
     ],
-    "personalAtencion": 2,
+    "cajasMax": 1,
+    "personalAtencion": 0,
+    "maxBartender": 2,
     "personalBarra": 2
   },
   {
@@ -38,7 +40,9 @@
       "sec-promos",
       "sec-barra"
     ],
+    "cajasMax": 1,
     "personalAtencion": 2,
-    "personalBarra": 2
+    "maxBartender": 0,
+    "personalBarra": 0
   }
 ]

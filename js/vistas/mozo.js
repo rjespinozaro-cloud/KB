@@ -1107,6 +1107,7 @@ export function montar(raiz) {
             if (anterior) {
               anterior.categoriaIds = nuevo.categoriaIds;
               anterior.barraId = nuevo.barraId;
+              anterior.barraIds = nuevo.barraIds;
               anterior.items = nuevo.items;
               anterior.monto = nuevo.monto;
               anterior.actualizadoEn = ahora;

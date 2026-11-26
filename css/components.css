@@ -152,6 +152,20 @@
   box-shadow: none;
 }
 
+/* Legacy — para botones de cierre de sidebar (estilo minimal) */
+.kb-btn--legacy {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+  padding: var(--e-1) var(--e-2);
+  font-size: var(--texto-sm);
+}
+.kb-btn--legacy:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
+  box-shadow: none;
+}
+
 /* Tamaños */
 .kb-btn--sm { min-height: 36px; padding: 0 var(--e-3); font-size: var(--texto-xs); }
 .kb-btn--lg { min-height: 56px; padding: 0 var(--e-6); font-size: var(--texto-base); }
@@ -220,6 +234,13 @@
 }
 .kb-card--elevada { box-shadow: var(--sombra-2); }
 .kb-card--flotante { box-shadow: var(--sombra-flotante); }
+.kb-card--tarjeta {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: var(--sombra-1);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 
 .kb-card__header {
   display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e-3);
@@ -398,6 +419,8 @@ dialog.modal::backdrop { background: transparent; }
 }
 .kb-hint  { margin: 0; font-size: var(--texto-xs); color: var(--text-sutil); }
 .kb-error { margin: 0; font-size: var(--texto-xs); color: var(--danger); font-weight: 600; }
+.kb-check { display: inline-flex; align-items: center; gap: var(--e-2); font-size: var(--texto-sm); color: var(--text); cursor: pointer; }
+.kb-check input { accent-color: var(--primary); width: 16px; height: 16px; }
 
 .kb-input, .kb-select, .kb-textarea {
   width: 100%; min-height: var(--altura-control);
@@ -549,6 +572,61 @@ dialog.modal::backdrop { background: transparent; }
 .kb-iconbtn--sm { width: 34px; height: 34px; }
 .kb-iconbtn--sm .icono { width: 16px; height: 16px; }
 .kb-iconbtn--danger:hover { color: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 22%, transparent); }
+
+/* ============================================================
+   NOTIFICACIONES — campana de la cabecera
+   ============================================================ */
+.kb-notif { position: relative; display: inline-flex; }
+.kb-notif__btn { position: relative; }
+.kb-notif__badge {
+  position: absolute; top: 0; right: 0;
+  min-width: 18px; height: 18px; padding: 0 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid var(--surface); border-radius: var(--radio-pill);
+  background: var(--danger); color: #fff;
+  font: 700 0.625rem/1 var(--fuente-texto);
+  font-variant-numeric: tabular-nums;
+}
+.kb-notif__badge[data-nivel="aviso"] { background: var(--orange); }
+.kb-notif__panel {
+  position: absolute; right: 0; top: calc(100% + var(--e-2));
+  z-index: var(--z-flotante);
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(60vh, 480px); overflow-y: auto;
+  padding: var(--e-3);
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--kb-r-md); box-shadow: var(--sombra-flotante);
+}
+.kb-notif__titulo {
+  display: flex; align-items: center; gap: var(--e-2);
+  margin: 0 0 var(--e-3); padding-bottom: var(--e-2);
+  border-bottom: 1px solid var(--kb-hair);
+  font: 600 var(--texto-sm)/1 var(--fuente-texto); color: var(--text);
+}
+.kb-notif__titulo .icono { width: 16px; height: 16px; }
+.kb-notif__lista { display: flex; flex-direction: column; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
+.kb-notif__item {
+  display: flex; align-items: flex-start; gap: var(--e-2);
+  padding: var(--e-2) var(--e-3);
+  border: 1px solid var(--kb-hair); border-left-width: 3px;
+  border-radius: var(--radio-xs);
+  background: var(--surface-2);
+}
+.kb-notif__item[data-nivel="critico"] { border-left-color: var(--danger); background: var(--danger-suave); }
+.kb-notif__item[data-nivel="aviso"] { border-left-color: var(--orange); background: var(--orange-suave); }
+.kb-notif__item[data-nivel="info"] { border-left-color: var(--secondary); background: var(--secondary-suave); }
+.kb-notif__icono { display: inline-flex; flex: none; margin-top: 2px; color: var(--text-muted); }
+.kb-notif__icono .icono { width: 16px; height: 16px; }
+.kb-notif__item[data-nivel="critico"] .kb-notif__icono { color: var(--danger); }
+.kb-notif__item[data-nivel="aviso"] .kb-notif__icono { color: var(--orange); }
+.kb-notif__texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kb-notif__texto strong { font-size: var(--texto-sm); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.kb-notif__texto small { font-size: var(--texto-xs); color: var(--text-muted); }
+.kb-notif__vacio {
+  display: flex; align-items: center; gap: var(--e-2);
+  margin: 0; padding: var(--e-3); color: var(--text-muted); font-size: var(--texto-sm);
+}
+.kb-notif__vacio .icono { width: 16px; height: 16px; color: var(--success); }
 
 /* ============================================================
    TABLAS DE REPORTE — filas como tarjetas en móvil

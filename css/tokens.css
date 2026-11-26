@@ -263,6 +263,20 @@
   --danger: var(--chonta);
   --success: var(--yuca);
 
+  /* Estados suaves/fuertes derivados (fondo de etiquetas y avisos) */
+  --success-suave: color-mix(in srgb, var(--success) 14%, var(--surface));
+  --success-fuerte: var(--yuca-fuerte);
+  --danger-suave: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  --danger-fuerte: var(--chonta-fuerte);
+  --orange-suave: color-mix(in srgb, var(--orange) 14%, var(--surface));
+  --orange-fuerte: var(--aji-fuerte);
+  --secondary-suave: color-mix(in srgb, var(--secondary) 12%, var(--surface));
+  --secondary-fuerte: var(--rio-fuerte);
+  --gold-suave: color-mix(in srgb, var(--gold) 14%, var(--surface));
+  --gold-fuerte: var(--chicha-fuerte);
+  --info-suave: color-mix(in srgb, var(--info) 12%, var(--surface));
+  --info-fuerte: var(--ayahuasca-fuerte);
+
   /* Texto sobre colores de marca (contraste AA) */
   --on-primary: #FFFFFF;
   --on-secondary: #FFFFFF;
@@ -360,19 +374,19 @@
 
   --aji: #FB923C;           /* naranja brillante */
   --aji-suave: color-mix(in srgb, var(--aji) 16%, var(--surface));
-  --aji-fuerte: #7C2D00.
+  --aji-fuerte: #7C2D00;
 
   --chonta: #F87171;        /* rojo coral */
   --chonta-suave: color-mix(in srgb, var(--chonta) 16%, var(--surface));
-  --chonta-fuerte: #7C1A1A.
+  --chonta-fuerte: #7C1A1A;
 
   --yuca: #4ADE80;          /* verde lima */
   --yuca-suave: color-mix(in srgb, var(--yuca) 16%, var(--surface));
-  --yuca-fuerte: #0E5A1E.
+  --yuca-fuerte: #0E5A1E;
 
   --ayahuasca: #38BDF8;     /* azul cielo nocturno */
   --ayahuasca-suave: color-mix(in srgb, var(--ayahuasca) 16%, var(--surface));
-  --ayahuasca-fuerte: #0E4D6E.
+  --ayahuasca-fuerte: #0E4D6E;
 
   /* Alias semánticos */
   --primary: var(--selva);
@@ -385,13 +399,27 @@
   --danger: var(--chonta);
   --success: var(--yuca);
 
+  /* Estados suaves/fuertes derivados (fondo de etiquetas y avisos) */
+  --success-suave: color-mix(in srgb, var(--success) 18%, var(--surface));
+  --success-fuerte: var(--yuca-fuerte);
+  --danger-suave: color-mix(in srgb, var(--danger) 18%, var(--surface));
+  --danger-fuerte: var(--chonta-fuerte);
+  --orange-suave: color-mix(in srgb, var(--orange) 18%, var(--surface));
+  --orange-fuerte: var(--aji-fuerte);
+  --secondary-suave: color-mix(in srgb, var(--secondary) 16%, var(--surface));
+  --secondary-fuerte: var(--rio-fuerte);
+  --gold-suave: color-mix(in srgb, var(--gold) 18%, var(--surface));
+  --gold-fuerte: var(--chicha-fuerte);
+  --info-suave: color-mix(in srgb, var(--info) 16%, var(--surface));
+  --info-fuerte: var(--ayahuasca-fuerte);
+
   --on-primary: #0A140D;
   --on-secondary: #0A140D;
   --on-info: #0A140D;
-  --on-gold: #0A140D.
-  --on-orange: #0A140D.
-  --on-danger: #0A140D.
-  --on-success: #0A140D.
+  --on-gold: #0A140D;
+  --on-orange: #0A140D;
+  --on-danger: #0A140D;
+  --on-success: #0A140D;
 
   --hover: color-mix(in srgb, var(--text) 6%, var(--surface));
   --seleccion: color-mix(in srgb, var(--selva) 22%, var(--surface));
@@ -411,21 +439,21 @@
   --estado-en-proceso: var(--rio);
   --estado-por-entregar: var(--rio);
   --estado-entregado: var(--text-sutil);
-  --estado-cancelado: var(--chonta).
+  --estado-cancelado: var(--chonta);
 
   --kb-glow: color-mix(in srgb, var(--selva) 45%, transparent);
   --kb-glass: color-mix(in srgb, var(--surface) 80%, transparent);
-  --kb-glass-fuerte: color-mix(in srgb, var(--surface) 90%, transparent).
+  --kb-glass-fuerte: color-mix(in srgb, var(--surface) 90%, transparent);
   --kb-hair: color-mix(in srgb, var(--text) 12%, transparent);
-  --kb-line: color-mix(in srgb, var(--text) 12%, transparent).
-  --kb-shadow: 0 10px 30px -12px rgba(52, 211, 153, 0.35).
+  --kb-line: color-mix(in srgb, var(--text) 12%, transparent);
+  --kb-shadow: 0 10px 30px -12px rgba(52, 211, 153, 0.35);
 
   --mostrar-sol: block;
-  --mostrar-luna: none.
+  --mostrar-luna: none;
 
   --login-fondo: url("../assets/img/login-oscuro.png");
   --login-fondo-celular: url("../assets/img/login-celular.png");
-  --login-velo: rgba(10, 20, 13, 0.55).
+  --login-velo: rgba(10, 20, 13, 0.55);
 }
 
 /* Recalcular derivados en cada tema anidado (catálogo #/ui) */

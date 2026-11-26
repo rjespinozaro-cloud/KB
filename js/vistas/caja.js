@@ -21,7 +21,8 @@ import { formatearMoneda, formatearFecha, formatearHora, capitalizar, formatearF
 import { estaCobrado, avanzarEstado } from "../reglas/estados.js";
 import { icono } from "../core/iconos.js";
 import { calcularAjuste } from "../reglas/montos.js";
-import { aplicarMerma, crearMerma, MOTIVOS_MERMA } from "../reglas/inventario.js";
+import { aplicarMerma, crearMerma, MOTIVOS_MERMA, stockDe } from "../reglas/inventario.js";
+import { limitesDe } from "../reglas/alertas.js";
 import { reporteCaja } from "../reglas/reportes.js";
 import { timestampEnFecha } from "../reglas/fechas.js";
 
@@ -58,7 +59,7 @@ export function render() {
   });
 
   return `
-    ${cabeceraApp(`Caja · ${caja.nombre || cajaId || "sin asignar"}`, usuario)}
+    ${cabeceraApp(`Caja · ${caja.nombre || cajaId || "sin asignar"}`, usuario, { notificaciones: true })}
     <div class="app kb-app caja-app">
       <main class="contenido caja" id="contenido">
         ${turnoAbierto ? "" : turnoCerradoHTML(cajaId, usuario)}
@@ -109,6 +110,7 @@ export function render() {
           </div>
           <div class="kb-caja__actions">
             <button class="kb-btn kb-btn--primary kb-caja__btn" data-accion="abrir-mermas" type="button">Registrar merma</button>
+            <button class="kb-btn kb-btn--ghost kb-caja__btn" data-accion="abrir-relleno" type="button">${icono("camion")} Pedir relleno al almacén</button>
             <button class="kb-btn kb-btn--ghost kb-caja__btn" data-accion="abrir-ajustes" type="button">Ajustes pendientes</button>
             <button class="kb-btn kb-btn--ghost kb-caja__btn" data-accion="imprimir-reporte" type="button" aria-label="Imprimir reporte">${icono("ver")} Imprimir</button>
             <button class="kb-btn kb-btn--danger kb-caja__btn" data-accion="cerrar-turno" type="button" ${turnoAbierto ? "" : "disabled"}>Cerrar turno</button>
@@ -213,6 +215,68 @@ export function render() {
         <div class="modal__pie">
           <button class="kb-btn kb-btn--ghost" data-cerrar-modal type="button">Cancelar</button>
           <button class="kb-btn kb-btn--primary" id="cierre-guardar" type="button">Guardar y cerrar turno</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="modal" id="modal-apertura">
+      <div class="modal__dialogo">
+        <div class="modal__cabecera">
+          <h3 class="kb-title">Apertura de turno</h3>
+          <button class="kb-btn kb-btn--icon kb-btn--ghost" data-cerrar-modal type="button" aria-label="Cerrar">${icono("equis")}</button>
+        </div>
+        <div class="modal__cuerpo">
+          <p class="kb-sub">Cuenta el stock disponible y registra el dinero con el que abres la caja. El conteo no modifica el inventario del almacén.</p>
+          <input type="hidden" id="apertura-caja-id" value="">
+          <div id="apertura-campos" class="kb-caja__close-fields"></div>
+          <div class="kb-form">
+            <div class="kb-field">
+              <label class="kb-label" for="apertura-efectivo">Efectivo inicial</label>
+              <input type="number" class="kb-input" id="apertura-efectivo" min="0" step="0.01" value="0">
+            </div>
+            <div class="kb-field">
+              <label class="kb-label" for="apertura-pos">POS inicial</label>
+              <input type="number" class="kb-input" id="apertura-pos" min="0" step="0.01" value="0">
+              <p class="kb-hint">Monto registrado en la terminal al abrir el turno.</p>
+            </div>
+          </div>
+          <p id="apertura-error" class="kb-sub" style="color: var(--danger); min-height: 1.2em;"></p>
+        </div>
+        <div class="modal__pie">
+          <button class="kb-btn kb-btn--ghost" data-cerrar-modal type="button">Cancelar</button>
+          <button class="kb-btn kb-btn--primary" id="apertura-guardar" type="button">Abrir turno</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="modal" id="modal-relleno">
+      <div class="modal__dialogo">
+        <div class="modal__cabecera">
+          <h3 class="kb-title">Pedir relleno al almacén</h3>
+          <button class="kb-btn kb-btn--icon kb-btn--ghost" data-cerrar-modal type="button" aria-label="Cerrar">${icono("equis")}</button>
+        </div>
+        <div class="modal__cuerpo">
+          <p class="kb-sub">La solicitud queda pendiente hasta que almacén apruebe la entrega a esta caja.</p>
+          <div id="relleno-pendientes"></div>
+          <form id="form-relleno" class="kb-form">
+            <div class="kb-field">
+              <label class="kb-label" for="relleno-producto">Producto</label>
+              <select class="kb-select" id="relleno-producto" required></select>
+            </div>
+            <div class="kb-field">
+              <label class="kb-label" for="relleno-cantidad">Cantidad</label>
+              <input type="number" class="kb-input" id="relleno-cantidad" min="1" value="1" required>
+            </div>
+            <div class="kb-field kb-field--wide">
+              <label class="kb-label" for="relleno-observacion">Observación</label>
+              <input type="text" class="kb-input" id="relleno-observacion" placeholder="Ej. Stock bajo en caja">
+            </div>
+          </form>
+          <p id="relleno-error" class="kb-sub" style="color: var(--danger); min-height: 1.2em;"></p>
+        </div>
+        <div class="modal__pie">
+          <button class="kb-btn kb-btn--ghost" data-cerrar-modal type="button">Cancelar</button>
+          <button class="kb-btn kb-btn--primary" id="relleno-enviar" type="button">Enviar pedido</button>
         </div>
       </div>
     </dialog>
@@ -344,6 +408,10 @@ export function montar(contenedor) {
       abrirModalMerma(contenedor);
       return;
     }
+    if (evento.target.matches("[data-accion='abrir-relleno']")) {
+      abrirModalRelleno(contenedor, cajaId);
+      return;
+    }
     if (evento.target.matches("[data-accion='abrir-ajustes']")) {
       abrirModalAjustes(contenedor);
       return;
@@ -353,7 +421,7 @@ export function montar(contenedor) {
       return;
     }
     if (evento.target.matches("[data-accion='abrir-turno']")) {
-      abrirTurno(contenedor, cajaId, usuario);
+      abrirModalApertura(contenedor, cajaId);
       return;
     }
     if (evento.target.matches("[data-accion='imprimir-reporte']")) {
@@ -475,6 +543,22 @@ export function montar(contenedor) {
         aviso(error.message, { tipo: "error" });
       }
     });
+  }
+
+  // Apertura de turno con conteo inicial y dinero de apertura.
+  const guardarApertura = contenedor.querySelector("#apertura-guardar");
+  if (guardarApertura) {
+    guardarApertura.addEventListener("click", () => confirmarApertura(contenedor, usuario));
+  }
+
+  // Pedido de relleno al almacén.
+  const enviarRelleno = contenedor.querySelector("#relleno-enviar");
+  if (enviarRelleno) {
+    enviarRelleno.addEventListener("click", () => confirmarRelleno(contenedor, cajaId, usuario));
+  }
+  const seleccionRelleno = contenedor.querySelector("#relleno-producto");
+  if (seleccionRelleno) {
+    seleccionRelleno.addEventListener("change", () => actualizarCantidadRelleno(contenedor));
   }
 
   // Cierre de turno con conteo final.
@@ -653,36 +737,224 @@ function abrirModalAjustes(contenedor) {
   modal.showModal();
 }
 
-function abrirTurno(contenedor, cajaId, usuario) {
-  const inventario = obtener("inventario");
-  const op = contextoOperacion();
-  const turnoId = `turno-${op.fecha}-${cajaId}`;
-  const conteoInicial = {};
-  inventario.forEach((r) => {
-    if (r.ubicacion === cajaId) conteoInicial[r.productoId] = Number(r.cantidad);
-  });
+/** Apertura de turno: conteo físico de la caja + dinero inicial. */
+function abrirModalApertura(contenedor, cajaId) {
+  const modal = contenedor.querySelector("#modal-apertura");
+  const campos = contenedor.querySelector("#apertura-campos");
+  if (!modal || !campos) return;
 
-  const existente = obtener("turnos").find((t) => t.id === turnoId);
+  const op = contextoOperacion();
+  // Puede existir un turno sembrado con otro formato de id: compara por caja
+  // y fecha, que es la clave real de negocio.
+  const existente = obtener("turnos").find(
+    (t) => t.cajaId === cajaId && t.fecha === op.fecha && t.estado === "abierto",
+  );
   if (existente) {
-    aviso("Ya existe un turno para esta fecha y caja.", { tipo: "info" });
+    aviso("Ya hay un turno abierto para esta fecha y caja.", { tipo: "info" });
     return;
   }
 
-  transaccion((datos) => {
-    datos.turnos.push({
-      id: turnoId,
-      cajaId,
-      fecha: op.fecha,
-      estado: "abierto",
-      abiertoPor: usuario.id,
-      abiertoEn: timestampEnFecha(op.fecha),
-      cerradoPor: null,
-      cerradoEn: null,
-      conteoInicial,
-      conteoFinal: {},
-    });
+  const caja = obtener("cajas").find((c) => c.id === cajaId) || {};
+  const categorias = new Set(caja.categoriaIds || []);
+  const productos = obtener("productos").filter(
+    (p) => p.activo !== false && (!categorias.size || categorias.has(p.categoriaId)),
+  );
+  const inventario = obtener("inventario");
+
+  contenedor.querySelector("#apertura-caja-id").value = cajaId;
+  campos.innerHTML = productos.length
+    ? `<div class="kb-tablewrap"><table class="kb-table kb-table--stack kb-table--compact" id="tabla-apertura-caja">
+        <thead><tr><th>Producto</th><th class="num">Stock en caja</th><th class="num">Conteo inicial</th></tr></thead>
+        <tbody>
+          ${productos.map((p) => {
+            const stock = stockDe(inventario, p.id, cajaId);
+            return `<tr>
+              <td data-label="Producto">${escaparHtml(p.nombre)}</td>
+              <td class="num" data-label="Stock en caja">${stock}</td>
+              <td class="num" data-label="Conteo inicial">
+                <input class="kb-input kb-apertura__count" type="number" min="0"
+                       data-producto-id="${p.id}" value="${stock}"
+                       aria-label="Conteo inicial de ${escaparHtml(p.nombre)}">
+              </td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table></div>`
+    : `<div class="kb-empty">${icono("moneda")}<strong>Sin productos que contar</strong><span>Esta caja todavía no tiene categorías asignadas.</span></div>`;
+
+  contenedor.querySelector("#apertura-efectivo").value = 0;
+  contenedor.querySelector("#apertura-pos").value = 0;
+  contenedor.querySelector("#apertura-error").textContent = "";
+  modal.showModal();
+}
+
+function confirmarApertura(contenedor, usuario) {
+  const cajaId = contenedor.querySelector("#apertura-caja-id").value;
+  const error = contenedor.querySelector("#apertura-error");
+  const op = contextoOperacion();
+  const turnoId = `turno-${op.fecha}-${cajaId}`;
+
+  const conteoInicial = {};
+  let conteoValido = true;
+  contenedor.querySelectorAll(".kb-apertura__count").forEach((input) => {
+    const valor = input.value === "" ? 0 : Number(input.value);
+    if (!Number.isInteger(valor) || valor < 0) conteoValido = false;
+    conteoInicial[input.dataset.productoId] = valor;
   });
-  aviso("Turno abierto con el conteo inicial.", { tipo: "exito" });
+
+  const efectivo = Number(contenedor.querySelector("#apertura-efectivo").value);
+  const pos = Number(contenedor.querySelector("#apertura-pos").value);
+  if (!conteoValido) {
+    error.textContent = "Los conteos deben ser números enteros mayores o iguales a cero.";
+    return;
+  }
+  if (!Number.isFinite(efectivo) || !Number.isFinite(pos) || efectivo < 0 || pos < 0) {
+    error.textContent = "Efectivo y POS deben ser montos mayores o iguales a cero.";
+    return;
+  }
+
+  try {
+    transaccion((datos) => {
+      const actual = datos.turnos.find((t) => t.cajaId === cajaId && t.fecha === op.fecha);
+      if (actual?.estado === "abierto") {
+        throw new Error("Ya hay un turno abierto para esta fecha y caja.");
+      }
+      // El dinero de apertura es información del turno: no entra al
+      // inventario para no alterar la conciliación de almacén.
+      const apertura = {
+        efectivo,
+        pos,
+        total: Number((efectivo + pos).toFixed(2)),
+        registradoPor: usuario.id,
+        contadoEn: timestampEnFecha(op.fecha),
+      };
+      if (actual) {
+        // Reapertura del turno cerrado: se conserva el mismo id para que el
+        // reporte y la conciliación sigan apuntando a un único turno.
+        Object.assign(actual, {
+          estado: "abierto",
+          abiertoPor: usuario.id,
+          abiertoEn: timestampEnFecha(op.fecha),
+          cerradoPor: null,
+          cerradoEn: null,
+          conteoInicial,
+          apertura,
+          conteoFinal: {},
+        });
+        return;
+      }
+      datos.turnos.push({
+        id: turnoId,
+        cajaId,
+        fecha: op.fecha,
+        estado: "abierto",
+        abiertoPor: usuario.id,
+        abiertoEn: timestampEnFecha(op.fecha),
+        cerradoPor: null,
+        cerradoEn: null,
+        conteoInicial,
+        apertura,
+        conteoFinal: {},
+      });
+    });
+    const modal = contenedor.querySelector("#modal-apertura");
+    if (modal?.open) modal.close();
+    aviso("Turno abierto con el conteo inicial.", { tipo: "exito" });
+  } catch (errorTransaccion) {
+    error.textContent = errorTransaccion.message;
+    aviso(errorTransaccion.message, { tipo: "error" });
+  }
+}
+
+/** Modal para pedir productos al almacén desde la caja. */
+function abrirModalRelleno(contenedor, cajaId) {
+  const modal = contenedor.querySelector("#modal-relleno");
+  const selector = contenedor.querySelector("#relleno-producto");
+  const pendientes = contenedor.querySelector("#relleno-pendientes");
+  if (!modal || !selector) return;
+
+  const caja = obtener("cajas").find((c) => c.id === cajaId) || {};
+  const categorias = new Set(caja.categoriaIds || []);
+  const productos = obtener("productos").filter(
+    (p) => p.activo !== false && (!categorias.size || categorias.has(p.categoriaId)),
+  );
+  if (!productos.length) {
+    aviso("Esta caja no tiene productos asignados para pedir relleno.", { tipo: "info" });
+    return;
+  }
+
+  const inventario = obtener("inventario");
+  selector.innerHTML = productos.map((p) => {
+    const { min, max } = limitesDe(p, "caja");
+    const stock = stockDe(inventario, p.id, cajaId);
+    const sugerir = Math.max(1, (max || min * 2 || 1) - stock);
+    return `<option value="${p.id}" data-stock="${stock}" data-min="${min}" data-max="${max}" data-sugerir="${sugerir}">
+      ${escaparHtml(p.nombre)} · stock ${stock} / mín ${min}
+    </option>`;
+  }).join("");
+  actualizarCantidadRelleno(contenedor);
+
+  const solicitudes = obtener("solicitudesAlmacen").filter(
+    (s) => s.destino === cajaId && s.estado === "pendiente",
+  );
+  if (pendientes) {
+    pendientes.innerHTML = solicitudes.length
+      ? `<p class="kb-panel__title">Pedidos pendientes de esta caja</p>
+         <div class="kb-tags">${solicitudes.map((s) => {
+           const producto = obtener("productos").find((p) => p.id === s.productoId);
+           return `<span class="kb-tag" data-tono="orange">${escaparHtml(producto?.nombre || s.productoId)} · ${s.cantidad} u.</span>`;
+         }).join("")}</div>`
+      : "";
+  }
+
+  contenedor.querySelector("#relleno-observacion").value = "";
+  contenedor.querySelector("#relleno-error").textContent = "";
+  modal.showModal();
+}
+
+function actualizarCantidadRelleno(contenedor) {
+  const selector = contenedor.querySelector("#relleno-producto");
+  const input = contenedor.querySelector("#relleno-cantidad");
+  const sugerir = selector?.selectedOptions?.[0]?.dataset.sugerir;
+  if (input && sugerir) input.value = sugerir;
+}
+
+function confirmarRelleno(contenedor, cajaId, usuario) {
+  const productoId = contenedor.querySelector("#relleno-producto").value;
+  const cantidad = Number(contenedor.querySelector("#relleno-cantidad").value);
+  const observacion = contenedor.querySelector("#relleno-observacion").value.trim();
+  const error = contenedor.querySelector("#relleno-error");
+  const caja = obtener("cajas").find((c) => c.id === cajaId) || {};
+
+  if (!productoId || !Number.isInteger(cantidad) || cantidad <= 0) {
+    error.textContent = "Selecciona un producto y una cantidad entera mayor que cero.";
+    return;
+  }
+
+  try {
+    transaccion((datos) => {
+      datos.solicitudesAlmacen.push({
+        id: nuevoId("sol"),
+        productoId,
+        cantidad,
+        destino: cajaId,
+        destinoEtiqueta: `Caja · ${caja.nombre || cajaId}`,
+        tipo: "relleno",
+        solicitadoPor: usuario.id,
+        fecha: new Date().toISOString(),
+        estado: "pendiente",
+        aprobadoPor: null,
+        fechaAprobacion: null,
+        observacion: observacion || "Relleno solicitado desde caja",
+      });
+    });
+    const modal = contenedor.querySelector("#modal-relleno");
+    if (modal?.open) modal.close();
+    aviso("Pedido de relleno enviado al almacén.", { tipo: "exito" });
+  } catch (errorTransaccion) {
+    error.textContent = errorTransaccion.message;
+    aviso(errorTransaccion.message, { tipo: "error" });
+  }
 }
 
 function abrirModalCierre(contenedor) {

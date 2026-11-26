@@ -11,6 +11,9 @@
       "sec-entrada",
       "sec-promos"
     ],
+    "barraIds": [
+      "barra-cerveza"
+    ],
     "barraId": "barra-cerveza"
   },
   {
@@ -23,6 +26,9 @@
       "sec-segundo",
       "sec-entrada",
       "sec-promos"
+    ],
+    "barraIds": [
+      "barra-bartender"
     ],
     "barraId": "barra-bartender"
   }

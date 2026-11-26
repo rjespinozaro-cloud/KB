@@ -14,6 +14,7 @@ import {
 } from "./estados.js";
 import { calcularAjuste, calcularTotales } from "./montos.js";
 import { dividirEnSubpedidos } from "./enrutamiento.js";
+import { alertasStock, limitesDe, notificacionesPara } from "./alertas.js";
 import { planificarEdicion, puedeEditarPedido } from "./edicion.js";
 import { rankingMes, rankingSemana } from "./ranking.js";
 import {
@@ -781,6 +782,88 @@ export function ejecutarPruebas() {
         { mesaId: "m1", estado: "entregado" },
         { mesaId: "m1", estado: "cancelado" },
       ]),
+    );
+  });
+
+  /* ---------------- Límites dobles, alertas y notificaciones ---------------- */
+  suite("Stock de caja/barra y notificaciones");
+
+  caso("Los límites de caja son independientes de los de almacén", () => {
+    const producto = {
+      minStock: 20, maxStock: 120, minStockCaja: 5, maxStockCaja: 30,
+    };
+    return comparar(
+      [{ min: 20, max: 120 }, { min: 5, max: 30 }],
+      [limitesDe(producto, "almacen"), limitesDe(producto, "caja")],
+    );
+  });
+
+  caso("Sin límites de caja se usan los de almacén", () => {
+    return comparar(
+      { min: 8, max: 40 },
+      limitesDe({ minStock: 8, maxStock: 40 }, "caja"),
+    );
+  });
+
+  caso("Alerta de stock bajo en caja usa el mínimo de caja", () => {
+    const alertas = alertasStock({
+      productos: [{
+        id: "p-prueba", nombre: "Producto", categoriaId: "cat-prueba", activo: true,
+        minStock: 20, maxStock: 120, minStockCaja: 5, maxStockCaja: 30,
+      }],
+      inventario: [{ productoId: "p-prueba", ubicacion: "caja-prueba", cantidad: 3 }],
+      ubicaciones: [{ tipo: "caja", id: "caja-prueba", etiqueta: "Caja 1", stock: "caja-prueba", categoriaIds: ["cat-prueba"] }],
+    });
+    return comparar(
+      [{ nivel: "bajo", cantidad: 3, min: 5, max: 30 }],
+      alertas.map((a) => ({ nivel: a.nivel, cantidad: a.cantidad, min: a.min, max: a.max })),
+    );
+  });
+
+  caso("Las alertas respetan las categorías de la ubicación", () => {
+    const alertas = alertasStock({
+      productos: [{ id: "p", nombre: "P", categoriaId: "trago", activo: true, minStockCaja: 10 }],
+      inventario: [{ productoId: "p", ubicacion: "caja-prueba", cantidad: 1 }],
+      ubicaciones: [{ tipo: "caja", id: "caja-prueba", etiqueta: "Caja 1", stock: "caja-prueba", categoriaIds: ["cerveza"] }],
+    });
+    return comparar(0, alertas.length);
+  });
+
+  caso("El cajero ve alertas de su caja y sus pedidos pendientes", () => {
+    const notificaciones = notificacionesPara(
+      { rol: "cajero", cajaId: "caja-prueba" },
+      {
+        productos: [{
+          id: "p", nombre: "P", categoriaId: "cat", activo: true,
+          minStock: 10, maxStock: 100, minStockCaja: 5, maxStockCaja: 20,
+        }],
+        inventario: [{ productoId: "p", ubicacion: "caja-prueba", cantidad: 2 }],
+        cajas: [{ id: "caja-prueba", nombre: "Caja 1", categoriaIds: ["cat"], barraIds: [] }],
+        barras: [],
+        solicitudesAlmacen: [{
+          id: "sol-prueba", productoId: "p", cantidad: 5,
+          destino: "caja-prueba", destinoEtiqueta: "Caja · Caja 1", estado: "pendiente",
+        }],
+      },
+    );
+    return comparar(
+      ["stock", "solicitud"],
+      notificaciones.map((n) => n.tipo),
+    );
+  });
+
+  caso("Un subpedido conserva todas las barras disponibles de su caja", () => {
+    const subpedidos = dividirEnSubpedidos(
+      [{ productoId: "p-prueba", cantidad: 2 }],
+      {
+        productos: [{ id: "p-prueba", nombre: "Producto", categoriaId: "cat-prueba", precio: 10 }],
+        categorias: [{ id: "cat-prueba", cajaId: "caja-prueba" }],
+        cajas: [{ id: "caja-prueba", nombre: "Caja 1", barraIds: ["barra-a", "barra-b"], barraId: "barra-a" }],
+      },
+    );
+    return comparar(
+      { barraId: "barra-a", barraIds: ["barra-a", "barra-b"] },
+      { barraId: subpedidos[0]?.barraId, barraIds: subpedidos[0]?.barraIds },
     );
   });
 

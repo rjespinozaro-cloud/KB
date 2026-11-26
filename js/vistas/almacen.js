@@ -46,7 +46,7 @@ export function render() {
   const usuario = usuarioActual();
   const op = contextoOperacion();
   return `
-    ${cabeceraApp("Almacén", usuario)}
+    ${cabeceraApp("Almacén", usuario, { notificaciones: true })}
     <div class="app kb-app almacen kb-admin">
       <nav class="kb-sidebar kb-sidebar" aria-label="Pestañas de almacén">
         ${PESTAÑAS.map((p) => `

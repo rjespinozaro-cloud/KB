@@ -22,6 +22,7 @@ const ALIAS = {
   ajustes: "ajustes",
   merma: "merma",
   ver: "ver",
+  pedido: "lista",
 };
 
 /**

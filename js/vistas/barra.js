@@ -28,8 +28,9 @@ let intervalo = null;
 export function render() {
   const op = contextoOperacion();
   const usuario = usuarioActual();
+  const barra = obtener("barras").find((b) => b.id === usuario?.barraId);
   return `
-    ${cabeceraApp("Barra · Grupo de atención", usuario)}
+    ${cabeceraApp(`Barra · ${barra?.nombre || "Atención"}`, usuario, { notificaciones: true })}
     <div class="app kb-app">
       <main class="contenido barra" id="contenido">
         <div class="kb-barra"></div>

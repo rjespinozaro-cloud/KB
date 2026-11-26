@@ -10,7 +10,7 @@
 
 // Sube de versión cuando cambia la forma de los datos: así se descarta el
 // guardado viejo del navegador en lugar de romper las vistas.
-export const ESQUEMA_DATOS = 3;
+export const ESQUEMA_DATOS = 4;
 const CLAVE = "kokobombo:datos";
 const CANAL = "kokobombo:datos";
 

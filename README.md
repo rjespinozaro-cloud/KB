@@ -7,10 +7,13 @@ Prototipo front-end completo (HTML + CSS + JavaScript ES modules) para un local 
 - **Solo front-end**: sin backend, sin base de datos, sin dependencias externas.
 - **Datos en JSON**: semilla en `/data`, persistencia simulada en `localStorage`.
 - **Reglas de negocio en JS**: módulos puros en `/js/reglas`; las vistas solo llaman a las reglas.
-- **Panel de administración completo**: dashboard con ventas/ranking/mermas por sector, alta y edición de sectores/mesas, usuarios con asignaciones, cajas, grupos, programación, control de mermas y configuración del local (logo, nombre, ciudad, fecha simulada y días de operación).
-- **Cierre de caja con conteo**: reporte por producto (`esperado = inicial + entregado − vendido − merma − devuelto`) y registro del conteo final para calcular la diferencia.
+- **Panel de administración completo**: dashboard con ventas/ranking/mermas por sector, alta y edición de sectores/mesas, usuarios, cajas con **varias barras disponibles**, barras con aforo (cajas máximas, atención y bartenders), productos con límites dobles, programación, mermas y configuración del local.
+- **Apertura y cierre de caja con conteo**: el turno se abre con un modal de conteo físico y monto inicial (efectivo/POS); el cierre registra el conteo final. Reporte por producto (`esperado = inicial + entregado − vendido − merma − devuelto`).
+- **Pedidos de relleno**: la caja solicita productos al almacén; almacén aprueba (entrega) o rechaza. Las solicitudes `tipo: "relleno"` nunca se confunden con compras.
+- **Notificaciones de stock**: campana en caja, administración, almacén y barra con alertas de mínimos/máximos y solicitudes pendientes según el rol.
+- **Dos pares de mínimos/máximos**: `minStock`/`maxStock` para reposición de almacén y `minStockCaja`/`maxStockCaja` para caja/barra (incluye frutas y productos de cócteles).
 - **Modo claro y oscuro**: en todas las pantallas y reportes, con interruptor visible y persistencia.
-- **Sincronización entre pestañas**: `BroadcastChannel` + evento `storage` para demo mozo → caja → barra en tiempo real.
+- **Sincronización entre pestañas**: `BroadcastChannel` + evento `storage` para demo mozo → caja → barra en tiempo real. Los datos guardados con esquemas anteriores se descartan automáticamente (`ESQUEMA_DATOS = 4`).
 - **Responsive**: móvil (mozo), tablet horizontal (caja, barra), escritorio (admin, almacén).
 - **Accesibilidad**: contraste AA, foco visible, etiquetas ARIA, reducción de movimiento, skip link.
 - **Fuentes e imágenes locales**: Inter, Poppins, fondos de login, logo.
@@ -41,7 +44,8 @@ KB/
 │   │   └── operacion.js         # Contexto de fecha de operación (real vs simulada)
 │   ├── reglas/
 │   │   ├── estados.js           # Máquina de estados de pedido/subpedido
-│   │   ├── enrutamiento.js      # División de pedido en subpedidos por caja
+│   │   ├── enrutamiento.js      # División de pedido en subpedidos por caja y barras disponibles
+│   │   ├── alertas.js           # Límites dobles, alertas de stock y notificaciones por rol
 │   │   ├── montos.js            # Cálculo de montos por categoría y total
 │   │   ├── edicion.js           # Permisos y planificación de edición de pedidos
 │   │   ├── ranking.js           # Ranking semanal/mensual de productos
@@ -49,13 +53,13 @@ KB/
 │   │   ├── inventario.js        # Stock, mermas, ubicación, validación
 │   │   ├── conciliacion.js      # Conciliación por producto (almacén → caja → vendido → merma)
 │   │   ├── fechas.js            # Fecha de operación, modo demostración, timestamps
-│   │   └── pruebas.js           # Suite de pruebas automáticas (39 casos)
+│   │   └── pruebas.js           # Suite de pruebas automáticas (45 casos)
 │   └── vistas/
 │       ├── login.js             # Pantalla de login (todos los roles)
 │       ├── mozo.js              # Mesas, catálogo, carrito, confirmación, pedidos del sector
-│       ├── caja.js              # Cola de cobros, detalle, confirmación, turno, mermas, reporte
+│       ├── caja.js              # Cola de cobros, apertura/conteo, relleno, mermas, reporte
 │       ├── barra.js             # Cola de tarjetas, tap para avanzar, cronómetro, mermas
-│       ├── admin.js             # 8 secciones: Dashboard, Sectores, Usuarios, Cajas, Grupos, Mermas, Reportes, Config
+│       ├── admin.js             # 10 secciones: Dashboard, Sectores, Usuarios, Cajas, Barras, Productos, Programación, Mermas, Reportes, Config
 │       ├── almacen.js           # 4 tabs: Stock, Entregas, Mermas, Conciliación
 │       ├── ui.js                # Catálogo de componentes (claro/oscuro simultáneo)
 │       ├── test.js              # Ejecutor de pruebas de reglas
@@ -118,7 +122,7 @@ En la pantalla de login hay una lista desplegable "Usuarios de demostración" qu
 ## Páginas adicionales
 
 - `#/ui` — Catálogo de componentes en modo claro y oscuro simultáneo (demo del skin).
-- `#/test` — Suite de 39 pruebas automáticas de las reglas de negocio (solo administrador).
+- `#/test` — Suite de 45 pruebas automáticas de las reglas de negocio (solo administrador).
 - `#/almacen` — Stock, entregas a caja, mermas de almacén, conciliación.
 - Botón "Restablecer datos de demostración" en `#/ui` (solo admin) vuelve al JSON original.
 
@@ -129,12 +133,14 @@ Ver [`DECISIONES.md`](DECISIONES.md) para el registro completo de decisiones tom
 ## Reglas de negocio (resumen)
 
 - **Estados**: `pendiente-cobro → cobrado → pendiente → en-proceso → por-entregar → entregado`. Cancelable solo antes de preparar.
-- **División por caja**: ítems se agrupan por `cajaId` de su categoría. Categorías en la misma caja = un subpedido.
+- **División por caja**: ítems se agrupan por `cajaId` de su categoría. Categorías en la misma caja = un subpedido. Cada subpedido conserva todas las `barraIds` disponibles de la caja.
 - **Montos**: por categoría y total, redondeo a 2 decimales. Ajustes si se modifica tras cobro.
 - **Edición**: solo mozo del mismo sector y mientras ningún subpedido esté `en-proceso` o posterior.
 - **Mermas**: descuentan stock, no cuentan como venta. Barra = pendiente hasta confirmar. Motivos validados.
 - **Conciliación**: `esperado caja = inicial + entregado − vendido − merma caja − devuelto`; `esperado almacén = inicial − entregado + devuelto − merma almacén`.
-- **Programación**: fecha exacta > semana (lunes). Solo días de operación (vie/sáb/dom por defecto).
+- **Programación**: fecha exacta > semana (lunes). Solo días de operación (vie/sáb/dom por defecto). No hay "grupos de atención": se asignan mozos, barras y sectores.
+- **Stock doble**: límites de almacén (`minStock`/`maxStock`) y de caja/barra (`minStockCaja`/`maxStockCaja`). Un subpedido solo avisa una vez por `stock + producto`, con prioridad de la etiqueta de caja.
+- **Notificaciones**: caja ve alertas de su caja, admin/almacén las de todas las ubicaciones y solicitudes pendientes; la campana entrega avisos de stock y de pedidos.
 - **Fecha de operación**: si hoy no es día de operación, usa fecha simulada (configurable por admin). Franja visible en modo demo.
 
 ## Accesibilidad y diseño

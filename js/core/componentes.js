@@ -9,6 +9,7 @@ import { NOMBRE_ROL } from "./permisos.js";
 import { contextoOperacion } from "./operacion.js";
 import { obtener } from "./datos.js";
 import { capitalizar, formatearFecha } from "./formatos.js";
+import { notificacionesPara } from "../reglas/alertas.js";
 
 /* ---------------- Etiquetas de estado ---------------- */
 
@@ -84,16 +85,78 @@ export function franjaDemostracion() {
     </div>`;
 }
 
+/* ---------------- Notificaciones (campana de stock) ---------------- */
+
+/**
+ * Campana de notificaciones de la cabecera.
+ * Muestra las alertas de stock de cajas/barras y las solicitudes pendientes
+ * que corresponden al rol de la sesión.
+ * @param {Array<{clave: string, nivel: string, icono: string, titulo: string,
+ *   detalle: string}>} notificaciones
+ */
+export function campanaNotificaciones(notificaciones = []) {
+  const total = notificaciones.length;
+  const criticas = notificaciones.filter((n) => n.nivel === "critico").length;
+
+  const lista = total
+    ? `<ul class="kb-notif__lista" role="list">
+        ${notificaciones.map((n) => `
+          <li class="kb-notif__item" data-nivel="${escaparHtml(n.nivel)}">
+            <span class="kb-notif__icono">${icono(n.icono || "campana")}</span>
+            <span class="kb-notif__texto">
+              <strong>${escaparHtml(n.titulo)}</strong>
+              <small>${escaparHtml(n.detalle)}</small>
+            </span>
+          </li>`).join("")}
+      </ul>`
+    : `<p class="kb-notif__vacio">${icono("check")} Sin alertas de stock.</p>`;
+
+  return `
+    <div class="kb-notif" data-notif>
+      <button class="kb-iconbtn kb-notif__btn" type="button"
+              data-accion="alternar-notificaciones"
+              aria-expanded="false" aria-controls="panel-notificaciones"
+              title="Notificaciones"
+              aria-label="Notificaciones${total ? `, ${total} pendientes` : ""}">
+        ${icono("campana")}
+        ${total ? `<span class="kb-notif__badge" data-nivel="${criticas ? "critico" : "aviso"}">${total > 99 ? "99+" : total}</span>` : ""}
+      </button>
+      <div class="kb-notif__panel" id="panel-notificaciones" hidden>
+        <p class="kb-notif__titulo">${icono("campana")} Notificaciones de stock</p>
+        ${lista}
+      </div>
+    </div>`;
+}
+
+/** Notificaciones del rol activo (stock de sus ubicaciones + solicitudes). */
+export function notificacionesDeSesion(usuario) {
+  if (!usuario) return [];
+  try {
+    return notificacionesPara(usuario, {
+      productos: obtener("productos"),
+      inventario: obtener("inventario"),
+      cajas: obtener("cajas"),
+      barras: obtener("barras"),
+      solicitudesAlmacen: obtener("solicitudesAlmacen"),
+    });
+  } catch {
+    // Sin capa de datos todavía (por ejemplo, pantalla de login).
+    return [];
+  }
+}
+
 /**
  * Cabecera común de las pantallas internas.
  * @param {string} contexto texto corto a la derecha (pantalla actual)
  * @param {object|null} usuario usuario activo, si hay sesión
+ * @param {{notificaciones?: boolean}} [opciones]
  */
-export function cabeceraApp(contexto = "", usuario = null) {
+export function cabeceraApp(contexto = "", usuario = null, { notificaciones = false } = {}) {
   const config = obtener("config") || {};
   const logo = config.logo || "assets/img/logo.png";
   const nombre = config.nombre || config.nombreCorto || "Kokobombo";
   const lugar = config.ciudad || "Tarapoto";
+  const campana = notificaciones ? campanaNotificaciones(notificacionesDeSesion(usuario)) : "";
   const bloqueUsuario = usuario
     ? `
       <div class="usuario-chip kb-user" title="${escaparHtml(usuario.nombre)} · ${NOMBRE_ROL[usuario.rol] || usuario.rol}">
@@ -120,6 +183,7 @@ export function cabeceraApp(contexto = "", usuario = null) {
       </a>
       <div class="cabecera-app__acciones">
         ${contexto ? `<span class="cabecera-app__contexto">${contexto}</span>` : ""}
+        ${campana}
         ${bloqueUsuario}
         ${botonTema()}
       </div>
@@ -229,6 +293,13 @@ function modalAbierto() {
   return [...document.querySelectorAll(".modal:not([hidden])")].pop() || null;
 }
 
+function cerrarNotificaciones(bloque) {
+  const panel = bloque?.querySelector(".kb-notif__panel");
+  const boton = bloque?.querySelector("[data-accion='alternar-notificaciones']");
+  if (panel && !panel.hidden) panel.hidden = true;
+  boton?.setAttribute("aria-expanded", "false");
+}
+
 /** Inicializa el comportamiento común de modales y avisos. */
 function normalizarTexto(texto) {
   return String(texto || "")
@@ -240,6 +311,20 @@ function normalizarTexto(texto) {
 
 export function iniciarComponentes() {
   document.addEventListener("click", (evento) => {
+    // Campana de notificaciones: un panel por vista, se cierra al tocar fuera.
+    const bloqueNotif = evento.target.closest("[data-notif]");
+    document.querySelectorAll("[data-notif]").forEach((bloque) => {
+      if (bloque !== bloqueNotif) cerrarNotificaciones(bloque);
+    });
+    const botonNotif = evento.target.closest("[data-accion='alternar-notificaciones']");
+    if (botonNotif && bloqueNotif) {
+      const panel = bloqueNotif.querySelector(".kb-notif__panel");
+      const abierto = !panel.hidden;
+      panel.hidden = abierto;
+      botonNotif.setAttribute("aria-expanded", String(!abierto));
+      return;
+    }
+
     const cerrar = evento.target.closest("[data-cerrar-modal]");
     if (cerrar) {
       cerrarModal(cerrar.closest(".modal"));

@@ -1,7 +1,8 @@
 /**
  * Enrutamiento por categoría.
  *
- * Cada categoría pertenece a una caja y cada caja tiene una barra destino.
+ * Cada categoría pertenece a una caja y cada caja declara sus barras
+ * disponibles (la primera es el destino por defecto).
  * Los ítems de un pedido se agrupan por caja: si dos categorías van a la
  * misma caja, forman un solo subpedido.
  */
@@ -24,6 +25,24 @@ function buscarCaja(cajas, cajaId) {
   const caja = (cajas || []).find((c) => c.id === cajaId);
   if (!caja) throw new Error(`Caja desconocida: ${cajaId}`);
   return caja;
+}
+
+/**
+ * Barras disponibles de una caja. Soporta el formato nuevo (`barraIds`) y el
+ * antiguo (`barraId` único).
+ */
+export function barrasDisponibles(caja) {
+  if (!caja) return [];
+  if (Array.isArray(caja.barraIds) && caja.barraIds.length) return [...caja.barraIds];
+  return caja.barraId ? [caja.barraId] : [];
+}
+
+/**
+ * Barra de destino de los subpedidos: la primera barra disponible.
+ * Las demás quedan como respaldo de atención de esa caja.
+ */
+export function barraPrincipal(caja) {
+  return barrasDisponibles(caja)[0] || null;
 }
 
 /**
@@ -62,9 +81,9 @@ export function resolverItem(item, productos) {
  * Divide un carrito en subpedidos, uno por caja.
  * @param {Array<{productoId: string, cantidad: number}>} items
  * @param {{productos: Array, categorias: Array, cajas: Array}} catalogo
- * @returns {Array<{cajaId: string, barraId: string, categoriaIds: string[],
- *   items: Array, monto: number, totales: {porCategoria: Object, total: number},
- *   estado: string}>}
+ * @returns {Array<{cajaId: string, barraId: string, barraIds: string[],
+ *   categoriaIds: string[], items: Array, monto: number,
+ *   totales: {porCategoria: Object, total: number}, estado: string}>}
  */
 export function dividirEnSubpedidos(items, { productos, categorias, cajas }) {
   if (!items?.length) return [];
@@ -79,7 +98,8 @@ export function dividirEnSubpedidos(items, { productos, categorias, cajas }) {
     if (!porCaja.has(caja.id)) {
       porCaja.set(caja.id, {
         cajaId: caja.id,
-        barraId: caja.barraId || null,
+        barraId: barraPrincipal(caja),
+        barraIds: barrasDisponibles(caja),
         categoriaIds: [],
         items: [],
       });
@@ -100,6 +120,7 @@ export function dividirEnSubpedidos(items, { productos, categorias, cajas }) {
       return {
         cajaId: subpedido.cajaId,
         barraId: subpedido.barraId,
+        barraIds: subpedido.barraIds,
         categoriaIds: subpedido.categoriaIds,
         items: subpedido.items,
         monto: totales.total,

@@ -1,16 +1,17 @@
 /**
  * Vista de Administrador (Fase 6).
  *
- * Menú lateral (escritorio) con 9 secciones:
+ * Menú lateral (escritorio) con 10 secciones:
  *   1. Dashboard       — cifras clave, ventas por hora/sector/caja, ranking.
  *   2. Sectores y mesas — listado y conteo de mesas por sector.
  *   3. Usuarios        — listado, activar/desactivar.
- *   4. Cajas           — listado con categorías y sectores.
- *   5. Barras          — configuración de cada barra (personal, caja, sectores).
- *   6. Programación    — mozos, barras y sectores por fecha.
- *   7. Mermas          — listado y confirmación de mermas pendientes.
- *   8. Reportes        — conciliación por producto (inicial → vendido → merma → sobrante).
- *   9. Configuración   — nombre del negocio, días de operación.
+ *   4. Cajas           — categorías, sectores y barras disponibles (varias).
+ *   5. Barras          — aforo: cajas máximas, atención y bartenders.
+ *   6. Productos       — mínimos/máximos de almacén y de caja/barra.
+ *   7. Programación    — mozos, barras y sectores por fecha.
+ *   8. Mermas          — listado y confirmación de mermas pendientes.
+ *   9. Reportes        — conciliación por producto (inicial → vendido → merma → sobrante).
+ *  10. Configuración   — nombre del negocio, días de operación.
  *
  * Toda la regla vive en /js/reglas; esta vista solo pinta y llama a datos.js.
  * Respeta diseno.md: modo claro/oscuro, estados con color+icono+texto, sin
@@ -40,7 +41,7 @@ import { icono } from "../core/iconos.js";
 export function render() {
   const usuario = usuarioActual();
   return `
-    ${cabeceraApp("Administrador", usuario)}
+    ${cabeceraApp("Administrador", usuario, { notificaciones: true })}
     <div class="app kb-app admin kb-admin">
       <nav class="kb-sidebar kb-sidebar" aria-label="Menú de administración">
         ${SECCIONES.map((s) => `
@@ -69,6 +70,7 @@ const SECCIONES = [
   { id: "usuarios", titulo: "Usuarios", icono: "usuario" },
   { id: "cajas", titulo: "Cajas", icono: "moneda" },
   { id: "barras", titulo: "Barras", icono: "copa" },
+  { id: "productos", titulo: "Productos", icono: "lista" },
   { id: "programacion", titulo: "Programación", icono: "reloj" },
   { id: "mermas", titulo: "Mermas", icono: "alerta" },
   { id: "reportes", titulo: "Reportes", icono: "doble-check" },
@@ -443,7 +445,7 @@ function seccionCajas() {
   return `
     <section class="kb-admin__section" id="seccion-cajas">
       <h2 class="kb-title">Cajas</h2>
-      <p class="kb-sub">Cajas de cobro, categorías que atienden, sectores y barra destino.</p>
+      <p class="kb-sub">Cajas de cobro, categorías que atienden, sectores y barras disponibles.</p>
 
       <input type="hidden" id="caja-id" value="">
       <div class="kb-card">
@@ -453,16 +455,14 @@ function seccionCajas() {
             <label class="kb-label" for="caja-nombre">Nombre de la caja</label>
             <input type="text" class="kb-input" id="caja-nombre" placeholder="Ej. Caja 3 · Cerveza">
           </div>
-          <div class="kb-field">
-            <label class="kb-label" for="caja-barra">Barra destino</label>
-            <select class="kb-select" id="caja-barra">
-              <option value="">— Sin barra —</option>
-              ${opcionesHtml(barras)}
-            </select>
-          </div>
           <fieldset class="kb-field kb-field--wide">
             <legend class="kb-label">Categorías que atiende</legend>
             <div class="kb-chips" id="caja-categorias">${chipsHtml(categorias)}</div>
+          </fieldset>
+          <fieldset class="kb-field kb-field--wide">
+            <legend class="kb-label">Barras disponibles</legend>
+            <div class="kb-chips" id="caja-barras">${chipsHtml(barras)}</div>
+            <p class="kb-hint">La primera barra marcada es el destino de los pedidos; las demás quedan como respaldo de atención de esta caja.</p>
           </fieldset>
           <fieldset class="kb-field kb-field--wide">
             <legend class="kb-label">Sectores asignados</legend>
@@ -486,7 +486,7 @@ function seccionCajas() {
       <div class="kb-tablewrap"><table class="kb-table kb-table--stack" id="tabla-cajas">
         <thead>
           <tr>
-            <th>Caja</th><th>Categorías</th><th>Sectores</th><th>Barra</th><th>Acciones</th>
+            <th>Caja</th><th>Categorías</th><th>Sectores</th><th>Barras disponibles</th><th>Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -499,13 +499,14 @@ function seccionCajas() {
               const s = sectores.find((x) => x.id === sid);
               return s ? s.nombre : sid;
             });
-            const barra = barras.find((b) => b.id === caja.barraId);
+            const idsBarras = caja.barraIds?.length ? caja.barraIds : (caja.barraId ? [caja.barraId] : []);
+            const barrasDeCaja = idsBarras.map((id) => barras.find((b) => b.id === id)?.nombre || id);
             return `
               <tr>
                 <td data-label="Caja">${escaparHtml(caja.nombre)}</td>
                 <td data-label="Categorías"><div class="kb-tags">${cats.map((nombre) => `<span class="kb-tag" data-tono="secondary">${escaparHtml(nombre)}</span>`).join("") || "—"}</div></td>
                 <td data-label="Sectores"><div class="kb-tags">${secs.map((nombre) => `<span class="kb-tag" data-tono="info">${escaparHtml(nombre)}</span>`).join("") || "—"}</div></td>
-                <td data-label="Barra">${barra ? escaparHtml(barra.nombre) : "—"}</td>
+                <td data-label="Barras disponibles"><div class="kb-tags">${barrasDeCaja.map((nombre, i) => `<span class="kb-tag"${i === 0 ? "" : ` data-tono="secondary"`}>${i === 0 ? "Destino: " : ""}${escaparHtml(nombre)}</span>`).join("") || "—"}</div></td>
                 <td data-label="Acciones">
                   <div class="kb-rowactions">
                     <button class="kb-iconbtn kb-iconbtn--sm" type="button" title="Editar caja"
@@ -560,7 +561,7 @@ function seccionBarras() {
   return `
     <section class="kb-admin__section" id="seccion-barras">
       <h2 class="kb-title">Barras</h2>
-      <p class="kb-sub">Configura cada barra del local: nombre, personal de atención y de barra, caja vinculada y sectores a los que atiende.</p>
+      <p class="kb-sub">Configura cada barra del local: cajas que puede atender, aforo de atención y de bartenders, caja vinculada y sectores.</p>
 
       <input type="hidden" id="barra-id" value="">
       <div class="kb-card">
@@ -585,14 +586,19 @@ function seccionBarras() {
             </select>
           </div>
           <div class="kb-field">
-            <label class="kb-label" for="barra-personal-atencion">Personal de atención</label>
-            <input type="number" class="kb-input" id="barra-personal-atencion" min="0" max="20" value="2">
-            <p class="kb-hint">Límite de personas que atienden mesas desde esta barra.</p>
+            <label class="kb-label" for="barra-cajas-max">Cajas máximas</label>
+            <input type="number" class="kb-input" id="barra-cajas-max" min="1" max="20" value="1">
+            <p class="kb-hint">Cuántas cajas pueden despachar pedidos en esta barra.</p>
           </div>
           <div class="kb-field">
-            <label class="kb-label" for="barra-personal-barra">Personal de barra</label>
-            <input type="number" class="kb-input" id="barra-personal-barra" min="0" max="20" value="2">
-            <p class="kb-hint">Límite de personas que preparan detrás de la barra.</p>
+            <label class="kb-label" for="barra-personal-atencion">Máximo de atención en barra</label>
+            <input type="number" class="kb-input" id="barra-personal-atencion" min="0" max="20" value="2">
+            <p class="kb-hint">Personas que atienden mesas desde esta barra al mismo tiempo.</p>
+          </div>
+          <div class="kb-field">
+            <label class="kb-label" for="barra-max-bartender">Máximo de bartenders</label>
+            <input type="number" class="kb-input" id="barra-max-bartender" min="0" max="20" value="2">
+            <p class="kb-hint">Personas que preparan detrás de la barra al mismo tiempo.</p>
           </div>
           <fieldset class="kb-field kb-field--wide">
             <legend class="kb-label">Sectores atendidos</legend>
@@ -620,7 +626,7 @@ function seccionBarras() {
       <div class="kb-tablewrap"><table class="kb-table kb-table--stack" id="tabla-barras">
         <thead>
           <tr>
-            <th>Barra</th><th>Tipo</th><th>Caja</th><th>Personal atención</th><th>Personal barra</th><th>Sectores</th><th>Acciones</th>
+            <th>Barra</th><th>Tipo</th><th>Caja</th><th class="num">Cajas máx.</th><th class="num">Atención</th><th class="num">Bartenders</th><th>Sectores</th><th>Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -635,8 +641,9 @@ function seccionBarras() {
               <td data-label="Barra">${escaparHtml(b.nombre)}</td>
               <td data-label="Tipo">${b.tipo === "bartender" ? "Bartender" : "Atención en barra"}</td>
               <td data-label="Caja">${escaparHtml(caja?.nombre || "—")}</td>
-              <td class="num" data-label="Personal atención">${b.personalAtencion || "—"}</td>
-              <td class="num" data-label="Personal barra">${b.personalBarra || "—"}</td>
+              <td class="num" data-label="Cajas máx.">${b.cajasMax ?? "—"}</td>
+              <td class="num" data-label="Atención">${b.personalAtencion ?? "—"}</td>
+              <td class="num" data-label="Bartenders">${b.maxBartender ?? b.personalBarra ?? "—"}</td>
               <td data-label="Sectores"><div class="kb-tags">${secs.map((nombre) => `<span class="kb-tag" data-tono="info">${escaparHtml(nombre)}</span>`).join("") || "—"}</div></td>
               <td data-label="Acciones">
                 <div class="kb-rowactions">
@@ -651,6 +658,107 @@ function seccionBarras() {
       </table></div>
       ${barras.length ? "" : `<div class="kb-empty">${icono("copa")}<strong>Sin barras</strong><span>Crea la primera barra para organizar la atención y el cobro.</span></div>`}
       <div class="kb-empty" data-sin-resultados hidden>${icono("buscar")}<strong>Sin coincidencias</strong><span>Prueba con otro nombre de barra.</span></div>
+    </section>`;
+}
+
+function seccionProductos() {
+  const productos = obtener("productos");
+  const categorias = obtener("categorias");
+  const inventario = obtener("inventario");
+
+  return `
+    <section class="kb-admin__section" id="seccion-productos">
+      <h2 class="kb-title">Productos</h2>
+      <p class="kb-sub">Cada producto tiene dos pares de límites: reposición de almacén y stock mínimo/máximo en caja o barra.</p>
+
+      <input type="hidden" id="prod-id" value="">
+      <div class="kb-card">
+        <p class="kb-panel__title">Datos del producto</p>
+        <div class="kb-form">
+          <div class="kb-field">
+            <label class="kb-label" for="prod-nombre">Nombre</label>
+            <input type="text" class="kb-input" id="prod-nombre" placeholder="Ej. Pilsen Callao">
+          </div>
+          <div class="kb-field">
+            <label class="kb-label" for="prod-categoria">Categoría</label>
+            <select class="kb-select" id="prod-categoria">${opcionesHtml(categorias)}</select>
+          </div>
+          <div class="kb-field">
+            <label class="kb-label" for="prod-precio">Precio</label>
+            <input type="number" class="kb-input" id="prod-precio" min="0" step="0.01" value="0">
+          </div>
+          <div class="kb-field">
+            <label class="kb-label" for="prod-min-almacen">Mínimo almacén</label>
+            <input type="number" class="kb-input" id="prod-min-almacen" min="0" value="0">
+          </div>
+          <div class="kb-field">
+            <label class="kb-label" for="prod-max-almacen">Máximo almacén</label>
+            <input type="number" class="kb-input" id="prod-max-almacen" min="0" value="0">
+          </div>
+          <div class="kb-field">
+            <label class="kb-label" for="prod-min-caja">Mínimo caja/barra</label>
+            <input type="number" class="kb-input" id="prod-min-caja" min="0" value="0">
+            <p class="kb-hint">Alerta de reposición en la caja; incluye frutas y productos de cócteles.</p>
+          </div>
+          <div class="kb-field">
+            <label class="kb-label" for="prod-max-caja">Máximo caja/barra</label>
+            <input type="number" class="kb-input" id="prod-max-caja" min="0" value="0">
+            <p class="kb-hint">Si se deja en 0, se usa el máximo de almacén.</p>
+          </div>
+          <div class="kb-field kb-field--wide">
+            <label class="kb-check"><input type="checkbox" id="prod-activo" checked> Producto activo</label>
+          </div>
+          <div class="kb-field kb-field--wide">
+            <div class="kb-actions">
+              <button class="kb-btn kb-btn--primary" type="button" data-accion="guardar-producto">Guardar producto</button>
+              <button class="kb-btn kb-btn--ghost" type="button" data-accion="limpiar-producto">Limpiar formulario</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kb-toolbar">
+        <label class="kb-search" for="buscar-productos">
+          ${icono("buscar")}
+          <input class="kb-input" type="search" id="buscar-productos" data-filtro-tabla="#tabla-productos" placeholder="Buscar producto o categoría…">
+        </label>
+      </div>
+      <div class="kb-tablewrap"><table class="kb-table kb-table--stack" id="tabla-productos">
+        <thead>
+          <tr>
+            <th>Producto</th><th>Categoría</th><th class="num">Precio</th>
+            <th class="num">Mín. almacén</th><th class="num">Máx. almacén</th>
+            <th class="num">Mín. caja</th><th class="num">Máx. caja</th>
+            <th class="num">Stock almacén</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${productos.map((p) => {
+            const cat = categorias.find((c) => c.id === p.categoriaId);
+            const minCaja = p.minStockCaja ?? p.minStock ?? 0;
+            const maxCaja = p.maxStockCaja ?? p.maxStock ?? 0;
+            return `<tr>
+              <td data-label="Producto">${escaparHtml(p.nombre)}${p.activo === false ? ' <span class="kb-tag" data-tono="danger">Inactivo</span>' : ""}</td>
+              <td data-label="Categoría">${escaparHtml(cat?.nombre || p.categoriaId)}</td>
+              <td class="num" data-label="Precio">${formatearMoneda(p.precio)}</td>
+              <td class="num" data-label="Mín. almacén">${p.minStock ?? 0}</td>
+              <td class="num" data-label="Máx. almacén">${p.maxStock ?? 0}</td>
+              <td class="num" data-label="Mín. caja">${minCaja}</td>
+              <td class="num" data-label="Máx. caja">${maxCaja}</td>
+              <td class="num" data-label="Stock almacén">${stockDe(inventario, p.id, "almacen")}</td>
+              <td data-label="Acciones">
+                <div class="kb-rowactions">
+                  <button class="kb-iconbtn kb-iconbtn--sm" type="button" title="Editar producto"
+                          aria-label="Editar ${escaparHtml(p.nombre)}"
+                          data-accion="editar-producto" data-producto-id="${p.id}">${icono("editar")}</button>
+                </div>
+              </td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table></div>
+      ${productos.length ? "" : `<div class="kb-empty">${icono("lista")}<strong>Sin productos</strong><span>Crea el primer producto con el formulario de arriba.</span></div>`}
+      <div class="kb-empty" data-sin-resultados hidden>${icono("buscar")}<strong>Sin coincidencias</strong><span>Prueba con otro nombre de producto.</span></div>
     </section>`;
 }
 
@@ -985,6 +1093,7 @@ export function montar(contenedor) {
       usuarios: seccionUsuarios(),
       cajas: seccionCajas(),
       barras: seccionBarras(),
+      productos: seccionProductos(),
       programacion: seccionProgramacion(),
       mermas: seccionMermas(),
       reportes: seccionReportes(),
@@ -1122,9 +1231,12 @@ export function montar(contenedor) {
       if (!caja) return;
       contenedor.querySelector("#caja-id").value = caja.id;
       contenedor.querySelector("#caja-nombre").value = caja.nombre;
-      contenedor.querySelector("#caja-barra").value = caja.barraId || "";
       marcarSeleccion(contenedor.querySelector("#caja-categorias"), caja.categoriaIds || []);
       marcarSeleccion(contenedor.querySelector("#caja-sectores"), caja.sectorIds || []);
+      marcarSeleccion(
+        contenedor.querySelector("#caja-barras"),
+        caja.barraIds?.length ? caja.barraIds : (caja.barraId ? [caja.barraId] : []),
+      );
       contenedor.querySelector("#caja-nombre").focus();
       return;
     }
@@ -1139,17 +1251,28 @@ export function montar(contenedor) {
       const nombre = contenedor.querySelector("#caja-nombre").value.trim();
       const categoriaIds = listaIds(contenedor.querySelector("#caja-categorias"));
       const sectorIds = listaIds(contenedor.querySelector("#caja-sectores"));
-      const barraId = contenedor.querySelector("#caja-barra").value;
+      // El orden de los chips define la barra destino: la primera marcada.
+      const barraIds = listaIds(contenedor.querySelector("#caja-barras"));
       if (!nombre || !categoriaIds.length) {
         aviso("La caja necesita nombre y al menos una categoría.", { tipo: "error" });
         return;
       }
+      if (!barraIds.length) {
+        aviso("Selecciona al menos una barra disponible.", { tipo: "error" });
+        return;
+      }
+      const barraId = barraIds[0];
       transaccion((datos) => {
         const idx = datos.cajas.findIndex((c) => c.id === id);
         const base = idx >= 0 ? datos.cajas[idx] : { id: nuevoId("caja") };
-        const nuevo = { ...base, nombre, categoriaIds, sectorIds, barraId };
+        const nuevo = { ...base, nombre, categoriaIds, sectorIds, barraIds, barraId };
         if (idx >= 0) datos.cajas[idx] = nuevo;
         else datos.cajas.push(nuevo);
+        // La caja vinculada de cada barra debe seguir apuntando a una caja
+        // que realmente la tiene disponible.
+        for (const barra of datos.barras) {
+          if (barraIds.includes(barra.id) && !barra.cajaId) barra.cajaId = id;
+        }
       });
       limpiarFormularioCaja(contenedor);
       renderSeccion(seccionActiva);
@@ -1164,8 +1287,9 @@ export function montar(contenedor) {
       contenedor.querySelector("#barra-nombre").value = barra.nombre;
       contenedor.querySelector("#barra-tipo").value = barra.tipo;
       contenedor.querySelector("#barra-caja").value = barra.cajaId || "";
-      contenedor.querySelector("#barra-personal-atencion").value = barra.personalAtencion || 2;
-      contenedor.querySelector("#barra-personal-barra").value = barra.personalBarra || 2;
+      contenedor.querySelector("#barra-cajas-max").value = barra.cajasMax || 1;
+      contenedor.querySelector("#barra-personal-atencion").value = barra.personalAtencion || 0;
+      contenedor.querySelector("#barra-max-bartender").value = barra.maxBartender ?? barra.personalBarra ?? 0;
       marcarSeleccion(contenedor.querySelector("#barra-sectores"), barra.sectorIds || []);
       marcarSeleccion(contenedor.querySelector("#barra-miembros"), barra.miembros || []);
       contenedor.querySelector("#barra-nombre").focus();
@@ -1182,24 +1306,104 @@ export function montar(contenedor) {
       const nombre = contenedor.querySelector("#barra-nombre").value.trim();
       const tipo = contenedor.querySelector("#barra-tipo").value;
       const cajaId = contenedor.querySelector("#barra-caja").value;
-      const personalAtencion = Number(contenedor.querySelector("#barra-personal-atencion").value) || 2;
-      const personalBarra = Number(contenedor.querySelector("#barra-personal-barra").value) || 2;
+      const cajasMax = Number(contenedor.querySelector("#barra-cajas-max").value);
+      const personalAtencion = Number(contenedor.querySelector("#barra-personal-atencion").value) || 0;
+      const maxBartender = Number(contenedor.querySelector("#barra-max-bartender").value) || 0;
       const sectorIds = listaIds(contenedor.querySelector("#barra-sectores"));
       const miembros = listaIds(contenedor.querySelector("#barra-miembros"));
+      const totalCajas = obtener("cajas").length;
+
       if (!nombre) {
         aviso("La barra necesita un nombre.", { tipo: "error" });
+        return;
+      }
+      if (!Number.isInteger(cajasMax) || cajasMax < 1 || (totalCajas && cajasMax > totalCajas)) {
+        aviso(`Cajas máximas debe estar entre 1 y ${totalCajas || 20}.`, { tipo: "error" });
+        return;
+      }
+      if (personalAtencion + maxBartender > 20) {
+        aviso("El aforo de la barra no puede superar 20 personas (atención + bartenders).", { tipo: "error" });
         return;
       }
       transaccion((datos) => {
         const idx = datos.barras.findIndex((b) => b.id === id);
         const base = idx >= 0 ? datos.barras[idx] : { id: nuevoId("barra") };
-        const nuevo = { ...base, nombre, tipo, cajaId, personalAtencion, personalBarra, sectorIds, miembros };
+        const nuevo = {
+          ...base,
+          nombre, tipo, cajaId, cajasMax, personalAtencion, maxBartender,
+          personalBarra: maxBartender, // compatibilidad con datos antiguos
+          sectorIds, miembros,
+        };
         if (idx >= 0) datos.barras[idx] = nuevo;
         else datos.barras.push(nuevo);
       });
       limpiarFormularioBarra(contenedor);
       renderSeccion(seccionActiva);
       aviso("Barra guardada.", { tipo: "exito" });
+      return;
+    }
+
+    if (evento.target.matches("[data-accion='editar-producto']")) {
+      const producto = obtener("productos").find((p) => p.id === evento.target.dataset.productoId);
+      if (!producto) return;
+      contenedor.querySelector("#prod-id").value = producto.id;
+      contenedor.querySelector("#prod-nombre").value = producto.nombre;
+      contenedor.querySelector("#prod-categoria").value = producto.categoriaId || "";
+      contenedor.querySelector("#prod-precio").value = producto.precio ?? 0;
+      contenedor.querySelector("#prod-min-almacen").value = producto.minStock ?? 0;
+      contenedor.querySelector("#prod-max-almacen").value = producto.maxStock ?? 0;
+      contenedor.querySelector("#prod-min-caja").value = producto.minStockCaja ?? producto.minStock ?? 0;
+      contenedor.querySelector("#prod-max-caja").value = producto.maxStockCaja ?? producto.maxStock ?? 0;
+      contenedor.querySelector("#prod-activo").checked = producto.activo !== false;
+      contenedor.querySelector("#prod-nombre").focus();
+      return;
+    }
+
+    if (evento.target.matches("[data-accion='limpiar-producto']")) {
+      limpiarFormularioProducto(contenedor);
+      return;
+    }
+
+    if (evento.target.matches("[data-accion='guardar-producto']")) {
+      const id = contenedor.querySelector("#prod-id").value;
+      const nombre = contenedor.querySelector("#prod-nombre").value.trim();
+      const categoriaId = contenedor.querySelector("#prod-categoria").value;
+      const precio = Number(contenedor.querySelector("#prod-precio").value);
+      const minStock = Number(contenedor.querySelector("#prod-min-almacen").value) || 0;
+      const maxStock = Number(contenedor.querySelector("#prod-max-almacen").value) || 0;
+      const minStockCaja = Number(contenedor.querySelector("#prod-min-caja").value) || 0;
+      const maxStockCaja = Number(contenedor.querySelector("#prod-max-caja").value) || 0;
+      const activo = contenedor.querySelector("#prod-activo").checked;
+
+      if (!nombre || !categoriaId) {
+        aviso("El producto necesita nombre y categoría.", { tipo: "error" });
+        return;
+      }
+      if (!Number.isFinite(precio) || precio < 0) {
+        aviso("El precio debe ser un número mayor o igual a cero.", { tipo: "error" });
+        return;
+      }
+      if (minStock > maxStock && maxStock > 0) {
+        aviso("El mínimo de almacén no puede superar su máximo.", { tipo: "error" });
+        return;
+      }
+      if (minStockCaja > maxStockCaja && maxStockCaja > 0) {
+        aviso("El mínimo de caja/barra no puede superar su máximo.", { tipo: "error" });
+        return;
+      }
+
+      transaccion((datos) => {
+        const idx = datos.productos.findIndex((p) => p.id === id);
+        const base = idx >= 0 ? datos.productos[idx] : { id: nuevoId("prod") };
+        datos.productos[idx >= 0 ? idx : datos.productos.length] = {
+          ...base,
+          nombre, categoriaId, precio,
+          minStock, maxStock, minStockCaja, maxStockCaja, activo,
+        };
+      });
+      limpiarFormularioProducto(contenedor);
+      renderSeccion(seccionActiva);
+      aviso("Producto guardado.", { tipo: "exito" });
       return;
     }
 
@@ -1400,9 +1604,9 @@ function limpiarFormularioUsuario(contenedor) {
 function limpiarFormularioCaja(contenedor) {
   contenedor.querySelector("#caja-id").value = "";
   contenedor.querySelector("#caja-nombre").value = "";
-  contenedor.querySelector("#caja-barra").value = "";
   marcarSeleccion(contenedor.querySelector("#caja-categorias"), []);
   marcarSeleccion(contenedor.querySelector("#caja-sectores"), []);
+  marcarSeleccion(contenedor.querySelector("#caja-barras"), []);
 }
 
 function limpiarFormularioBarra(contenedor) {
@@ -1410,8 +1614,21 @@ function limpiarFormularioBarra(contenedor) {
   contenedor.querySelector("#barra-nombre").value = "";
   contenedor.querySelector("#barra-tipo").value = "bartender";
   contenedor.querySelector("#barra-caja").value = "";
-  contenedor.querySelector("#barra-personal-atencion").value = 2;
-  contenedor.querySelector("#barra-personal-barra").value = 2;
+  contenedor.querySelector("#barra-cajas-max").value = 1;
+  contenedor.querySelector("#barra-personal-atencion").value = 0;
+  contenedor.querySelector("#barra-max-bartender").value = 0;
   marcarSeleccion(contenedor.querySelector("#barra-sectores"), []);
   marcarSeleccion(contenedor.querySelector("#barra-miembros"), []);
+}
+
+function limpiarFormularioProducto(contenedor) {
+  contenedor.querySelector("#prod-id").value = "";
+  contenedor.querySelector("#prod-nombre").value = "";
+  contenedor.querySelector("#prod-categoria").value = obtener("categorias")[0]?.id || "";
+  contenedor.querySelector("#prod-precio").value = 0;
+  contenedor.querySelector("#prod-min-almacen").value = 0;
+  contenedor.querySelector("#prod-max-almacen").value = 0;
+  contenedor.querySelector("#prod-min-caja").value = 0;
+  contenedor.querySelector("#prod-max-caja").value = 0;
+  contenedor.querySelector("#prod-activo").checked = true;
 }

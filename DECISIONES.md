@@ -788,3 +788,111 @@ de formularios y tablas escrito a mano por pantalla.
 - `kokobombo-skin.css`, `componentes.css` y `vistas.css` se mantienen cargados
   para no romper reglas antiguas; una futura limpieza puede retirar lo que ya no
   se use.
+
+## Fase 10 — Cajas/barras configurables, apertura, relleno, notificaciones y stock doble
+
+Se implementaron las siete mejoras solicitadas, en el orden acordado.
+
+### 1. Varias barras por caja
+
+- En Admin → Cajas, el antiguo selector único "Barra destino" se sustituyó por
+  chips de **"Barras disponibles"** (`#caja-barras`). Se requiere al menos una.
+- El array `barraIds` guarda todas las seleccionadas. `barraId` se mantiene como
+  la primera de la lista para no romper el enrutamiento ni las pruebas
+  existentes; el orden de los chips define el destino por defecto.
+- `barrasDisponibles()` y `barraPrincipal()` en `js/reglas/enrutamiento.js`
+  aceptan ambos formatos. `dividirEnSubpedidos()` propaga `barraIds` a cada
+  subpedido y `mozo.js` sincroniza la selección al confirmar.
+- La tabla y el formulario de cajas muestran las barras disponibles; al guardar
+  una caja se completa `cajaId` de las barras que aún no tenían caja vinculada.
+
+### 2. Configuración de barras
+
+- Admin → Barras ahora tiene tres campos numéricos juntos: **cajas máximas**
+  (`cajasMax`), **máximo de atención en barra** (`personalAtencion`) y
+  **máximo de bartenders** (`maxBartender`). `personalBarra` queda como campo
+  heredado sincronizado con `maxBartender` para compatibilidad.
+- Validación: `cajasMax` entero entre 1 y el número de cajas; atención +
+  bartenders ≤ 20. En la vista, `maxBartender` lee `personalBarra` como
+  fallback para datos antiguos.
+
+### 3. Programación sin grupos de atención
+
+- El título de la vista de barra pasó de "Barra · Grupo de atención" a
+  "Barra · «nombre de la barra»". Programación sigue trabajando solo con
+  mozos, barras y sectores.
+
+### 4. Apertura de turno con conteo
+
+- Nuevo modal `#modal-apertura`: lista los productos activos de las categorías
+  de la caja con el stock actual y un campo editable de **conteo inicial**, más
+  **efectivo inicial** y **POS inicial**.
+- `turno.conteoInicial` guarda el conteo; `turno.apertura` guarda ambos montos,
+  su total, quién registró y cuándo. **No se muta `inventario`**: el dinero de
+  apertura es información del turno y alterar el stock rompería la
+  conciliación (`esperado = inicial + entregado − vendido − merma − devuelto`).
+- La unicidad del turno se comprueba por `cajaId + fecha`, no por un id con
+  formato fijo (los turnos sembrados usan otro patrón). Si el turno estaba
+  cerrado se reapertura conservando el mismo id; si está abierto se avisa.
+- `reporteCaja` ya usaba `conteoInicial` cuando existe, así que el cierre sigue
+  calculando la diferencia sobre el conteo real declarado al abrir.
+
+### 5. Pedido de relleno al almacén
+
+- Botón "Pedir relleno al almacén" en Caja → modal `#modal-relleno`: muestra
+  pedidos pendientes de la caja y permite elegir producto/cantidad (sugerida
+  hasta el máximo de caja) con observación.
+- Cada pedido crea una entrada en `solicitudesAlmacen` con
+  `tipo: "relleno"`, `destino: cajaId` y `destinoEtiqueta`. En almacén la
+  aprobación trata como compra solo `tipo === "compra"` o `destino ===
+  "almacen"`; los rellenos se aprueban como **entrega** (`origen: "almacen"`,
+  `destino: cajaId`) y suman al stock de la caja.
+
+### 6. Notificaciones
+
+- Nuevo módulo `js/reglas/alertas.js` con `limitesDe`, `ubicacionAlmacen`,
+  `ubicacionCaja`, `ubicacionBarra`, `alertasStock` y `notificacionesPara`.
+- `cabeceraApp(..., { notificaciones: true })` añade la campana en caja,
+  admin, almacén y barra; el panel lista avisos de stock y de solicitudes
+  pendientes según el rol (cajero: su caja; admin/almacén: todo el local).
+- Las barras leen el mismo stock que su caja. Para no duplicar avisos se
+  deduce por `stock + producto`, conservando la etiqueta de la caja, que
+  aparece primero.
+
+### 7. Dos pares de mínimos/máximos
+
+- `minStock`/`maxStock` siguen siendo los límites de **almacén**; los nuevos
+  `minStockCaja`/`maxStockCaja` gobiernan caja/barra, con fallback a los de
+  almacén cuando faltan. Se cargaron en los 28 productos de la semilla,
+  incluidas frutas y productos de cócteles.
+- Admin → Productos es una sección nueva con formulario y tabla de los cuatro
+  límites; valida que mínimo ≤ máximo en ambos pares (máximo 0 = ilimitado).
+- Se subió `ESQUEMA_DATOS` de 3 a 4 para descartar `localStorage` de esquemas
+  anteriores que no contiene los nuevos campos.
+
+### Correcciones drive-by
+
+- `css/tokens.css` tenía `.` donde debía haber `;` en varias declaraciones;
+  se corrigió y se añadieron variables derivadas suaves/fuertes usadas por los
+  estados de notificación.
+- Se definieron los iconos `i-copa` y `pedido` (alias de `lista`) que ya se
+  usaban en vistas pero no existían en el sprite.
+- Se añadió `.kb-check` para la casilla "Producto activo" y se ajustó el
+  ancho del campo de conteo en el modal.
+
+### Verificación
+
+- `node --check` en todos los módulos JS y `python3 -m json.tool` en los JSON
+  modificados: sin errores.
+- `#/test`: **45/45** casos, 100 %. Se añadieron 6 casos para límites dobles,
+  alertas por categoría, dedupe, notificaciones por rol y `barraIds`.
+- Pruebas en navegador sobre `http://localhost:8080` sin errores de consola:
+  - Admin: campana con avisos, secciones Cajas/Barras/Productos/Programación,
+    guardar caja con dos barras (`barraId` + `barraIds` correctos).
+  - Caja: campana, reapertura de turno con 18 conteos, `apertura`
+    `{ efectivo: 50, pos: 10, total: 60 }` y primer conteo `7` guardados sin
+    tocar el inventario; pedido de relleno enviado.
+  - Almacén: campana, solicitud `relleno` visible y aprobada como entrega a
+    `caja-cerveza`.
+  - Barra: campana y cabecera "Barra · Barra de cerveza y bebidas", sin el
+    antiguo "Grupo de atención".
