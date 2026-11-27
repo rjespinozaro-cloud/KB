@@ -19,7 +19,8 @@ import { formatearMoneda, formatearHora, capitalizar, formatearFechaDia, formate
 import { siguienteEstado, estaEnProcesoOPosterior } from "../reglas/estados.js";
 import { timestampEnFecha } from "../reglas/fechas.js";
 import { icono } from "../core/iconos.js";
-import { aplicarMerma, crearMerma } from "../reglas/inventario.js";
+import { aplicarMerma, crearMerma, stockDe } from "../reglas/inventario.js";
+import { limitesDe } from "../reglas/alertas.js";
 
 const ESTADOS_COLA = ["pendiente", "en-proceso", "por-entregar"];
 
@@ -62,6 +63,38 @@ export function render() {
         </div>
       </div>
     </dialog>
+
+    <dialog class="modal" id="modal-relleno-barra">
+      <div class="modal__dialogo">
+        <div class="modal__cabecera">
+          <h3 class="kb-title">Pedir relleno al almacén</h3>
+          <button class="kb-btn kb-btn--icon kb-btn--ghost" data-cerrar-modal type="button" aria-label="Cerrar">${icono("equis")}</button>
+        </div>
+        <div class="modal__cuerpo">
+          <p class="kb-sub">La solicitud queda pendiente hasta que almacén la apruebe. El stock ingresará a la caja vinculada a esta barra.</p>
+          <div id="relleno-barra-pendientes"></div>
+          <form id="form-relleno-barra" class="kb-form">
+            <div class="kb-field">
+              <label class="kb-label" for="relleno-barra-producto">Producto</label>
+              <select class="kb-select" id="relleno-barra-producto" required></select>
+            </div>
+            <div class="kb-field">
+              <label class="kb-label" for="relleno-barra-cantidad">Cantidad</label>
+              <input type="number" class="kb-input" id="relleno-barra-cantidad" min="1" value="1" required>
+            </div>
+            <div class="kb-field kb-field--wide">
+              <label class="kb-label" for="relleno-barra-observacion">Observación</label>
+              <input type="text" class="kb-input" id="relleno-barra-observacion" placeholder="Ej. Stock bajo en barra">
+            </div>
+          </form>
+          <p id="relleno-barra-error" class="kb-sub" style="color: var(--danger); min-height: 1.2em;"></p>
+        </div>
+        <div class="modal__pie">
+          <button class="kb-btn kb-btn--ghost" data-cerrar-modal type="button">Cancelar</button>
+          <button class="kb-btn kb-btn--primary" id="relleno-barra-enviar" type="button">Enviar pedido</button>
+        </div>
+      </div>
+    </dialog>
   `;
 }
 
@@ -72,11 +105,29 @@ export function montar(contenedor) {
   if (!raiz) return;
   raiz.innerHTML = `
     <header class="kb-barra__viewheader">
-      <h2 class="kb-title">Cola de barra</h2>
-      <p class="kb-sub">Un toque en la tarjeta avanza el estado de la preparación.</p>
+      <div class="kb-barra__viewheader-row">
+        <div>
+          <h2 class="kb-title">Cola de barra</h2>
+          <p class="kb-sub">Un toque en la tarjeta avanza el estado de la preparación.</p>
+        </div>
+        <button class="kb-btn kb-btn--ghost" data-accion="abrir-relleno-barra" type="button">${icono("camion")} Pedir relleno al almacén</button>
+      </div>
     </header>
     <div class="kb-barra__list"></div>
   `;
+
+  raiz.querySelector("[data-accion='abrir-relleno-barra']")?.addEventListener("click", () => {
+    abrirModalRellenoBarra();
+  });
+  document.querySelector("#relleno-barra-enviar")?.addEventListener("click", () => {
+    confirmarRellenoBarra(usuario);
+  });
+  document.querySelector("#relleno-barra-producto")?.addEventListener("change", () => {
+    const selector = document.querySelector("#relleno-barra-producto");
+    const input = document.querySelector("#relleno-barra-cantidad");
+    const sugerir = selector?.selectedOptions?.[0]?.dataset.sugerir;
+    if (input && sugerir) input.value = sugerir;
+  });
 
   const desuscribir = alCambiarDatos(() => {
     pintar();
@@ -251,6 +302,120 @@ function avanzarEstadoBarra(subpedidoId) {
     aviso(`Estado avanzado a ${estadoTexto}`, { tipo: "exito" });
   } catch (error) {
     aviso(error.message, { tipo: "error" });
+  }
+}
+
+/** Productos que puede pedir una barra: los de sus categorías (incluidas las
+ * que apuntan a la barra por `barraId`) y los insumos de cóctel de su caja. */
+function productosDeBarra(barra) {
+  const caja = obtener("cajas").find((c) => c.id === barra?.cajaId) || {};
+  const categorias = new Set(
+    (barra?.categoriaIds?.length ? barra.categoriaIds : caja.categoriaIds) || [],
+  );
+  for (const categoria of obtener("categorias")) {
+    if (categoria.barraId === barra?.id && categoria.cajaId === barra?.cajaId) {
+      categorias.add(categoria.id);
+    }
+  }
+  return obtener("productos").filter(
+    (producto) => producto.activo !== false && categorias.has(producto.categoriaId),
+  );
+}
+
+function abrirModalRellenoBarra() {
+  const modal = document.querySelector("#modal-relleno-barra");
+  const selector = document.querySelector("#relleno-barra-producto");
+  const pendientes = document.querySelector("#relleno-barra-pendientes");
+  if (!modal || !selector) return;
+
+  const usuario = usuarioActual();
+  const barra = obtener("barras").find((b) => b.id === usuario?.barraId);
+  const cajaId = barra?.cajaId;
+  if (!barra || !cajaId) {
+    aviso("Esta barra no tiene una caja vinculada para recibir stock.", { tipo: "error" });
+    return;
+  }
+
+  const productos = productosDeBarra(barra);
+  if (!productos.length) {
+    aviso("Esta barra no tiene productos configurados para pedir relleno.", { tipo: "info" });
+    return;
+  }
+
+  const inventario = obtener("inventario");
+  selector.innerHTML = productos.map((producto) => {
+    const { min, max } = limitesDe(producto, "caja");
+    const stock = stockDe(inventario, producto.id, cajaId);
+    const sugerir = Math.max(1, (max || min * 2 || 1) - stock);
+    return `<option value="${producto.id}" data-stock="${stock}" data-min="${min}" data-max="${max}" data-sugerir="${sugerir}">
+      ${escaparHtml(producto.nombre)} · stock ${stock} / mín ${min}
+    </option>`;
+  }).join("");
+  const input = document.querySelector("#relleno-barra-cantidad");
+  const sugerir = selector.selectedOptions?.[0]?.dataset.sugerir;
+  if (input && sugerir) input.value = sugerir;
+
+  const solicitudes = obtener("solicitudesAlmacen").filter(
+    (s) => s.destino === cajaId && s.tipo === "relleno" && s.estado === "pendiente",
+  );
+  if (pendientes) {
+    pendientes.innerHTML = solicitudes.length
+      ? `<p class="kb-panel__title">Pedidos pendientes de esta caja</p>
+         <div class="kb-tags">${solicitudes.map((s) => {
+           const producto = obtener("productos").find((p) => p.id === s.productoId);
+           return `<span class="kb-tag" data-tono="orange">${escaparHtml(producto?.nombre || s.productoId)} · ${s.cantidad} u.</span>`;
+         }).join("")}</div>`
+      : "";
+  }
+
+  document.querySelector("#relleno-barra-observacion").value = "";
+  document.querySelector("#relleno-barra-error").textContent = "";
+  modal.showModal();
+}
+
+function confirmarRellenoBarra(usuario) {
+  const modal = document.querySelector("#modal-relleno-barra");
+  const selector = document.querySelector("#relleno-barra-producto");
+  const error = document.querySelector("#relleno-barra-error");
+  if (!modal || !selector || !error) return;
+
+  const productoId = selector.value;
+  const cantidad = Number(document.querySelector("#relleno-barra-cantidad").value);
+  const observacion = document.querySelector("#relleno-barra-observacion").value.trim();
+  const barra = obtener("barras").find((b) => b.id === usuario?.barraId);
+  const cajaId = barra?.cajaId;
+
+  if (!barra || !cajaId) {
+    error.textContent = "Esta barra no tiene una caja vinculada para recibir stock.";
+    return;
+  }
+  if (!productoId || !Number.isInteger(cantidad) || cantidad <= 0) {
+    error.textContent = "Selecciona un producto y una cantidad entera mayor que cero.";
+    return;
+  }
+
+  try {
+    transaccion((datos) => {
+      datos.solicitudesAlmacen.push({
+        id: nuevoId("sol"),
+        productoId,
+        cantidad,
+        destino: cajaId,
+        destinoEtiqueta: `Barra · ${barra.nombre || barra.id}`,
+        tipo: "relleno",
+        solicitadoPor: usuario.id,
+        fecha: new Date().toISOString(),
+        estado: "pendiente",
+        aprobadoPor: null,
+        fechaAprobacion: null,
+        observacion: observacion || "Relleno solicitado desde barra",
+      });
+    });
+    modal.close();
+    aviso("Pedido de relleno enviado al almacén.", { tipo: "exito" });
+  } catch (errorTransaccion) {
+    error.textContent = errorTransaccion.message;
+    aviso(errorTransaccion.message, { tipo: "error" });
   }
 }
 

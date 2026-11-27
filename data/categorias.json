@@ -19,5 +19,13 @@
     "cajaId": "caja-tragos",
     "barraId": "barra-bartender",
     "orden": 3
+  },
+  {
+    "id": "insumo",
+    "nombre": "Insumos de cóctel",
+    "cajaId": "caja-tragos",
+    "barraId": "barra-bartender",
+    "orden": 4,
+    "esInsumo": true
   }
 ]

@@ -46,6 +46,21 @@ export function barraPrincipal(caja) {
 }
 
 /**
+ * Barra que debe atender una categoría dentro de una caja.
+ * Se usa `categoria.barraId` (la barra real configurada para esa categoría);
+ * si la caja no la tiene entre sus barras disponibles, se cae a la primera.
+ * Así un bartender solo recibe las categorías de su barra y no las de
+ * atención en barra, aunque la caja tenga varias barras.
+ */
+export function barraParaCategoria(categoria, caja) {
+  const disponibles = barrasDisponibles(caja);
+  if (categoria?.barraId && disponibles.includes(categoria.barraId)) {
+    return categoria.barraId;
+  }
+  return disponibles[0] || null;
+}
+
+/**
  * Convierte un ítem del carrito en un ítem con nombre, precio y subtotal.
  * Acepta ítems ya resueltos o solo {productoId, cantidad}.
  */
@@ -78,7 +93,9 @@ export function resolverItem(item, productos) {
 }
 
 /**
- * Divide un carrito en subpedidos, uno por caja.
+ * Divide un carrito en subpedidos, uno por caja y barra de destino.
+ * Si dos categorías de la misma caja van a barras distintas, se generan
+ * subpedidos separados para que cada barra vea solo lo que le corresponde.
  * @param {Array<{productoId: string, cantidad: number}>} items
  * @param {{productos: Array, categorias: Array, cajas: Array}} catalogo
  * @returns {Array<{cajaId: string, barraId: string, barraIds: string[],
@@ -89,23 +106,25 @@ export function dividirEnSubpedidos(items, { productos, categorias, cajas }) {
   if (!items?.length) return [];
 
   const resueltos = items.map((item) => resolverItem(item, productos));
-  const porCaja = new Map();
+  const porCajaYBarra = new Map();
 
   for (const item of resueltos) {
     const categoria = buscarCategoria(categorias, item.categoriaId);
     const caja = buscarCaja(cajas, categoria.cajaId);
+    const barraId = barraParaCategoria(categoria, caja);
+    const clave = `${caja.id}::${barraId || ""}`;
 
-    if (!porCaja.has(caja.id)) {
-      porCaja.set(caja.id, {
+    if (!porCajaYBarra.has(clave)) {
+      porCajaYBarra.set(clave, {
         cajaId: caja.id,
-        barraId: barraPrincipal(caja),
+        barraId,
         barraIds: barrasDisponibles(caja),
         categoriaIds: [],
         items: [],
       });
     }
 
-    const subpedido = porCaja.get(caja.id);
+    const subpedido = porCajaYBarra.get(clave);
     subpedido.items.push(item);
     if (!subpedido.categoriaIds.includes(item.categoriaId)) {
       subpedido.categoriaIds.push(item.categoriaId);
@@ -113,8 +132,12 @@ export function dividirEnSubpedidos(items, { productos, categorias, cajas }) {
   }
 
   const ordenCajas = (cajas || []).map((caja) => caja.id);
-  const resultado = [...porCaja.values()]
-    .sort((a, b) => ordenCajas.indexOf(a.cajaId) - ordenCajas.indexOf(b.cajaId))
+  const resultado = [...porCajaYBarra.values()]
+    .sort((a, b) => {
+      const porCaja = ordenCajas.indexOf(a.cajaId) - ordenCajas.indexOf(b.cajaId);
+      if (porCaja !== 0) return porCaja;
+      return String(a.barraId || "").localeCompare(String(b.barraId || ""));
+    })
     .map((subpedido) => {
       const totales = calcularTotales(subpedido.items);
       return {

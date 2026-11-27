@@ -170,3 +170,50 @@ export function sobranteEsperado(inicial, entregado, vendido, merma) {
 export function diferenciaSobrante(contado, esperado) {
   return Number(contado) - Number(esperado);
 }
+
+/**
+ * Último turno cerrado de una caja antes de la fecha indicada.
+ * Se usa para comparar el conteo inicial de la apertura con el conteo final
+ * del cierre anterior.
+ */
+export function turnoAnteriorCerrado(turnos = [], cajaId, fecha = null) {
+  const candidatos = turnos.filter(
+    (turno) => turno
+      && turno.cajaId === cajaId
+      && turno.estado === "cerrado"
+      && turno.fecha
+      && (!fecha || turno.fecha < fecha),
+  );
+  candidatos.sort(
+    (a, b) => String(b.fecha).localeCompare(String(a.fecha))
+      || String(b.cerradoEn || "").localeCompare(String(a.cerradoEn || "")),
+  );
+  return candidatos[0] || null;
+}
+
+/**
+ * Compara el conteo inicial con el conteo final del turno anterior.
+ * Devuelve una fila por producto presente en cualquiera de los dos conteos.
+ * @returns {Array<{productoId: string, anterior: number|null,
+ *   inicial: number|null, diferencia: number|null}>}
+ */
+export function compararApertura(turnoAnterior, conteoInicial = {}) {
+  const anterior = turnoAnterior?.conteoFinal || {};
+  const ids = new Set([
+    ...Object.keys(anterior),
+    ...Object.keys(conteoInicial || {}),
+  ]);
+
+  return [...ids].sort().map((productoId) => {
+    const previo = anterior[productoId] != null ? Number(anterior[productoId]) : null;
+    const inicial = conteoInicial?.[productoId] != null
+      ? Number(conteoInicial[productoId])
+      : null;
+    return {
+      productoId,
+      anterior: previo,
+      inicial,
+      diferencia: previo != null && inicial != null ? inicial - previo : null,
+    };
+  });
+}

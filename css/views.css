@@ -333,6 +333,7 @@
 .kb-barra__card--alerta { border-color: var(--orange); border-left-color: var(--c, var(--secondary)); }
 .kb-barra__header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e-2); flex-wrap: wrap; }
 .kb-barra__viewheader { margin-bottom: var(--e-1); }
+.kb-barra__viewheader-row { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--e-2); flex-wrap: wrap; }
 .kb-barra__viewheader .kb-title { margin: var(--e-3) 0 var(--e-1); }
 .kb-barra__table { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); font-size: var(--texto-base); text-transform: uppercase; letter-spacing: 0.06em; }
 .kb-barra__sector { font-weight: 700; font-size: var(--texto-xs); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }

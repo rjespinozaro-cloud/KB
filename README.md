@@ -8,12 +8,13 @@ Prototipo front-end completo (HTML + CSS + JavaScript ES modules) para un local 
 - **Datos en JSON**: semilla en `/data`, persistencia simulada en `localStorage`.
 - **Reglas de negocio en JS**: módulos puros en `/js/reglas`; las vistas solo llaman a las reglas.
 - **Panel de administración completo**: dashboard con ventas/ranking/mermas por sector, alta y edición de sectores/mesas, usuarios, cajas con **varias barras disponibles**, barras con aforo (cajas máximas, atención y bartenders), productos con límites dobles, programación, mermas y configuración del local.
-- **Apertura y cierre de caja con conteo**: el turno se abre con un modal de conteo físico y monto inicial (efectivo/POS); el cierre registra el conteo final. Reporte por producto (`esperado = inicial + entregado − vendido − merma − devuelto`).
-- **Pedidos de relleno**: la caja solicita productos al almacén; almacén aprueba (entrega) o rechaza. Las solicitudes `tipo: "relleno"` nunca se confunden con compras.
-- **Notificaciones de stock**: campana en caja, administración, almacén y barra con alertas de mínimos/máximos y solicitudes pendientes según el rol.
+- **Apertura y cierre de caja con conteo**: el turno se abre con conteo físico, efectivo/POS inicial y comparación contra el cierre anterior; el cierre registra conteo final, efectivo/POS contado y sus diferencias. Reporte por producto (`esperado = inicial + entregado − vendido − merma − devuelto`).
+- **Conteo opcional de insumos**: Admin → Configuración activa el conteo de frutas, hierbas y demás insumos de cóctel en apertura, cierre y reporte.
+- **Pedidos de relleno**: la caja y la barra solicitan productos al almacén; almacén aprueba (entrega) o rechaza. Las solicitudes `tipo: "relleno"` nunca se confunden con compras y el stock de barra ingresa a su caja vinculada.
+- **Notificaciones de stock**: campana en caja, administración, almacén y barra con alertas de mínimos/máximos y solicitudes pendientes según el rol; la barra ve la etiqueta de su propia barra.
 - **Dos pares de mínimos/máximos**: `minStock`/`maxStock` para reposición de almacén y `minStockCaja`/`maxStockCaja` para caja/barra (incluye frutas y productos de cócteles).
 - **Modo claro y oscuro**: en todas las pantallas y reportes, con interruptor visible y persistencia.
-- **Sincronización entre pestañas**: `BroadcastChannel` + evento `storage` para demo mozo → caja → barra en tiempo real. Los datos guardados con esquemas anteriores se descartan automáticamente (`ESQUEMA_DATOS = 4`).
+- **Sincronización entre pestañas**: `BroadcastChannel` + evento `storage` para demo mozo → caja → barra en tiempo real. Los datos guardados con esquemas anteriores se descartan automáticamente (`ESQUEMA_DATOS = 5`).
 - **Responsive**: móvil (mozo), tablet horizontal (caja, barra), escritorio (admin, almacén).
 - **Accesibilidad**: contraste AA, foco visible, etiquetas ARIA, reducción de movimiento, skip link.
 - **Fuentes e imágenes locales**: Inter, Poppins, fondos de login, logo.
@@ -133,14 +134,14 @@ Ver [`DECISIONES.md`](DECISIONES.md) para el registro completo de decisiones tom
 ## Reglas de negocio (resumen)
 
 - **Estados**: `pendiente-cobro → cobrado → pendiente → en-proceso → por-entregar → entregado`. Cancelable solo antes de preparar.
-- **División por caja**: ítems se agrupan por `cajaId` de su categoría. Categorías en la misma caja = un subpedido. Cada subpedido conserva todas las `barraIds` disponibles de la caja.
+- **División por caja y barra**: los ítems se agrupan por la caja de su categoría y por la barra configurada en `categoria.barraId`; dos categorías de la misma caja que van a barras distintas generan subpedidos separados. Cada subpedido conserva todas las `barraIds` disponibles de la caja.
 - **Montos**: por categoría y total, redondeo a 2 decimales. Ajustes si se modifica tras cobro.
 - **Edición**: solo mozo del mismo sector y mientras ningún subpedido esté `en-proceso` o posterior.
 - **Mermas**: descuentan stock, no cuentan como venta. Barra = pendiente hasta confirmar. Motivos validados.
 - **Conciliación**: `esperado caja = inicial + entregado − vendido − merma caja − devuelto`; `esperado almacén = inicial − entregado + devuelto − merma almacén`.
 - **Programación**: fecha exacta > semana (lunes). Solo días de operación (vie/sáb/dom por defecto). No hay "grupos de atención": se asignan mozos, barras y sectores.
-- **Stock doble**: límites de almacén (`minStock`/`maxStock`) y de caja/barra (`minStockCaja`/`maxStockCaja`). Un subpedido solo avisa una vez por `stock + producto`, con prioridad de la etiqueta de caja.
-- **Notificaciones**: caja ve alertas de su caja, admin/almacén las de todas las ubicaciones y solicitudes pendientes; la campana entrega avisos de stock y de pedidos.
+- **Stock doble**: límites de almacén (`minStock`/`maxStock`) y de caja/barra (`minStockCaja`/`maxStockCaja`). La alerta se dispara al llegar al mínimo (`cantidad <= min`) y se deduplica por `stock + producto`; administración/caja ven la etiqueta de caja y el personal de barra la de su barra.
+- **Notificaciones**: caja ve alertas de su caja y sus barras; admin/almacén las de todas las ubicaciones y solicitudes pendientes; barra ve su barra (con su etiqueta) y la caja vinculada; la campana entrega avisos de stock y de pedidos.
 - **Fecha de operación**: si hoy no es día de operación, usa fecha simulada (configurable por admin). Franja visible en modo demo.
 
 ## Accesibilidad y diseño

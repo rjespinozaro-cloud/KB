@@ -44,28 +44,40 @@ export function ubicacionAlmacen() {
   return { tipo: "almacen", id: "almacen", etiqueta: "Almacén", stock: "almacen" };
 }
 
-export function ubicacionCaja(caja) {
+export function ubicacionCaja(caja, categorias = []) {
   if (!caja) return null;
+  const ids = new Set(caja.categoriaIds || []);
+  for (const categoria of categorias) {
+    if (categoria.cajaId === caja.id) ids.add(categoria.id);
+  }
   return {
     tipo: "caja",
     id: caja.id,
     etiqueta: caja.nombre || caja.id,
     stock: caja.id,
-    categoriaIds: caja.categoriaIds || [],
+    categoriaIds: [...ids],
     barraIds: caja.barraIds || (caja.barraId ? [caja.barraId] : []),
   };
 }
 
-export function ubicacionBarra(barra, cajas = []) {
+export function ubicacionBarra(barra, cajas = [], categorias = []) {
   if (!barra) return null;
   const caja = (cajas || []).find((c) => c.id === barra.cajaId)
     || (cajas || []).find((c) => (c.barraIds || []).includes(barra.id));
+  const ids = new Set(barra.categoriaIds || []);
+  for (const categoria of categorias) {
+    if (categoria.barraId === barra.id) ids.add(categoria.id);
+  }
+  // Compatibilidad: barras antiguas sin categorías propias usan las de su caja.
+  if (!ids.size && caja) {
+    for (const id of caja.categoriaIds || []) ids.add(id);
+  }
   return {
     tipo: "barra",
     id: barra.id,
     etiqueta: barra.nombre || barra.id,
     stock: stockDeBarra(barra, cajas),
-    categoriaIds: caja?.categoriaIds || [],
+    categoriaIds: [...ids],
     cajaId: caja?.id || barra.cajaId || null,
   };
 }
@@ -90,7 +102,8 @@ export function alertasStock({ productos = [], inventario = [], ubicaciones = []
 
       const { min, max } = limitesDe(producto, ubicacion.tipo);
       const cantidad = stockDe(inventario, producto.id, ubicacion.stock);
-      const debajoMinimo = min > 0 && cantidad < min;
+      // "Llegó al mínimo" incluye el valor exacto del límite.
+      const debajoMinimo = min > 0 && cantidad <= min;
       const sobreMaximo = max > 0 && cantidad > max;
       if (!debajoMinimo && !sobreMaximo) continue;
 
@@ -153,7 +166,8 @@ function solicitudesAavisos(solicitudes = [], titulo = "Solicitud de reposición
 export function notificacionesPara(usuario, datos = {}) {
   if (!usuario) return [];
   const {
-    productos = [], inventario = [], cajas = [], barras = [], solicitudesAlmacen = [],
+    productos = [], inventario = [], cajas = [], barras = [], categorias = [],
+    solicitudesAlmacen = [],
   } = datos;
 
   const ubicaciones = [];
@@ -163,22 +177,22 @@ export function notificacionesPara(usuario, datos = {}) {
   if (verTodo) {
     ubicaciones.push(ubicacionAlmacen());
     for (const caja of cajas) {
-      const ubicacion = ubicacionCaja(caja);
+      const ubicacion = ubicacionCaja(caja, categorias);
       if (ubicacion) ubicaciones.push(ubicacion);
     }
     for (const barra of barras) {
-      const ubicacion = ubicacionBarra(barra, cajas);
+      const ubicacion = ubicacionBarra(barra, cajas, categorias);
       if (ubicacion) ubicaciones.push(ubicacion);
     }
     solicitudes.push(...solicitudesAlmacen.filter((s) => s.estado === "pendiente"));
   } else if (usuario.rol === "cajero") {
     const caja = cajas.find((c) => c.id === usuario.cajaId);
-    const ubicacion = ubicacionCaja(caja);
+    const ubicacion = ubicacionCaja(caja, categorias);
     if (ubicacion) {
       ubicaciones.push(ubicacion);
       for (const id of ubicacion.barraIds) {
         const barra = barras.find((b) => b.id === id);
-        const deBarra = ubicacionBarra(barra, cajas);
+        const deBarra = ubicacionBarra(barra, cajas, categorias);
         if (deBarra) ubicaciones.push(deBarra);
       }
     }
@@ -187,11 +201,11 @@ export function notificacionesPara(usuario, datos = {}) {
     ));
   } else if (usuario.rol === "bartender" || usuario.rol === "atencion_barra") {
     for (const barra of barras.filter((b) => b.id === usuario.barraId)) {
-      const deBarra = ubicacionBarra(barra, cajas);
+      const deBarra = ubicacionBarra(barra, cajas, categorias);
       if (deBarra) {
         ubicaciones.push(deBarra);
         const caja = cajas.find((c) => c.id === deBarra.stock);
-        const deCaja = ubicacionCaja(caja);
+        const deCaja = ubicacionCaja(caja, categorias);
         if (deCaja) ubicaciones.push(deCaja);
       }
     }
@@ -199,17 +213,24 @@ export function notificacionesPara(usuario, datos = {}) {
     return [];
   }
 
-  // Una barra lee el mismo stock que su caja: evita avisos duplicados y
-  // conserva la etiqueta de la caja (que aparece primero en la lista).
-  const vistos = new Set();
-  const alertas = alertasStock({ productos, inventario, ubicaciones })
-    .filter((alerta) => {
-      const clave = `${alerta.stock}:${alerta.producto.id}`;
-      if (vistos.has(clave)) return false;
-      vistos.add(clave);
-      return true;
-    })
-    .map(alertaANotificacion);
+  // Una barra lee el mismo stock que su caja: evita avisos duplicados.
+  // Administración/caja prefieren la etiqueta de la caja; el personal de
+  // barra prefiere la etiqueta de su barra, que es la que reconoce.
+  const prefiereBarra = ["bartender", "atencion_barra"].includes(usuario.rol);
+  const prioridadTipo = (tipo) => {
+    if (prefiereBarra) return tipo === "barra" ? 0 : tipo === "caja" ? 1 : 2;
+    return tipo === "caja" ? 0 : tipo === "barra" ? 1 : 2;
+  };
 
+  const porStock = new Map();
+  for (const alerta of alertasStock({ productos, inventario, ubicaciones })) {
+    const clave = `${alerta.stock}:${alerta.producto.id}`;
+    const previa = porStock.get(clave);
+    if (!previa || prioridadTipo(alerta.tipo) < prioridadTipo(previa.tipo)) {
+      porStock.set(clave, alerta);
+    }
+  }
+
+  const alertas = [...porStock.values()].map(alertaANotificacion);
   return [...alertas, ...solicitudesAavisos(solicitudes)];
 }

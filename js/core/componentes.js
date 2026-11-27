@@ -137,6 +137,7 @@ export function notificacionesDeSesion(usuario) {
       inventario: obtener("inventario"),
       cajas: obtener("cajas"),
       barras: obtener("barras"),
+      categorias: obtener("categorias"),
       solicitudesAlmacen: obtener("solicitudesAlmacen"),
     });
   } catch {

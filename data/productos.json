@@ -306,5 +306,53 @@
     "minStockCaja": 3,
     "maxStockCaja": 10,
     "activo": true
+  },
+  {
+    "id": "insumo-limon",
+    "nombre": "Limón",
+    "categoriaId": "insumo",
+    "precio": 0,
+    "minStock": 20,
+    "maxStock": 100,
+    "minStockCaja": 5,
+    "maxStockCaja": 20,
+    "activo": true,
+    "esInsumo": true
+  },
+  {
+    "id": "insumo-hierbabuena",
+    "nombre": "Hierbabuena",
+    "categoriaId": "insumo",
+    "precio": 0,
+    "minStock": 10,
+    "maxStock": 60,
+    "minStockCaja": 3,
+    "maxStockCaja": 12,
+    "activo": true,
+    "esInsumo": true
+  },
+  {
+    "id": "insumo-azucar",
+    "nombre": "Azúcar",
+    "categoriaId": "insumo",
+    "precio": 0,
+    "minStock": 8,
+    "maxStock": 40,
+    "minStockCaja": 2,
+    "maxStockCaja": 10,
+    "activo": true,
+    "esInsumo": true
+  },
+  {
+    "id": "insumo-hielo",
+    "nombre": "Hielo",
+    "categoriaId": "insumo",
+    "precio": 0,
+    "minStock": 10,
+    "maxStock": 60,
+    "minStockCaja": 3,
+    "maxStockCaja": 15,
+    "activo": true,
+    "esInsumo": true
   }
 ]

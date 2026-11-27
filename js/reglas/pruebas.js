@@ -15,6 +15,13 @@ import {
 import { calcularAjuste, calcularTotales } from "./montos.js";
 import { dividirEnSubpedidos } from "./enrutamiento.js";
 import { alertasStock, limitesDe, notificacionesPara } from "./alertas.js";
+import {
+  cajasAsignadas,
+  personalAsignado,
+  validarCajaBarra,
+  validarMiembrosBarra,
+  validarPersonalBarra,
+} from "./barras.js";
 import { planificarEdicion, puedeEditarPedido } from "./edicion.js";
 import { rankingMes, rankingSemana } from "./ranking.js";
 import {
@@ -28,7 +35,7 @@ import {
   stockDe,
   validarMerma,
 } from "./inventario.js";
-import { conciliarProducto, diferenciaSobrante, sobranteEsperado } from "./conciliacion.js";
+import { conciliarProducto, diferenciaSobrante, sobranteEsperado, compararApertura, turnoAnteriorCerrado } from "./conciliacion.js";
 import {
   fechaSimuladaPorDefecto,
   resolverFechaOperacion,
@@ -864,6 +871,196 @@ export function ejecutarPruebas() {
     return comparar(
       { barraId: "barra-a", barraIds: ["barra-a", "barra-b"] },
       { barraId: subpedidos[0]?.barraId, barraIds: subpedidos[0]?.barraIds },
+    );
+  });
+
+  caso("Cada categoría se enruta a su barra configurada, aunque la caja tenga varias", () => {
+    const subpedidos = dividirEnSubpedidos(
+      [
+        { productoId: "p-trago", cantidad: 1 },
+        { productoId: "p-cerveza", cantidad: 1 },
+      ],
+      {
+        productos: [
+          { id: "p-trago", nombre: "Trago", categoriaId: "cat-trago", precio: 20 },
+          { id: "p-cerveza", nombre: "Cerveza", categoriaId: "cat-cerveza", precio: 10 },
+        ],
+        categorias: [
+          { id: "cat-trago", cajaId: "caja-1", barraId: "barra-b" },
+          { id: "cat-cerveza", cajaId: "caja-1", barraId: "barra-a" },
+        ],
+        cajas: [{ id: "caja-1", barraIds: ["barra-a", "barra-b"], barraId: "barra-a" }],
+      },
+    );
+    return comparar(
+      [
+        { barraId: "barra-a", categorias: ["cat-cerveza"] },
+        { barraId: "barra-b", categorias: ["cat-trago"] },
+      ],
+      subpedidos.map((sub) => ({ barraId: sub.barraId, categorias: sub.categoriaIds })),
+    );
+  });
+
+  suite("Límites de personal y cajas por barra");
+
+  caso("La barra bloquea personal y cajas por encima de su límite", () => {
+    const barra = {
+      id: "barra-1", nombre: "Barra 1",
+      cajasMax: 1, personalAtencion: 1, maxBartender: 1,
+    };
+    const usuarios = [
+      { id: "u1", rol: "bartender", barraId: "barra-1", activo: true },
+      { id: "u2", rol: "atencion_barra", barraId: "barra-1", activo: true },
+    ];
+    const cajas = [{ id: "caja-1", barraIds: ["barra-1"] }];
+    return comparar(
+      { asignados: { bartenders: 1, atencion: 1 }, cajas: 1, validaciones: [false, false, false, true] },
+      {
+        asignados: {
+          bartenders: personalAsignado("barra-1", usuarios).bartenders,
+          atencion: personalAsignado("barra-1", usuarios).atencion,
+        },
+        cajas: cajasAsignadas("barra-1", cajas).length,
+        validaciones: [
+          validarPersonalBarra({ barra, rol: "bartender", usuarios }).valida,
+          validarPersonalBarra({ barra, rol: "atencion_barra", usuarios }).valida,
+          validarCajaBarra({ barra, cajas }).valida,
+          // Editar el mismo usuario o caja no cuenta doble.
+          validarPersonalBarra({ barra, rol: "bartender", usuarios, excluirUsuarioId: "u1" }).valida,
+        ],
+      },
+    );
+  });
+
+  caso("Los miembros de una barra no pueden exceder el aforo por rol", () => {
+    const barra = {
+      id: "barra-1", nombre: "Barra 1",
+      cajasMax: 1, personalAtencion: 1, maxBartender: 1,
+    };
+    const usuarios = [
+      { id: "u1", rol: "bartender", barraId: "barra-1", activo: true },
+      { id: "u2", rol: "bartender", barraId: "barra-1", activo: true },
+      { id: "u3", rol: "atencion_barra", barraId: "barra-1", activo: true },
+    ];
+    return comparar(
+      [false, true],
+      [
+        validarMiembrosBarra({ barra, usuarios, miembros: ["u1", "u2"] }).valida,
+        validarMiembrosBarra({ barra, usuarios, miembros: ["u1", "u3"] }).valida,
+      ],
+    );
+  });
+
+  caso("Un bartender no se asigna a una barra de solo atención", () => {
+    const usuarios = [{ id: "u1", rol: "bartender", activo: true }];
+    return comparar(
+      [false, true, false],
+      [
+        validarPersonalBarra({
+          barra: { id: "b1", nombre: "Atención", tipo: "atencion_barra", personalAtencion: 2, maxBartender: 0 },
+          rol: "bartender",
+          usuarios,
+        }).valida,
+        validarPersonalBarra({
+          barra: { id: "b2", nombre: "Mixta", tipo: "mixta", personalAtencion: 2, maxBartender: 2 },
+          rol: "bartender",
+          usuarios,
+        }).valida,
+        validarMiembrosBarra({
+          barra: { id: "b1", nombre: "Atención", tipo: "atencion_barra", personalAtencion: 2, maxBartender: 0 },
+          usuarios,
+          miembros: ["u1"],
+        }).valida,
+      ],
+    );
+  });
+
+  caso("El bartender no recibe alertas de categorías de otra barra", () => {
+    const productos = [
+      { id: "p-trago", nombre: "Trago", categoriaId: "trago", activo: true, minStockCaja: 5, maxStockCaja: 30 },
+      { id: "p-cerveza", nombre: "Cerveza", categoriaId: "cerveza", activo: true, minStockCaja: 5, maxStockCaja: 30 },
+      { id: "p-insumo", nombre: "Limón", categoriaId: "insumo", activo: true, minStockCaja: 5, maxStockCaja: 30 },
+    ];
+    const inventario = [
+      { productoId: "p-trago", ubicacion: "caja-tragos", cantidad: 1 },
+      { productoId: "p-cerveza", ubicacion: "caja-tragos", cantidad: 1 },
+      { productoId: "p-insumo", ubicacion: "caja-tragos", cantidad: 1 },
+    ];
+    const cajas = [{
+      id: "caja-tragos", nombre: "Caja tragos", categoriaIds: ["trago"], barraIds: ["barra-bartender"],
+    }];
+    const barras = [{
+      id: "barra-bartender", nombre: "Barra tragos", cajaId: "caja-tragos", categoriaIds: ["trago"],
+    }];
+    const categorias = [
+      { id: "trago", cajaId: "caja-tragos", barraId: "barra-bartender" },
+      { id: "insumo", cajaId: "caja-tragos", barraId: "barra-bartender" },
+      { id: "cerveza", cajaId: "caja-cerveza", barraId: "barra-cerveza" },
+    ];
+    const notificaciones = notificacionesPara(
+      { rol: "bartender", barraId: "barra-bartender" },
+      { productos, inventario, cajas, barras, categorias, solicitudesAlmacen: [] },
+    );
+    return comparar(
+      ["Limón · Barra tragos", "Trago · Barra tragos"],
+      notificaciones.map((n) => n.titulo).sort(),
+    );
+  });
+
+  suite("Apertura contra el cierre anterior");
+
+  caso("La apertura se compara con el último cierre cerrado antes de la fecha", () => {
+    const turnos = [
+      { id: "t1", cajaId: "c1", fecha: "2026-11-10", estado: "cerrado", conteoFinal: { p: 10 } },
+      { id: "t2", cajaId: "c1", fecha: "2026-11-12", estado: "cerrado", conteoFinal: { p: 20 } },
+      { id: "t3", cajaId: "c1", fecha: "2026-11-13", estado: "abierto", conteoFinal: {} },
+      { id: "t4", cajaId: "c1", fecha: "2026-11-14", estado: "cerrado", conteoFinal: { p: 99 } },
+    ];
+    const anterior = turnoAnteriorCerrado(turnos, "c1", "2026-11-14");
+    return comparar(
+      {
+        fecha: "2026-11-12",
+        filas: [
+          { productoId: "p", anterior: 20, inicial: 18, diferencia: -2 },
+          { productoId: "q", anterior: null, inicial: 4, diferencia: null },
+        ],
+      },
+      { fecha: anterior?.fecha, filas: compararApertura(anterior, { p: 18, q: 4 }) },
+    );
+  });
+
+  caso("La alerta de stock se dispara al llegar exactamente al mínimo", () => {
+    const alertas = alertasStock({
+      productos: [{
+        id: "p", nombre: "P", categoriaId: "cat", activo: true,
+        minStockCaja: 5, maxStockCaja: 30,
+      }],
+      inventario: [{ productoId: "p", ubicacion: "caja-1", cantidad: 5 }],
+      ubicaciones: [{ tipo: "caja", id: "caja-1", etiqueta: "Caja 1", stock: "caja-1", categoriaIds: ["cat"] }],
+    });
+    return comparar(
+      [{ nivel: "bajo", cantidad: 5, min: 5 }],
+      alertas.map((a) => ({ nivel: a.nivel, cantidad: a.cantidad, min: a.min })),
+    );
+  });
+
+  caso("El personal de barra ve la alerta con el nombre de su barra", () => {
+    const notificaciones = notificacionesPara(
+      { rol: "bartender", barraId: "barra-1" },
+      {
+        productos: [{
+          id: "p", nombre: "Pilsen", categoriaId: "cerveza", activo: true,
+          minStockCaja: 5, maxStockCaja: 30,
+        }],
+        inventario: [{ productoId: "p", ubicacion: "caja-1", cantidad: 2 }],
+        cajas: [{ id: "caja-1", nombre: "Caja 1", categoriaIds: ["cerveza"], barraIds: ["barra-1"] }],
+        barras: [{ id: "barra-1", nombre: "Barra 1", cajaId: "caja-1" }],
+        solicitudesAlmacen: [],
+      },
+    );
+    return comparar(
+      [{ tipo: "stock", titulo: "Pilsen · Barra 1" }],
+      notificaciones.map((n) => ({ tipo: n.tipo, titulo: n.titulo })),
     );
   });
 

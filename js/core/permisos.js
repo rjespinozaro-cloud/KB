@@ -43,8 +43,8 @@ const ACCIONES_POR_ROL = {
     "ver-reporte-caja",
   ],
   mozo: ["crear-pedido", "editar-pedido", "ver-pedidos-sector"],
-  bartender: ["avanzar-barra", "registrar-merma-barra"],
-  atencion_barra: ["avanzar-barra", "registrar-merma-barra"],
+  bartender: ["avanzar-barra", "registrar-merma-barra", "pedir-relleno"],
+  atencion_barra: ["avanzar-barra", "registrar-merma-barra", "pedir-relleno"],
   almacen: [
     "ver-stock",
     "entregar-a-caja",

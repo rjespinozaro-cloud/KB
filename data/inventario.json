@@ -334,5 +334,53 @@
     "productoId": "trago-caipirinha",
     "ubicacion": "caja-tragos",
     "cantidad": 30
+  },
+  {
+    "id": "inv-almacen-insumo-limon",
+    "productoId": "insumo-limon",
+    "ubicacion": "almacen",
+    "cantidad": 100
+  },
+  {
+    "id": "inv-caja-tragos-insumo-limon",
+    "productoId": "insumo-limon",
+    "ubicacion": "caja-tragos",
+    "cantidad": 20
+  },
+  {
+    "id": "inv-almacen-insumo-hierbabuena",
+    "productoId": "insumo-hierbabuena",
+    "ubicacion": "almacen",
+    "cantidad": 60
+  },
+  {
+    "id": "inv-caja-tragos-insumo-hierbabuena",
+    "productoId": "insumo-hierbabuena",
+    "ubicacion": "caja-tragos",
+    "cantidad": 10
+  },
+  {
+    "id": "inv-almacen-insumo-azucar",
+    "productoId": "insumo-azucar",
+    "ubicacion": "almacen",
+    "cantidad": 40
+  },
+  {
+    "id": "inv-caja-tragos-insumo-azucar",
+    "productoId": "insumo-azucar",
+    "ubicacion": "caja-tragos",
+    "cantidad": 8
+  },
+  {
+    "id": "inv-almacen-insumo-hielo",
+    "productoId": "insumo-hielo",
+    "ubicacion": "almacen",
+    "cantidad": 60
+  },
+  {
+    "id": "inv-caja-tragos-insumo-hielo",
+    "productoId": "insumo-hielo",
+    "ubicacion": "caja-tragos",
+    "cantidad": 10
   }
 ]

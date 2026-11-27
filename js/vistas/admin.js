@@ -35,6 +35,12 @@ import {
 import { estaCobrado } from "../reglas/estados.js";
 import { conciliarProducto, diferenciaSobrante } from "../reglas/conciliacion.js";
 import { stockDe, ubicacionDeMerma } from "../reglas/inventario.js";
+import {
+  cajasAsignadas,
+  validarCajaBarra,
+  validarMiembrosBarra,
+  validarPersonalBarra,
+} from "../reglas/barras.js";
 import { fechasProgramadas } from "../reglas/fechas.js";
 import { icono } from "../core/iconos.js";
 
@@ -78,6 +84,11 @@ const SECCIONES = [
 ];
 
 const ROLES = Object.keys(NOMBRE_ROL);
+const NOMBRE_TIPO_BARRA = {
+  bartender: "Bartender",
+  atencion_barra: "Atención en barra",
+  mixta: "Bartender + atención",
+};
 let filtroMermas = "todas";
 
 function opcionesHtml(lista, seleccionados = [], { valor = "id", etiqueta = "nombre" } = {}) {
@@ -574,9 +585,11 @@ function seccionBarras() {
           <div class="kb-field">
             <label class="kb-label" for="barra-tipo">Tipo de barra</label>
             <select class="kb-select" id="barra-tipo">
-              <option value="bartender">Bartender (preparación)</option>
-              <option value="atencion_barra">Atención en barra</option>
+              <option value="bartender">Solo bartender (preparación)</option>
+              <option value="atencion_barra">Solo atención en barra</option>
+              <option value="mixta">Bartender + atención en barra</option>
             </select>
+            <p class="kb-hint">El tipo describe el servicio principal; los límites de abajo permiten 0 para deshabilitar un rol.</p>
           </div>
           <div class="kb-field">
             <label class="kb-label" for="barra-caja">Caja vinculada</label>
@@ -639,7 +652,7 @@ function seccionBarras() {
             const miembros = (b.miembros || []).map((id) => usuarios.find((u) => u.id === id)?.nombre || id);
             return `<tr>
               <td data-label="Barra">${escaparHtml(b.nombre)}</td>
-              <td data-label="Tipo">${b.tipo === "bartender" ? "Bartender" : "Atención en barra"}</td>
+              <td data-label="Tipo">${escaparHtml(NOMBRE_TIPO_BARRA[b.tipo] || b.tipo)}</td>
               <td data-label="Caja">${escaparHtml(caja?.nombre || "—")}</td>
               <td class="num" data-label="Cajas máx.">${b.cajasMax ?? "—"}</td>
               <td class="num" data-label="Atención">${b.personalAtencion ?? "—"}</td>
@@ -1069,6 +1082,13 @@ function seccionConfiguracion() {
             </div>
           </fieldset>
           <div class="kb-field kb-field--wide">
+            <label class="kb-check">
+              <input type="checkbox" id="cfg-conteo-insumos" ${config?.conteoInsumos ? "checked" : ""}>
+              Contar insumos de cócteles en apertura y cierre
+            </label>
+            <p class="kb-hint">Incluye frutas, hierbas y otros insumos de la categoría “Insumos de cóctel”.</p>
+          </div>
+          <div class="kb-field kb-field--wide">
             <div class="kb-actions">
               <button class="kb-btn kb-btn--primary" type="button" data-accion="guardar-config">Guardar configuración</button>
             </div>
@@ -1192,6 +1212,20 @@ export function montar(contenedor) {
         return;
       }
 
+      if (["bartender", "atencion_barra"].includes(rol) && barraId) {
+        const barra = obtener("barras").find((b) => b.id === barraId);
+        const validacion = validarPersonalBarra({
+          barra,
+          rol,
+          usuarios,
+          excluirUsuarioId: id || null,
+        });
+        if (!validacion.valida) {
+          aviso(validacion.motivo, { tipo: "error" });
+          return;
+        }
+      }
+
       transaccion((datos) => {
         const idx = datos.usuarios.findIndex((u) => u.id === id);
         const base = idx >= 0 ? datos.usuarios[idx] : { id: nuevoId("u"), activo: true };
@@ -1261,6 +1295,19 @@ export function montar(contenedor) {
         aviso("Selecciona al menos una barra disponible.", { tipo: "error" });
         return;
       }
+      const barras = obtener("barras");
+      for (const barraId of barraIds) {
+        const barra = barras.find((b) => b.id === barraId);
+        const validacion = validarCajaBarra({
+          barra,
+          cajas: obtener("cajas"),
+          excluirCajaId: id || null,
+        });
+        if (!validacion.valida) {
+          aviso(validacion.motivo, { tipo: "error" });
+          return;
+        }
+      }
       const barraId = barraIds[0];
       transaccion((datos) => {
         const idx = datos.cajas.findIndex((c) => c.id === id);
@@ -1325,9 +1372,34 @@ export function montar(contenedor) {
         aviso("El aforo de la barra no puede superar 20 personas (atención + bartenders).", { tipo: "error" });
         return;
       }
+
+      const barraId = id || nuevoId("barra");
+      const barraActual = obtener("barras").find((b) => b.id === barraId) || {};
+      const validacionMiembros = validarMiembrosBarra({
+        barra: {
+          ...barraActual,
+          id: barraId,
+          nombre,
+          cajasMax,
+          personalAtencion,
+          maxBartender,
+        },
+        usuarios: obtener("usuarios"),
+        miembros,
+      });
+      if (!validacionMiembros.valida) {
+        aviso(validacionMiembros.motivo, { tipo: "error" });
+        return;
+      }
+      const asignadas = cajasAsignadas(barraId, obtener("cajas")).length;
+      if (asignadas > cajasMax) {
+        aviso(`Esta barra tiene ${asignadas} caja(s) asignada(s); no puedes bajar el máximo a ${cajasMax}.`, { tipo: "error" });
+        return;
+      }
+
       transaccion((datos) => {
-        const idx = datos.barras.findIndex((b) => b.id === id);
-        const base = idx >= 0 ? datos.barras[idx] : { id: nuevoId("barra") };
+        const idx = datos.barras.findIndex((b) => b.id === barraId);
+        const base = idx >= 0 ? datos.barras[idx] : { id: barraId };
         const nuevo = {
           ...base,
           nombre, tipo, cajaId, cajasMax, personalAtencion, maxBartender,
@@ -1336,6 +1408,14 @@ export function montar(contenedor) {
         };
         if (idx >= 0) datos.barras[idx] = nuevo;
         else datos.barras.push(nuevo);
+
+        // La lista de miembros de la barra es la fuente de verdad al guardar
+        // su configuración: mantiene sincronizada la ficha del usuario.
+        for (const usuario of datos.usuarios) {
+          if (!["bartender", "atencion_barra"].includes(usuario.rol)) continue;
+          if (miembros.includes(usuario.id)) usuario.barraId = barraId;
+          else if (usuario.barraId === barraId) delete usuario.barraId;
+        }
       });
       limpiarFormularioBarra(contenedor);
       renderSeccion(seccionActiva);
@@ -1530,8 +1610,9 @@ export function montar(contenedor) {
       const nombre = contenedor.querySelector("#cfg-nombre").value.trim();
       const ciudad = contenedor.querySelector("#cfg-ciudad").value.trim();
       const fechaSimulada = contenedor.querySelector("#cfg-fecha-simulada").value || null;
+      const conteoInsumos = contenedor.querySelector("#cfg-conteo-insumos").checked;
       const config = obtener("config");
-      const nuevo = { ...config, nombre, ciudad, fechaSimulada };
+      const nuevo = { ...config, nombre, ciudad, fechaSimulada, conteoInsumos };
       guardarColeccion("config", nuevo);
       const marcaNombre = contenedor.querySelector(".marca__nombre");
       const marcaLugar = contenedor.querySelector(".marca__lugar");

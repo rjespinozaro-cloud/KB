@@ -896,3 +896,60 @@ Se implementaron las siete mejoras solicitadas, en el orden acordado.
     `caja-cerveza`.
   - Barra: campana y cabecera "Barra · Barra de cerveza y bebidas", sin el
     antiguo "Grupo de atención".
+
+## Fase 11 — Enrutamiento por barra, cierre con dinero, insumos y relleno desde barra
+
+1. **Barra destino por categoría.** `dividirEnSubpedidos` agrupa ahora por
+   `cajaId + barraId` usando `categoria.barraId` (con respaldo en la primera
+   barra de la caja si la categoría no la tiene entre sus disponibles). Si dos
+   categorías de la misma caja van a barras distintas se crean subpedidos
+   separados, de modo que un bartender no recibe cerveza ni atención en barra
+   recibe tragos. Se añadió `barraParaCategoria` en `js/reglas/enrutamiento.js`.
+2. **Tipo y límites de barra.** Nuevo módulo puro `js/reglas/barras.js` con
+   `limitesBarra`, `personalAsignado`, `cajasAsignadas`, `rolesPermitidos`,
+   `validarPersonalBarra`, `validarCajaBarra` y `validarMiembrosBarra`.
+   - El tipo de barra (`bartender`, `atencion_barra`, `mixta`) determina qué
+     rol puede asignarse: un bartender no entra a una barra de solo atención.
+   - Al guardar un usuario se valida el aforo de bartenders/atención; al
+     guardar una caja se valida `cajasMax`; al guardar una barra se validan
+     sus miembros y que no se baje `cajasMax` por debajo de las cajas ya
+     asignadas. La lista `miembros` de la barra sincroniza `usuario.barraId`.
+3. **Cierre con efectivo y POS.** `#modal-cierre` añade efectivo final y POS
+   final, con resumen en vivo del esperado (`apertura + ventas`) y su
+   diferencia. El turno guarda `cierre: { efectivo, pos, total,
+   aperturaEfectivo, aperturaPos, diferenciaEfectivo, diferenciaPos,
+   registradoPor, contadoEn }`. La apertura sigue comparando el conteo
+   inicial contra el último turno cerrado anterior (`turnoAnteriorCerrado` y
+   `compararApertura` en `js/reglas/conciliacion.js`), mostrando columnas
+   "Cierre anterior" y "Diferencia".
+4. **Conteo opcional de insumos.** Nueva categoría semilla `insumo` con
+   productos de cóctel (`esInsumo: true`) e inventario de almacén y caja de
+   tragos. `config.conteoInsumos` (Admin → Configuración) decide si aparecen
+   en apertura, cierre y reporte; `reporteCaja` recibe `incluirInsumos`.
+5. **Relleno desde barra.** La vista de barra incorpora el mismo modal de
+   relleno. La solicitud usa `destino: barra.cajaId` y
+   `destinoEtiqueta: "Barra · …"`, porque el stock de la barra vive en su caja
+   vinculada; almacén la aprueba como entrega normal. Se añadió el permiso
+   `pedir-relleno` a bartender y atención en barra.
+6. **Alertas y etiquetas.** La alerta de stock se dispara al llegar al mínimo
+   exacto (`cantidad <= min`). El dedupe por `stock + producto` conserva la
+   etiqueta de caja para administración/caja y la de barra para el personal de
+   barra, que es la que reconoce.
+7. **Esquema.** `ESQUEMA_DATOS` sube de 4 a 5 para descartar `localStorage`
+   anterior sin los insumos ni los nuevos campos de cierre.
+
+### Verificación
+
+- `node --check` en todos los módulos modificados y validación de los JSON:
+  sin errores.
+- `#/test`: **52/52** casos, 100 %. Se añadieron casos para enrutamiento por
+  `categoria.barraId`, límites de personal/cajas, compatibilidad rol-tipo de
+  barra, comparación con el cierre anterior, alerta en el mínimo exacto y
+  etiqueta de barra en notificaciones.
+- Navegador (`http://localhost:8080`), sin errores de consola:
+  - Admin: opciones de tipo de barra, campos de límites y casilla de conteo de
+    insumos.
+  - Caja: cierre con 18 conteos y dinero final; `turno.cierre` persistido con
+    diferencias contra apertura; apertura con columnas de cierre anterior.
+  - Barra: botón y modal de relleno con productos de tragos; solicitud creada
+    con `destino: caja-tragos` y etiqueta "Barra · Barra de tragos".

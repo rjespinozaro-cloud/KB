@@ -38,6 +38,7 @@ export function reporteCaja({
   mermas = [],
   turnos = [],
   barras = [],
+  incluirInsumos = false,
 } = {}) {
   const turno = turnos.find(
     (t) => t.cajaId === cajaId && (!fecha || t.fecha === fecha),
@@ -51,6 +52,7 @@ export function reporteCaja({
   const filas = [];
   for (const producto of productos) {
     if (!cajasDelProducto(producto, categorias, cajaId)) continue;
+    if (producto.esInsumo && !incluirInsumos) continue;
 
     let vendido = 0;
     for (const sub of subpedidos) {

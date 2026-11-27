@@ -23,6 +23,7 @@ import { icono } from "../core/iconos.js";
 import { calcularAjuste } from "../reglas/montos.js";
 import { aplicarMerma, crearMerma, MOTIVOS_MERMA, stockDe } from "../reglas/inventario.js";
 import { limitesDe } from "../reglas/alertas.js";
+import { compararApertura, turnoAnteriorCerrado } from "../reglas/conciliacion.js";
 import { reporteCaja } from "../reglas/reportes.js";
 import { timestampEnFecha } from "../reglas/fechas.js";
 
@@ -41,6 +42,7 @@ export function render() {
   const inventario = obtener("inventario");
   const barras = obtener("barras");
   const movimientos = obtener("movimientosAlmacen");
+  const config = obtener("config");
 
   const subPendientes = subpedidos.filter((s) => s.cajaId === cajaId && s.estado === "pendiente-cobro");
   const turnoAbierto = turnos.find((t) => t.cajaId === cajaId && t.estado === "abierto");
@@ -56,6 +58,7 @@ export function render() {
     mermas,
     turnos,
     barras,
+    incluirInsumos: Boolean(config?.conteoInsumos),
   });
 
   return `
@@ -209,8 +212,19 @@ export function render() {
           <button class="kb-btn kb-btn--icon kb-btn--ghost" data-cerrar-modal type="button" aria-label="Cerrar">${icono("equis")}</button>
         </div>
         <div class="modal__cuerpo">
-          <p class="kb-sub">Registra el conteo final. La diferencia se calcula contra el sobrante esperado.</p>
+          <p class="kb-sub">Registra el conteo final y el dinero contado. La diferencia se calcula contra el sobrante esperado y contra la apertura más las ventas del turno.</p>
           <div id="cierre-campos" class="kb-caja__close-fields"></div>
+          <div class="kb-form">
+            <div class="kb-field">
+              <label class="kb-label" for="cierre-efectivo">Efectivo final contado</label>
+              <input type="number" class="kb-input" id="cierre-efectivo" min="0" step="0.01" value="0">
+            </div>
+            <div class="kb-field">
+              <label class="kb-label" for="cierre-pos">POS final contado</label>
+              <input type="number" class="kb-input" id="cierre-pos" min="0" step="0.01" value="0">
+            </div>
+          </div>
+          <p class="kb-hint" id="cierre-dinero-resumen"></p>
         </div>
         <div class="modal__pie">
           <button class="kb-btn kb-btn--ghost" data-cerrar-modal type="button">Cancelar</button>
@@ -755,37 +769,92 @@ function abrirModalApertura(contenedor, cajaId) {
   }
 
   const caja = obtener("cajas").find((c) => c.id === cajaId) || {};
-  const categorias = new Set(caja.categoriaIds || []);
-  const productos = obtener("productos").filter(
-    (p) => p.activo !== false && (!categorias.size || categorias.has(p.categoriaId)),
-  );
+  const productos = productosParaConteo(caja);
   const inventario = obtener("inventario");
+  const anterior = turnoAnteriorCerrado(obtener("turnos"), cajaId, op.fecha);
+  const conteoPorDefecto = Object.fromEntries(
+    productos.map((p) => [p.id, stockDe(inventario, p.id, cajaId)]),
+  );
+  const comparacion = compararApertura(anterior, conteoPorDefecto);
+  const anteriorPorProducto = new Map(
+    comparacion.map((fila) => [fila.productoId, fila.anterior]),
+  );
 
   contenedor.querySelector("#apertura-caja-id").value = cajaId;
   campos.innerHTML = productos.length
     ? `<div class="kb-tablewrap"><table class="kb-table kb-table--stack kb-table--compact" id="tabla-apertura-caja">
-        <thead><tr><th>Producto</th><th class="num">Stock en caja</th><th class="num">Conteo inicial</th></tr></thead>
+        <thead>
+          <tr><th>Producto</th><th class="num">Stock en caja</th><th class="num">Cierre anterior</th><th class="num">Conteo inicial</th><th class="num">Diferencia</th></tr>
+        </thead>
         <tbody>
           ${productos.map((p) => {
             const stock = stockDe(inventario, p.id, cajaId);
+            const previo = anteriorPorProducto.get(p.id);
+            const diferencia = previo == null ? null : stock - previo;
+            const clase = diferencia == null ? "" : diferencia < 0 ? "kb-caja__dif--falta" : diferencia > 0 ? "kb-caja__dif--sobra" : "kb-caja__dif--cero";
             return `<tr>
               <td data-label="Producto">${escaparHtml(p.nombre)}</td>
               <td class="num" data-label="Stock en caja">${stock}</td>
+              <td class="num" data-label="Cierre anterior">${previo == null ? "—" : previo}</td>
               <td class="num" data-label="Conteo inicial">
                 <input class="kb-input kb-apertura__count" type="number" min="0"
-                       data-producto-id="${p.id}" value="${stock}"
+                       data-producto-id="${p.id}" data-anterior="${previo == null ? "" : previo}" value="${stock}"
                        aria-label="Conteo inicial de ${escaparHtml(p.nombre)}">
               </td>
+              <td class="num ${clase}" data-label="Diferencia" data-diferencia>${diferencia == null ? "—" : `${diferencia > 0 ? "+" : ""}${diferencia}`}</td>
             </tr>`;
           }).join("")}
         </tbody>
-      </table></div>`
+      </table></div>
+      <p class="kb-hint" id="apertura-conciliacion"></p>`
     : `<div class="kb-empty">${icono("moneda")}<strong>Sin productos que contar</strong><span>Esta caja todavía no tiene categorías asignadas.</span></div>`;
 
   contenedor.querySelector("#apertura-efectivo").value = 0;
   contenedor.querySelector("#apertura-pos").value = 0;
   contenedor.querySelector("#apertura-error").textContent = "";
+  actualizarDiferenciasApertura(contenedor, anterior);
+  contenedor.querySelectorAll(".kb-apertura__count").forEach((input) => {
+    input.addEventListener("input", () => actualizarDiferenciasApertura(contenedor, anterior));
+  });
   modal.showModal();
+}
+
+/** Productos que se cuentan al abrir/cerrar: categorías de la caja + insumos opcionales. */
+function productosParaConteo(caja = {}) {
+  const config = obtener("config") || {};
+  const categorias = new Set(caja.categoriaIds || []);
+  return obtener("productos").filter((producto) => {
+    if (producto.activo === false) return false;
+    if (categorias.has(producto.categoriaId)) return true;
+    return Boolean(config.conteoInsumos && producto.esInsumo);
+  });
+}
+
+/** Recalcula las diferencias visibles contra el cierre anterior. */
+function actualizarDiferenciasApertura(contenedor, turnoAnterior) {
+  const resumen = contenedor.querySelector("#apertura-conciliacion");
+  let diferencias = 0;
+
+  contenedor.querySelectorAll(".kb-apertura__count").forEach((input) => {
+    const celda = input.closest("tr")?.querySelector("[data-diferencia]");
+    const anterior = input.dataset.anterior === "" ? null : Number(input.dataset.anterior);
+    const inicial = input.value === "" ? 0 : Number(input.value);
+    const diferencia = anterior == null || !Number.isFinite(inicial) ? null : inicial - anterior;
+
+    if (celda) {
+      celda.textContent = diferencia == null ? "—" : `${diferencia > 0 ? "+" : ""}${diferencia}`;
+      celda.classList.toggle("kb-caja__dif--falta", diferencia != null && diferencia < 0);
+      celda.classList.toggle("kb-caja__dif--sobra", diferencia != null && diferencia > 0);
+      celda.classList.toggle("kb-caja__dif--cero", diferencia === 0);
+    }
+    if (diferencia) diferencias += 1;
+  });
+
+  if (resumen) {
+    resumen.textContent = turnoAnterior
+      ? `Comparado con el cierre del ${turnoAnterior.fecha}: ${diferencias ? `${diferencias} producto(s) con diferencia.` : "sin diferencias."}`
+      : "No hay un cierre anterior de esta caja para comparar.";
+  }
 }
 
 function confirmarApertura(contenedor, usuario) {
@@ -840,6 +909,7 @@ function confirmarApertura(contenedor, usuario) {
           conteoInicial,
           apertura,
           conteoFinal: {},
+          cierre: null,
         });
         return;
       }
@@ -866,6 +936,18 @@ function confirmarApertura(contenedor, usuario) {
   }
 }
 
+/** Productos que puede pedir una caja al almacén: su categoría propia y las
+ * categorías cuyo `cajaId` apunta a ella (incluye insumos de cóctel). */
+function productosDeCaja(caja = {}) {
+  const categorias = new Set(caja.categoriaIds || []);
+  for (const categoria of obtener("categorias")) {
+    if (categoria.cajaId === caja.id) categorias.add(categoria.id);
+  }
+  return obtener("productos").filter(
+    (producto) => producto.activo !== false && categorias.has(producto.categoriaId),
+  );
+}
+
 /** Modal para pedir productos al almacén desde la caja. */
 function abrirModalRelleno(contenedor, cajaId) {
   const modal = contenedor.querySelector("#modal-relleno");
@@ -874,10 +956,7 @@ function abrirModalRelleno(contenedor, cajaId) {
   if (!modal || !selector) return;
 
   const caja = obtener("cajas").find((c) => c.id === cajaId) || {};
-  const categorias = new Set(caja.categoriaIds || []);
-  const productos = obtener("productos").filter(
-    (p) => p.activo !== false && (!categorias.size || categorias.has(p.categoriaId)),
-  );
+  const productos = productosDeCaja(caja);
   if (!productos.length) {
     aviso("Esta caja no tiene productos asignados para pedir relleno.", { tipo: "info" });
     return;
@@ -969,7 +1048,10 @@ function abrirModalCierre(contenedor) {
   const productos = obtener("productos");
   const inventario = obtener("inventario");
   const turnos = obtener("turnos");
-  const turno = turnos.find((t) => t.cajaId === cajaId && t.estado === "abierto");
+  const config = obtener("config");
+  const turno = turnos.find(
+    (t) => t.cajaId === cajaId && t.fecha === op.fecha && t.estado === "abierto",
+  );
   const reporte = reporteCaja({
     cajaId,
     fecha: op.fecha,
@@ -982,6 +1064,7 @@ function abrirModalCierre(contenedor) {
     mermas: obtener("mermas"),
     turnos,
     barras: obtener("barras"),
+    incluirInsumos: Boolean(config?.conteoInsumos),
   });
 
   campos.innerHTML = `
@@ -1003,14 +1086,55 @@ function abrirModalCierre(contenedor) {
           </tr>`).join("")}
       </tbody>
     </table></div>`;
+
+  const apertura = turno?.apertura || { efectivo: 0, pos: 0 };
+  const esperado = {
+    efectivo: Number(apertura.efectivo || 0) + Number(reporte.porMetodo.efectivo || 0),
+    pos: Number(apertura.pos || 0) + Number(reporte.porMetodo.POS || 0),
+    aperturaEfectivo: Number(apertura.efectivo || 0),
+    aperturaPos: Number(apertura.pos || 0),
+    ventasEfectivo: Number(reporte.porMetodo.efectivo || 0),
+    ventasPos: Number(reporte.porMetodo.POS || 0),
+  };
+
+  const efectivoInput = contenedor.querySelector("#cierre-efectivo");
+  const posInput = contenedor.querySelector("#cierre-pos");
+  if (efectivoInput) efectivoInput.value = esperado.efectivo.toFixed(2);
+  if (posInput) posInput.value = esperado.pos.toFixed(2);
+
+  const actualizar = () => actualizarDineroCierre(contenedor, esperado);
+  actualizar();
+  efectivoInput?.addEventListener("input", actualizar);
+  posInput?.addEventListener("input", actualizar);
+
   modal.showModal();
+}
+
+/** Resumen en vivo del dinero: esperado (apertura + ventas) contra lo contado. */
+function actualizarDineroCierre(contenedor, esperado) {
+  const resumen = contenedor.querySelector("#cierre-dinero-resumen");
+  if (!resumen) return;
+  const efectivo = Number(contenedor.querySelector("#cierre-efectivo")?.value || 0);
+  const pos = Number(contenedor.querySelector("#cierre-pos")?.value || 0);
+  const difEfectivo = efectivo - esperado.efectivo;
+  const difPos = pos - esperado.pos;
+  const signo = (valor) => `${valor > 0 ? "+" : ""}${formatearMoneda(valor)}`;
+  resumen.textContent =
+    `Esperado en efectivo: ${formatearMoneda(esperado.efectivo)} `
+    + `(apertura ${formatearMoneda(esperado.aperturaEfectivo)} + ventas ${formatearMoneda(esperado.ventasEfectivo)}). `
+    + `Diferencia: ${signo(difEfectivo)}. `
+    + `Esperado en POS: ${formatearMoneda(esperado.pos)} `
+    + `(apertura ${formatearMoneda(esperado.aperturaPos)} + ventas ${formatearMoneda(esperado.ventasPos)}). `
+    + `Diferencia: ${signo(difPos)}.`;
 }
 
 function cerrarTurno(contenedor, cajaId) {
   const usuario = usuarioActual();
   const op = contextoOperacion();
   const turnos = obtener("turnos");
-  const turno = turnos.find((t) => t.cajaId === cajaId && t.estado === "abierto");
+  const turno = turnos.find(
+    (t) => t.cajaId === cajaId && t.fecha === op.fecha && t.estado === "abierto",
+  );
   if (!turno) {
     aviso("No hay un turno abierto.", { tipo: "info" });
     return;
@@ -1021,20 +1145,40 @@ function cerrarTurno(contenedor, cajaId) {
     conteoFinal[input.dataset.productoId] = Number(input.value || 0);
   });
 
+  const efectivo = Number(contenedor.querySelector("#cierre-efectivo")?.value || 0);
+  const pos = Number(contenedor.querySelector("#cierre-pos")?.value || 0);
+  if (!Number.isFinite(efectivo) || !Number.isFinite(pos) || efectivo < 0 || pos < 0) {
+    aviso("Efectivo y POS finales deben ser montos mayores o iguales a cero.", { tipo: "error" });
+    return;
+  }
+
   try {
     transaccion((datos) => {
       const actual = datos.turnos.find((t) => t.id === turno.id);
       if (!actual || actual.estado !== "abierto") {
         throw new Error("El turno ya fue cerrado.");
       }
+      const apertura = actual.apertura || { efectivo: 0, pos: 0 };
+      const cierre = {
+        efectivo,
+        pos,
+        total: Number((efectivo + pos).toFixed(2)),
+        aperturaEfectivo: Number(apertura.efectivo || 0),
+        aperturaPos: Number(apertura.pos || 0),
+        diferenciaEfectivo: Number((efectivo - Number(apertura.efectivo || 0)).toFixed(2)),
+        diferenciaPos: Number((pos - Number(apertura.pos || 0)).toFixed(2)),
+        registradoPor: usuario.id,
+        contadoEn: timestampEnFecha(op.fecha),
+      };
       actual.estado = "cerrado";
       actual.conteoFinal = conteoFinal;
+      actual.cierre = cierre;
       actual.cerradoPor = usuario.id;
       actual.cerradoEn = timestampEnFecha(op.fecha);
     });
     const modal = contenedor.querySelector("#modal-cierre");
     if (modal) modal.close();
-    aviso("Turno cerrado con el conteo final.", { tipo: "exito" });
+    aviso("Turno cerrado con el conteo y el dinero final.", { tipo: "exito" });
   } catch (error) {
     aviso(error.message, { tipo: "error" });
   }
@@ -1059,6 +1203,7 @@ function imprimirReporteCaja(contenedor) {
     mermas: obtener("mermas"),
     turnos: obtener("turnos"),
     barras: obtener("barras"),
+    incluirInsumos: Boolean(obtener("config")?.conteoInsumos),
   });
 
   const printWindow = window.open("", "_blank");
