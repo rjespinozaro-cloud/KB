@@ -87,7 +87,7 @@ export function render() {
               <input type="text" class="kb-input" id="relleno-barra-observacion" placeholder="Ej. Stock bajo en barra">
             </div>
           </form>
-          <p id="relleno-barra-error" class="kb-sub" style="color: var(--danger); min-height: 1.2em;"></p>
+          <p id="relleno-barra-error" class="kb-error kb-error--reservado"></p>
         </div>
         <div class="modal__pie">
           <button class="kb-btn kb-btn--ghost" data-cerrar-modal type="button">Cancelar</button>
@@ -186,8 +186,8 @@ function pintar() {
 
   if (!subEnBarra.length) {
     raiz.innerHTML = `
-      <div class="texto-centro pila" style="padding: var(--e-8);">
-        <span class="icono" style="width:48px;height:48px;color:var(--text-muted);margin:0 auto;">${icono("llama")}</span>
+      <div class="texto-centro pila kb-barra__vacio">
+        <span class="icono">${icono("llama")}</span>
         <p class="texto-muted">No hay pedidos en cola.</p>
       </div>`;
     return;

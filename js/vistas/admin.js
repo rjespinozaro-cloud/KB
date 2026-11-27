@@ -193,7 +193,7 @@ function seccionDashboard() {
 
       <div class="kb-kpis kb-kpis">
         ${kpis.map((kpi, i) => `
-          <div class="kb-kpi kb-reveal kb-kpi" data-tono="${kpi.tono}" style="--i:${i}">
+          <div class="kb-kpi kb-reveal" data-tono="${kpi.tono}" style="--i:${i}">
             <span class="kb-kpi__icon kb-kpi__icon">${icono(kpi.icono)}</span>
             <span class="kb-kpi__label kb-kpi__label">${escaparHtml(kpi.etiqueta)}</span>
             <span class="kb-kpi__value kb-kpi__value">${kpi.valor}</span>
@@ -211,7 +211,7 @@ function seccionDashboard() {
               return `<div class="kb-bar kb-bar">
                 <span class="kb-bar__label kb-admin__bar-time" title="${h}:00">${h}:00</span>
                 <div class="kb-bar__track kb-bar__track">
-                  <span class="kb-bar__fill kb-bar__fill" style="--v:${porcentaje}%"></span>
+                  <span class="kb-bar__fill" style="--v:${porcentaje}%"></span>
                 </div>
                 <span class="kb-bar__val kb-bar__val">${formatearMoneda(valor)}</span>
               </div>`;
@@ -228,7 +228,7 @@ function seccionDashboard() {
               return `<div class="kb-bar kb-bar">
                 <span class="kb-bar__label kb-admin__bar-time" title="${escaparHtml(caja.nombre)}">${escaparHtml(caja.nombre)}</span>
                 <div class="kb-bar__track kb-bar__track">
-                  <span class="kb-bar__fill kb-bar__fill" style="--v:${porcentaje}%"></span>
+                  <span class="kb-bar__fill" style="--v:${porcentaje}%"></span>
                 </div>
                 <span class="kb-bar__val kb-bar__val">${formatearMoneda(monto)}</span>
               </div>`;
@@ -245,7 +245,7 @@ function seccionDashboard() {
               return `<div class="kb-bar kb-bar">
                 <span class="kb-bar__label kb-admin__bar-time" title="${escaparHtml(sector.nombre)}">${escaparHtml(sector.nombre)}</span>
                 <div class="kb-bar__track kb-bar__track">
-                  <span class="kb-bar__fill kb-bar__fill" style="--v:${porcentaje}%"></span>
+                  <span class="kb-bar__fill" style="--v:${porcentaje}%"></span>
                 </div>
                 <span class="kb-bar__val kb-bar__val">${formatearMoneda(monto)}</span>
               </div>`;
@@ -261,7 +261,7 @@ function seccionDashboard() {
               return `<div class="kb-bar kb-bar">
                 <span class="kb-bar__label kb-admin__bar-time" title="${escaparHtml(p.nombre)}">${escaparHtml(p.nombre)}</span>
                 <div class="kb-bar__track kb-bar__track">
-                  <span class="kb-bar__fill kb-bar__fill" style="--v:${porcentaje}%"></span>
+                  <span class="kb-bar__fill" style="--v:${porcentaje}%"></span>
                 </div>
                 <span class="kb-bar__val kb-bar__val">${p.cantidad}</span>
               </div>`;
@@ -1047,8 +1047,8 @@ function seccionConfiguracion() {
         <div class="kb-form">
           <div class="kb-field">
             <label class="kb-label" for="cfg-logo">Logo del negocio</label>
-            <img id="cfg-logo-preview" src="${escaparHtml(logo)}" alt="Vista previa del logo"
-                 width="72" height="72" style="object-fit:contain;border-radius:12px;background:var(--surface-2);padding:6px;">
+            <img id="cfg-logo-preview" class="kb-logo-muestra" src="${escaparHtml(logo)}" alt="Vista previa del logo"
+                 width="72" height="72">
             <input type="file" class="kb-input" id="cfg-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml">
             <p class="kb-hint">Se guarda en el navegador como imagen del negocio.</p>
           </div>

@@ -132,7 +132,7 @@ export function render() {
         </div>
         <div class="modal__cuerpo">
           <p class="kb-sub" id="modal-cobro-subpedido"></p>
-          <p id="modal-cobro-monto-total" class="kb-total" data-monto="0" style="font-size: clamp(1.75rem, 5vw, 2.5rem); margin: var(--e-2) 0;"></p>
+          <p id="modal-cobro-monto-total" class="kb-total kb-total--cobro" data-monto="0"></p>
           <div class="kb-field">
             <span class="kb-label">POS (tarjeta)</span>
             <input type="number" class="kb-input" id="modal-cobro-monto-pos" min="0" step="0.01" value="0">
@@ -148,7 +148,7 @@ export function render() {
             <input type="number" class="kb-input" id="modal-cobro-efectivo-contado" min="0" step="0.01" value="0">
             <span class="kb-sub kb-caja__cambio" id="modal-cobro-cambio">Cambio: S/ 0.00</span>
           </div>
-          <p id="modal-cobro-error" class="kb-sub" style="color: var(--danger); min-height: 1.2em;"></p>
+          <p id="modal-cobro-error" class="kb-error kb-error--reservado"></p>
           <input type="hidden" id="modal-cobro-subpedido-id" value="">
         </div>
         <div class="modal__pie">
@@ -254,7 +254,7 @@ export function render() {
               <p class="kb-hint">Monto registrado en la terminal al abrir el turno.</p>
             </div>
           </div>
-          <p id="apertura-error" class="kb-sub" style="color: var(--danger); min-height: 1.2em;"></p>
+          <p id="apertura-error" class="kb-error kb-error--reservado"></p>
         </div>
         <div class="modal__pie">
           <button class="kb-btn kb-btn--ghost" data-cerrar-modal type="button">Cancelar</button>
@@ -286,7 +286,7 @@ export function render() {
               <input type="text" class="kb-input" id="relleno-observacion" placeholder="Ej. Stock bajo en caja">
             </div>
           </form>
-          <p id="relleno-error" class="kb-sub" style="color: var(--danger); min-height: 1.2em;"></p>
+          <p id="relleno-error" class="kb-error kb-error--reservado"></p>
         </div>
         <div class="modal__pie">
           <button class="kb-btn kb-btn--ghost" data-cerrar-modal type="button">Cancelar</button>

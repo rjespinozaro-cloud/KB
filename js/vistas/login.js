@@ -35,7 +35,7 @@ function listaDemo() {
         <button class="kb-btn kb-btn--ghost kb-btn--legacy kb-btn--block" type="button"
                 data-demo-usuario="${escaparHtml(usuario.usuario)}"
                 data-demo-clave="${escaparHtml(usuario.clave)}">
-          <span class="fila crecer" style="justify-content: flex-start; text-align: left;">
+          <span class="fila crecer fila--inicio">
             <strong>${escaparHtml(usuario.usuario)}</strong>
             <span>${escaparHtml(usuario.nombre)}</span>
           </span>
@@ -84,11 +84,11 @@ export function render() {
           <details class="login__demo">
             <summary>Usuarios de demostración</summary>
             <p class="kb-hint">Todos usan la clave <strong>1234</strong>. Elige uno para completar el formulario.</p>
-            <ul class="pila" style="gap: var(--e-1);">${listaDemo()}</ul>
+            <ul class="pila lista-demo">${listaDemo()}</ul>
           </details>
         </section>
 
-        <p class="login__pie texto-muted texto-centro" style="font-size: var(--texto-xs);">Prototipo front-end · datos simulados</p>
+        <p class="login__pie texto-muted texto-centro">Prototipo front-end · datos simulados</p>
       </main>
     </div>`;
 }

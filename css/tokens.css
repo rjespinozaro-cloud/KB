@@ -297,7 +297,7 @@
   --sombra-3: 0 16px 48px rgba(26, 31, 22, 0.14);
   --sombra-modal: 0 24px 64px rgba(26, 31, 22, 0.2);
   --sombra-flotante: 0 12px 36px -12px rgba(27, 107, 58, 0.35);
-  --scrim: rgba(26, 31, 22, 0.55);
+  --scrim: var(--surface-3);
 
   /* Estados de pedido — semánticos, no decorativos */
   --estado-creado: var(--text-sutil);
@@ -316,10 +316,10 @@
   --kb-ocupada: var(--aji);
   --kb-libre: var(--rio);
   --kb-glow: color-mix(in srgb, var(--selva) 35%, transparent);
-  --kb-glass: color-mix(in srgb, var(--surface) 85%, transparent);
-  --kb-glass-fuerte: color-mix(in srgb, var(--surface) 92%, transparent);
-  --kb-hair: color-mix(in srgb, var(--text) 8%, transparent);
-  --kb-line: color-mix(in srgb, var(--text) 10%, transparent);
+  --kb-glass: var(--surface);
+  --kb-glass-fuerte: var(--surface-2);
+  --kb-hair: color-mix(in srgb, var(--text) 10%, var(--surface));
+  --kb-line: color-mix(in srgb, var(--text) 12%, var(--surface-2));
   --kb-shadow: 0 10px 30px -12px rgba(27, 107, 58, 0.28);
   --kb-ease: var(--ease-selva);
   --kb-dock-h: 68px;
@@ -430,7 +430,7 @@
   --sombra-3: 0 16px 48px rgba(0, 0, 0, 0.55);
   --sombra-modal: 0 24px 64px rgba(0, 0, 0, 0.7);
   --sombra-flotante: 0 12px 36px -12px rgba(52, 211, 153, 0.4);
-  --scrim: rgba(0, 0, 0, 0.7);
+  --scrim: var(--surface-3);
 
   --estado-creado: var(--text-sutil);
   --estado-pendiente-cobro: var(--aji);
@@ -442,10 +442,10 @@
   --estado-cancelado: var(--chonta);
 
   --kb-glow: color-mix(in srgb, var(--selva) 45%, transparent);
-  --kb-glass: color-mix(in srgb, var(--surface) 80%, transparent);
-  --kb-glass-fuerte: color-mix(in srgb, var(--surface) 90%, transparent);
-  --kb-hair: color-mix(in srgb, var(--text) 12%, transparent);
-  --kb-line: color-mix(in srgb, var(--text) 12%, transparent);
+  --kb-glass: var(--surface);
+  --kb-glass-fuerte: var(--surface-2);
+  --kb-hair: color-mix(in srgb, var(--text) 14%, var(--surface));
+  --kb-line: color-mix(in srgb, var(--text) 14%, var(--surface-2));
   --kb-shadow: 0 10px 30px -12px rgba(52, 211, 153, 0.35);
 
   --mostrar-sol: block;
@@ -460,8 +460,8 @@
 [data-tema="claro"],
 [data-tema="oscuro"] {
   --kb-glow: color-mix(in srgb, var(--primary) 42%, transparent);
-  --kb-glass: color-mix(in srgb, var(--surface) 78%, transparent);
-  --kb-hair: color-mix(in srgb, var(--text) 10%, transparent);
+  --kb-glass: var(--surface);
+  --kb-hair: color-mix(in srgb, var(--text) 12%, var(--surface));
   --kb-shadow: 0 10px 30px -12px color-mix(in srgb, var(--primary) 35%, transparent);
 }
 

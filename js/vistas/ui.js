@@ -194,7 +194,7 @@ const tarjeta = `
     </div>
     <div class="kb-card__body">
       <p>6 cervezas artesanales y 5 daiquiris de uva.</p>
-      <p class="num texto-derecha" style="font-size: var(--texto-xl); font-weight: 700;">S/ 168.00</p>
+      <p class="num texto-derecha monto-destacado">S/ 168.00</p>
     </div>
     <div class="kb-card__footer">
       <button class="kb-btn kb-btn--outline" type="button">Editar</button>
@@ -331,9 +331,9 @@ const nuevos = `
   </div>
   <div class="kb-card">
     <p class="kb-panel__title">Ventas por hora</p>
-    <div class="kb-bar"><span class="kb-bar__label">20:00</span><div class="kb-bar__track"><span class="kb-bar__fill" style="--v:62%"></span></div><span class="kb-bar__val">S/ 620</span></div>
-    <div class="kb-bar"><span class="kb-bar__label">21:00</span><div class="kb-bar__track"><span class="kb-bar__fill" style="--v:88%"></span></div><span class="kb-bar__val">S/ 880</span></div>
-    <div class="kb-bar"><span class="kb-bar__label">22:00</span><div class="kb-bar__track"><span class="kb-bar__fill" style="--v:74%"></span></div><span class="kb-bar__val">S/ 740</span></div>
+    <div class="kb-bar"><span class="kb-bar__label">20:00</span><div class="kb-bar__track"><span class="kb-bar__fill kb-bar__fill--62"></span></div><span class="kb-bar__val">S/ 620</span></div>
+    <div class="kb-bar"><span class="kb-bar__label">21:00</span><div class="kb-bar__track"><span class="kb-bar__fill kb-bar__fill--88"></span></div><span class="kb-bar__val">S/ 880</span></div>
+    <div class="kb-bar"><span class="kb-bar__label">22:00</span><div class="kb-bar__track"><span class="kb-bar__fill kb-bar__fill--74"></span></div><span class="kb-bar__val">S/ 740</span></div>
   </div>
   <div class="kb-card pila">
     <p class="kb-panel__title">Ticket de cola y total</p>
@@ -344,7 +344,7 @@ const nuevos = `
     </button>
     <p class="kb-total">S/ 168.00</p>
   </div>
-  <div class="kb-admin" style="padding:0">
+  <div class="kb-admin kb-admin--sin-padding">
     <nav class="kb-sidebar" aria-label="Menú de muestra">
       <button class="kb-nav__item" type="button" aria-current="page">${icono("capas")} Dashboard</button>
       <button class="kb-nav__item" type="button">${icono("usuario")} Usuarios</button>
@@ -393,7 +393,7 @@ const skin = `
 
   <div class="kb-card pila">
     <p class="kb-section">Tarjeta de vidrio</p>
-    <p class="texto-muted">Borde degradado, desenfoque de fondo y sombra suave.</p>
+    <p class="texto-muted">Borde degradado, superficie opaca y sombra suave.</p>
     <div class="fila">
       <span class="kb-chip">${icono("moneda")} Pendiente de cobro</span>
       <span class="kb-chip">${icono("llama")} En proceso</span>
@@ -419,7 +419,7 @@ function paleta() {
       ${TOKENS.map(
         ([token, nombre]) => `
         <div class="kb-palette__item">
-          <span class="kb-palette__color" style="background: var(--${token})" aria-hidden="true"></span>
+          <span class="kb-palette__color" style="--color: var(--${token})" aria-hidden="true"></span>
           <span class="kb-palette__name"><strong>${nombre}</strong><code>--${token}</code></span>
         </div>`,
       ).join("")}
@@ -560,7 +560,7 @@ export function render() {
           <p>El pedido se envió a la caja de cerveza y a la caja de tragos.</p>
           <div class="fila">
             ${etiquetaEstado("pendiente-cobro")}
-            <span class="num" style="font-size: var(--texto-total); font-weight: 700; margin-left: auto;">S/ 168.00</span>
+            <span class="num monto-total">S/ 168.00</span>
           </div>
         </div>
         <div class="modal__pie">

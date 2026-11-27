@@ -93,7 +93,7 @@ h1[tabindex="-1"]:focus-visible {
 
 /* ---------- Selección de texto ---------- */
 ::selection {
-  background: color-mix(in srgb, var(--primary) 35%, transparent);
+  background: color-mix(in srgb, var(--primary) 35%, var(--surface));
   color: var(--text);
 }
 
@@ -185,6 +185,10 @@ h1[tabindex="-1"]:focus-visible {
 .texto-centro  { text-align: center; }
 .texto-derecha { text-align: right; }
 .texto-izquierda { text-align: left; }
+.texto-muted   { color: var(--text-muted); }
+.texto-sutil   { color: var(--text-sutil); }
+.pila--compacta { gap: var(--e-1); }
+.fila--inicio  { justify-content: flex-start; text-align: left; }
 
 /* ---------- Etiquetas de estado base (solo variantes semánticas) ---------- */
 .etiqueta {
@@ -208,16 +212,16 @@ h1[tabindex="-1"]:focus-visible {
 .etiqueta .icono { width: 14px; height: 14px; flex: none; }
 
 /* Cada variante expresa significado, no decoración */
-.etiqueta--creado          { background: var(--surface-2); color: var(--estado-creado); border-color: color-mix(in srgb, var(--estado-creado) 25%, transparent); }
-.etiqueta--pendiente-cobro { background: var(--orange-suave); color: var(--orange-fuerte); border-color: color-mix(in srgb, var(--orange) 30%, transparent); }
-.etiqueta--cobrado         { background: var(--success-suave); color: var(--success-fuerte); border-color: color-mix(in srgb, var(--success) 30%, transparent); }
-.etiqueta--pendiente       { background: var(--gold-suave); color: var(--gold-fuerte); border-color: color-mix(in srgb, var(--gold) 32%, transparent); }
-.etiqueta--en-proceso      { background: var(--gold-suave); color: var(--gold-fuerte); border-color: color-mix(in srgb, var(--gold) 32%, transparent); }
-.etiqueta--por-entregar    { background: var(--secondary-suave); color: var(--secondary-fuerte); border-color: color-mix(in srgb, var(--secondary) 32%, transparent); }
-.etiqueta--entregado       { background: var(--surface-2); color: var(--estado-entregado); border-color: color-mix(in srgb, var(--estado-entregado) 25%, transparent); }
-.etiqueta--cancelado       { background: var(--danger-suave); color: var(--danger-fuerte); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
+.etiqueta--creado          { background: var(--surface-2); color: var(--estado-creado); border-color: color-mix(in srgb, var(--estado-creado) 25%, var(--surface)); }
+.etiqueta--pendiente-cobro { background: var(--orange-suave); color: var(--orange-fuerte); border-color: color-mix(in srgb, var(--orange) 30%, var(--surface)); }
+.etiqueta--cobrado         { background: var(--success-suave); color: var(--success-fuerte); border-color: color-mix(in srgb, var(--success) 30%, var(--surface)); }
+.etiqueta--pendiente       { background: var(--gold-suave); color: var(--gold-fuerte); border-color: color-mix(in srgb, var(--gold) 32%, var(--surface)); }
+.etiqueta--en-proceso      { background: var(--gold-suave); color: var(--gold-fuerte); border-color: color-mix(in srgb, var(--gold) 32%, var(--surface)); }
+.etiqueta--por-entregar    { background: var(--secondary-suave); color: var(--secondary-fuerte); border-color: color-mix(in srgb, var(--secondary) 32%, var(--surface)); }
+.etiqueta--entregado       { background: var(--surface-2); color: var(--estado-entregado); border-color: color-mix(in srgb, var(--estado-entregado) 25%, var(--surface)); }
+.etiqueta--cancelado       { background: var(--danger-suave); color: var(--danger-fuerte); border-color: color-mix(in srgb, var(--danger) 30%, var(--surface)); }
 .etiqueta--activo,
-.etiqueta--confirmada      { background: var(--success-suave); color: var(--success-fuerte); border-color: color-mix(in srgb, var(--success) 30%, transparent); }
+.etiqueta--confirmada      { background: var(--success-suave); color: var(--success-fuerte); border-color: color-mix(in srgb, var(--success) 30%, var(--surface)); }
 
 /* ---------- Reducir movimiento ---------- */
 @media (prefers-reduced-motion: reduce) {
