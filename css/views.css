@@ -61,6 +61,9 @@
 
 .login__demo { margin-top: var(--e-5); padding-top: var(--e-3); border-top: 1px solid var(--border); font-size: var(--texto-sm); }
 .login__demo summary { cursor: pointer; font-weight: 600; color: var(--primary-texto); }
+/* La flecha nativa del <details> debe seguir el color del texto, nunca quedar blanca. */
+.login__demo summary::marker { color: currentColor; }
+.login__demo summary::-webkit-details-marker { color: currentColor; }
 .login__demo summary:hover { text-decoration: underline; }
 .login__demo[open] summary { margin-bottom: var(--e-3); }
 .login__demo-lista { display: flex; flex-direction: column; gap: var(--e-1); max-height: 220px; overflow-y: auto; margin-top: var(--e-2); padding-right: var(--e-1); }
